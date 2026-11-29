@@ -1,0 +1,15 @@
+Libuv 1.51.0 and standalone Nelibc 6c3b870 (GCC, Linux x86-64)
+ok 1 - getaddrinfo_basic_sync
+ok 1 - getaddrinfo_concurrent
+ok 1 - getnameinfo_basic_ip4_sync
+ok 1 - getnameinfo_basic_ip6
+ok 1 - thread_create
+ok 1 - spawn_exit_code
+ok 1 - tty_pty
+ok 1 - udp_mmsg
+ok 1 - udp_sendmmsg_error
+ok 1 - udp_multicast_interface
+ok 1 - poll_nested_epoll
+ELF check passed: no interpreter and no undefined symbols.
+295fbba5160410db27a377d8e443b5db64ff333060fe58ea2d80f41fa4423c12  libnelibc-standalone-gcc.a
+2100bd457cd20ec59c0c0029d1e5b91f394be3bb46c50910f398cc3ed821b46b  uv_run_tests_standalone

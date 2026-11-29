@@ -11,6 +11,12 @@ const nelibcPassRows = [
 	["memmem · One interior b", "115.01", "0.68", "269.24"]
 ]
 
+const udpBatchRows = [
+	["1", "1,518.27", "2,601.82", "1,609.66", "2,585.77", "1,609.39"]
+	["8", "1,201.41", "1,355.30", "1,215.35", "1,346.46", "1,210.80"]
+	["32", "1,179.85", "1,220.01", "1,190.36", "1,227.59", "1,187.63"]
+]
+
 export def body comparison, stats
 	<div className="page-content">
 		<section className="hero">
@@ -23,6 +29,40 @@ export def body comparison, stats
 				" supports hybrid builds on Linux x86-64 and standalone builds on x86-64 and AArch64. The implementations are Nelua, with x86-64 assembly for memory primitives and C adapters at the runtime boundaries."
 			<p className="stats" innerHTML=stats>
 		<div className="page-details">
+			<section aria-labelledby="standalone-libuv">
+				<h2 className="section" id="standalone-libuv"> 'Standalone libuv on Linux x86-64'
+				<p className="lead"> 'Libuv 1.51.0 linked against standalone Nelibc. The test runner had no ELF interpreter or undefined symbols and passed 11 selected tests.'
+				<p> 'The tests cover forward and reverse hostname lookup, thread creation, child-process exit, pseudoterminals, batched UDP, multicast, and nested epoll. Nelibc also provides network-interface lookup, Unix socket descriptor passing, and inotify. Static loader probes report errors through the per-thread dlerror interface.'
+				<p className="upstream-links">
+					<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#resolve-a-hostname-with-standalone-nelibc"> 'Standalone API guide'
+					<a href="/nelua/assets/standalone-libuv-20261129/libuv-tests.txt"> 'Link and test results'
+				<h3 id="batched-udp"> 'Batched UDP on loopback'
+				<p> 'The cancellation check now skips pthread bookkeeping when no cancellation request is pending. In the paired run below, GCC standalone Nelibc used 38% less time per datagram at batch size 1. Glibc had the lowest median for each batch size in that run.'
+				<div className="table-wrap">
+					<table>
+						<caption> 'Median nanoseconds per datagram'
+						<thead>
+							<tr>
+								<th scope="col"> 'Datagrams per batch'
+								<th scope="col"> 'glibc'
+								<th scope="col"> 'Nelibc GCC before'
+								<th scope="col"> 'Nelibc GCC after'
+								<th scope="col"> 'Nelibc Zig before'
+								<th scope="col"> 'Nelibc Zig after'
+						<tbody>
+							for row in udpBatchRows
+								<tr>
+									<th scope="row"> row[0]
+									for timing in row.slice(1)
+										<td className="num"> timing
+				<p className="note"> '29 November 2026, Intel Core i5-10400, logical CPU 3. The shootout ran 31 shuffled rounds after warm-up. Each sample exchanged 64-byte UDP datagrams and checked the message counts, lengths, and payloads.'
+				<p> 'The release rerun put both standalone builds within 1% of glibc at batches of 8 and 32.'
+				<p className="upstream-links">
+					<a href="/nelua/assets/standalone-libuv-20261129/socket-paired-samples.csv"> 'Raw timing samples'
+					<a href="/nelua/assets/standalone-libuv-20261129/socket-paired-summary.csv"> 'Medians and quartiles'
+					<a href="/nelua/assets/standalone-libuv-20261129/socket-release-samples.csv"> 'Release rerun samples'
+					<a href="/nelua/assets/standalone-libuv-20261129/socket-release-summary.csv"> 'Release rerun medians and quartiles'
+					<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#compare-batched-udp-on-loopback"> 'Reproduce the UDP shootout'
 			<section className="arm64-results" aria-labelledby="linux-arm64">
 				<h2 className="section" id="linux-arm64"> 'Linux AArch64'
 				<p className="lead"> 'The native GCC build produces a static archive with AArch64 startup code and Linux system calls. Nebox and nebuild both link against it.'
@@ -86,8 +126,8 @@ export def body comparison, stats
 							<td> "Cosmopolitan owns startup, allocation, FILE streams, threads, filesystem calls, resolver and integer conversion"
 						<tr>
 							<td> "Standalone"
-							<td> "Its own startup, allocator, stdio, threading subset, locale and other implemented APIs"
-							<td> "Linux x86-64 kernel services; uncovered functionality remains implementation work"
+							<td> "Its own startup, allocator, stdio, threading subset, locale, resolver and other implemented APIs"
+							<td> "Linux x86-64 and AArch64 kernel services"
 						<tr>
 							<td> "Host"
 							<td> "The standalone implementations over a callback dispatcher"
@@ -190,7 +230,7 @@ export def body comparison, stats
 						<tr>
 							<td> "Locale, wide chars, networking"
 							<td> "Host and Nelua mix"
-							<td> "Partial; resolver APIs remain"
+							<td> "Forward and reverse address lookup, interface enumeration and batched UDP"
 						<tr>
 							<td> "Terminals, non-local jumps, accounts"
 							<td> "Host libc"

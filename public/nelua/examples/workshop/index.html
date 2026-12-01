@@ -282,7 +282,9 @@ print(finish.x, finish.y)</code></pre><button id="run-point" type="button" disab
   point_finish = (point_Point){.x = (point_start.x + <span class="code-literal">5</span>), .y = point_start.y};
   nelua_print_1(point_finish.x, point_finish.y);
   <span class="code-keyword">return</span> <span class="code-literal">0</span>;
-}</code></pre></details></article></div></section><section id="nullable-c"><h2>Handle a nullable C pointer</h2><p>C’s strchr returns a pointer to the first matching byte or NULL. Nelua’s if local binds the pointer only when it is present. The generated C stores the optional in a single pointer field and checks it against NULL.</p><div class="source-pair"><div><h3>Nelua</h3><pre><code>require <span class="code-literal">'optional'</span>
+}</code></pre></details></article></div></section><section id="nullable-c"><h2>Handle a nullable C pointer</h2><p>C’s strchr returns a pointer to the first matching byte or NULL. Nelua’s if local binds the pointer only when it is present. The generated C stores the optional in a single pointer field and checks it against NULL.</p><div class="source-pair"><div><h3>Nelua</h3><pre><code><span class="code-keyword">##</span> pragmas.noentrypoint = true
+
+require <span class="code-literal">'optional'</span>
 
 <span class="code-keyword">local</span> <span class="code-keyword">function</span> strchr(s: <span class="code-keyword">cstring</span>, <span class="code-keyword">byte</span>: <span class="code-keyword">cint</span>): *cchar
   &lt;cimport, nodecl, cinclude <span class="code-literal">'&lt;string.h&gt;'</span>&gt; <span class="code-keyword">end</span>
@@ -297,10 +299,7 @@ print(finish.x, finish.y)</code></pre><button id="run-point" type="button" disab
     <span class="code-keyword">return</span> $sep == <span class="code-literal">58</span>
   <span class="code-keyword">end</span>
   <span class="code-keyword">return</span> false
-<span class="code-keyword">end</span>
-
-assert(has_separator(<span class="code-literal">'host:port'</span>))
-assert(not has_separator(<span class="code-literal">'localhost'</span>))</code></pre></div><div><h3>Generated C excerpt</h3><pre><code>struct nelua_optional_cstring_ {
+<span class="code-keyword">end</span></code></pre></div><div><h3>Generated C excerpt</h3><pre><code>struct nelua_optional_cstring_ {
   char* v;
 };
 nelua_optional_cstring_ nelua_optional_cstring____convert_1(char* value) {
@@ -323,4 +322,7 @@ bool has_separator(char* s) {
     }
   }
   <span class="code-keyword">return</span> false;
-}</code></pre></div></div></section><p class="upstream-links"><a href="/nelua/examples/workshop/NOTICES.txt">Project credits and licenses</a></p><noscript>Enable JavaScript to run the experiments. The source and generated C are available below each example.</noscript></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>
+}</code></pre></div></div><h3 id="nullable-c-header">Call this Nelua function from C</h3><p>Nelua generates this prototype from <code>&lt;cexport&gt;</code>. Include the generated header and link the Nelua object to call <code>has_separator</code> from a C host.</p><pre><code>extern bool has_separator(char* s);</code></pre><p><a href="/nelua/examples/nullable-c.nelua" download="nullable-c.nelua">Nelua source</a> · <a href="/nelua/examples/nullable-c.h" download="nullable-c.h">Generated header</a> · <a href="/nelua/examples/nullable-c-host.c" download="nullable-c-host.c">C host source</a> · <a href="/nelua/compiler/#c-header">Compiler option</a></p><pre><code>nelua --print-c-header nullable-c.nelua &gt; nullable-c.h
+nelua -B -o nullable-c.o nullable-c.nelua
+cc nullable-c-host.c nullable-c.o -o nullable-c
+./nullable-c</code></pre></section><p class="upstream-links"><a href="/nelua/examples/workshop/NOTICES.txt">Project credits and licenses</a></p><noscript>Enable JavaScript to run the experiments. The source and generated C are available below each example.</noscript></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

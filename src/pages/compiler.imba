@@ -363,6 +363,22 @@ export def body
 						" prepends or appends hand-written text."
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/tools/nelua-bindgen/README.md"> "tool README "
+				<article className="card card-core" html:id="c-header">
+					<h3> "Generate a C header"
+					<p>
+						<code> "--print-c-header"
+						" emits declarations and the types they use for functions and variables marked "
+						<code> "<cexport>"
+						". Include the header from C or C++ and link the Nelua object into your application."
+					<pre>
+						<code> "nelua --print-c-header component.nelua > component.h\nnelua -B -o component.o component.nelua"
+					<p>
+						"Use the same target and compile-time options for both commands. Give exports stable C names with "
+						<code> "<cexport 'name'>"
+						"."
+					<p className="meta">
+						<a html:href="/nelua/examples/workshop/#nullable-c-header"> "See it in the workshop "
+						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/runtime-free.md#generate-the-host-header"> "Read the integration guide "
 				<article className="card card-core" html:id="libraries">
 					<h3> "Libraries from nelua-batteries"
 					<p>

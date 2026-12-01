@@ -84,6 +84,25 @@ export def body
 				<div>
 					<h3> 'Generated C excerpt'
 					<pre><code innerHTML=highlight(readFileSync('src/content/showcase/nullable-c.c','utf8').trimEnd())>
+			<h3 id="nullable-c-header"> 'Call this Nelua function from C'
+			<p>
+				'Nelua generates this prototype from '
+				<code> '<cexport>'
+				'. Include the generated header and link the Nelua object to call '
+				<code> 'has_separator'
+				' from a C host.'
+			<pre>
+				<code innerHTML=highlight(readFileSync('public/nelua/examples/nullable-c.h','utf8').match(/^extern bool has_separator\(.*\);$/m)[0])>
+			<p>
+				<a href="/nelua/examples/nullable-c.nelua" html:download="nullable-c.nelua"> 'Nelua source'
+				' · '
+				<a href="/nelua/examples/nullable-c.h" html:download="nullable-c.h"> 'Generated header'
+				' · '
+				<a href="/nelua/examples/nullable-c-host.c" html:download="nullable-c-host.c"> 'C host source'
+				' · '
+				<a href="/nelua/compiler/#c-header"> 'Compiler option'
+			<pre>
+				<code> 'nelua --print-c-header nullable-c.nelua > nullable-c.h\nnelua -B -o nullable-c.o nullable-c.nelua\ncc nullable-c-host.c nullable-c.o -o nullable-c\n./nullable-c'
 		<p className="upstream-links">
 			<a href="/nelua/examples/workshop/NOTICES.txt"> 'Project credits and licenses'
 		<noscript> 'Enable JavaScript to run the experiments. The source and generated C are available below each example.'

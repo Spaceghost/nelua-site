@@ -16,9 +16,9 @@ modules before updating the committed static assets.
 * The Theseus C excerpt is generated for Linux using the original source at
   72095fd and a call-site harness. The live system uses the site's existing VM.
 
-The nullable-pointer comparison is a native example. Regenerate its excerpt
-with `NELUA=/path/to/nelua examples/workshop/nullable-c.sh` and render the page
-with `npm run render`. The committed excerpt was generated with Spaceghost
-Nelua at `0ee4de241eb4e34a85bb71e5a08e8ccb5867e329` on Linux x86-64.
-The script compiles and runs assertions for both a present separator and a
-missing separator before updating the excerpt.
+The nullable-pointer comparison is a native example. Regenerate its C excerpt
+and header with `NELUA=/path/to/nelua examples/workshop/nullable-c.sh` and render the page
+with `npm run render`. The committed files were generated with Spaceghost
+Nelua at `3c6ac0956149655597f67ecad17348a1ae6a1618` on Linux x86-64.
+The script links a separate C caller using the generated header and checks
+both a present separator and a missing separator before updating the files.

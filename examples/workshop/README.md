@@ -15,3 +15,10 @@ modules before updating the committed static assets.
   wasi.mjs implements the argument and console operations those programs use.
 * The Theseus C excerpt is generated for Linux using the original source at
   72095fd and a call-site harness. The live system uses the site's existing VM.
+
+The nullable-pointer comparison is a native example. Regenerate its excerpt
+with `NELUA=/path/to/nelua examples/workshop/nullable-c.sh` and render the page
+with `npm run render`. The committed excerpt was generated with Spaceghost
+Nelua at `0ee4de241eb4e34a85bb71e5a08e8ccb5867e329` on Linux x86-64.
+The script compiles and runs assertions for both a present separator and a
+missing separator before updating the excerpt.

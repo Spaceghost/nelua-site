@@ -19,6 +19,7 @@ export def body
 				<a href="#assembler"> 'Instruction encoder'
 				<a href="#arena"> 'Memory arena'
 				<a href="#console-title"> 'Console'
+				<a href="#nullable-c"> 'Nullable C pointers'
 			<div className="actions">
 				<a href="/nelua/init/?boot=1#browser-demo"> 'Boot Theseus'
 				<a href="/nelua/examples/life/"> 'Play Game of Life'
@@ -73,6 +74,16 @@ export def body
 						<button id=('run-' + demo.name) type="button" html:disabled=""> 'Run program'
 						<pre className="console"><samp id=('stdout-' + demo.name) html:role="status"> 'Ready'
 						sourceView(demo.name)
+		<section id="nullable-c">
+			<h2> 'Handle a nullable C pointer'
+			<p> 'C’s strchr returns a pointer to the first matching byte or NULL. Nelua’s if local binds the pointer only when it is present. The generated C stores the optional in a single pointer field and checks it against NULL.'
+			<div className="source-pair">
+				<div>
+					<h3> 'Nelua'
+					<pre><code innerHTML=highlight(readFileSync('public/nelua/examples/nullable-c.nelua','utf8').trimEnd())>
+				<div>
+					<h3> 'Generated C excerpt'
+					<pre><code innerHTML=highlight(readFileSync('src/content/showcase/nullable-c.c','utf8').trimEnd())>
 		<p className="upstream-links">
 			<a href="/nelua/examples/workshop/NOTICES.txt"> 'Project credits and licenses'
 		<noscript> 'Enable JavaScript to run the experiments. The source and generated C are available below each example.'

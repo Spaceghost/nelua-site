@@ -1,0 +1,19 @@
+require 'optional'
+
+local function strchr(s: cstring, byte: cint): *cchar
+  <cimport, nodecl, cinclude '<string.h>'> end
+
+local function find_separator(s: cstring): *cchar?
+  return strchr(s, 58) -- ASCII colon
+end
+
+local function has_separator(s: cstring): boolean
+  <cexport, codename 'has_separator'>
+  if local sep = find_separator(s) then
+    return $sep == 58
+  end
+  return false
+end
+
+assert(has_separator('host:port'))
+assert(not has_separator('localhost'))

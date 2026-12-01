@@ -21,3 +21,10 @@
 .workbench select, .workbench input { background: white; color: var(--text); border: 1px solid #8292aa; border-radius: .3rem; }
 .workbench fieldset label { display: inline-flex; align-items: center; gap: .4rem; }
 .workbench #usage { font: .95rem var(--mono); }
+.workbench .source-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+}
+.workbench .source-pair > div { min-width: 0; }
+.workbench .source-pair pre { overflow-x: auto; }

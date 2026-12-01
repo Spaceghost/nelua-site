@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>What the fork adds · Nelua.tech</title><meta name="description" content="See the upstream baseline, fork features, and their runtime costs."><link rel="canonical" href="https://nelua.tech/learn/fork/"><link rel="stylesheet" href="/nelua/assets/site.css?v=d23b592000da"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/assets/learn.css?v=58d37011bb89"><!--  --></head><body><a class="skip-link" href="#main">Skip to content</a><div class="wrap"><header class="top"><a class="home" href="/nelua/"><img src="/nelua/assets/icon.svg?v=665133d8c8a3" width="34" height="34" alt=""><span>Nelua</span></a><nav aria-label="Sections"><span class="nav-group"><a href="/nelua/">Overview</a><a href="/nelua/learn/" aria-current="location">Learn</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></span><span class="nav-group"><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><a href="https://nelua.io/" rel="external">nelua.io</a></span></nav></header><main id="main" tabindex="-1"><div class="page-content learn"><nav class="learn-links" aria-label="Documentation"><a href="/nelua/learn/">Learn & search</a><a href="/nelua/learn/installing/">Install Nelua</a><a href="/nelua/learn/tutorial/">First program</a><a href="/nelua/learn/overview/">Language overview</a><a href="/nelua/learn/libraries/">Standard libraries</a><a href="/nelua/learn/clibraries/">C library bindings</a><a href="/nelua/learn/faq/">FAQ</a><a href="/nelua/learn/runtime-free/">C interop and freestanding</a><a href="/nelua/learn/fork/" aria-current="page">What the fork adds</a></nav><header class="learn-heading"><h1>What the fork adds</h1><p class="tagline">See the upstream baseline, fork features, and their runtime costs.</p><p class="meta"><a href="https://nelua.io/docs/" rel="external">Read the upstream docs</a> · <a href="https://github.com/Spaceghost/nelua/blob/3c6ac0956149655597f67ecad17348a1ae6a1618/docs/pages/fork.md">View this revision’s source</a></p></header><div class="guide-layout"><nav class="guide-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#optionals">Optionals</a></li>
+<li><a href="#match">match</a></li>
+<li><a href="#ownership-and-move">Ownership and move</a></li>
+<li><a href="#closures">Closures</a></li>
+<li><a href="#const-pointers">Const pointers</a></li>
+<li><a href="#freestanding">Freestanding</a></li>
+<li><a href="#cross-compiling">Cross compiling</a></li>
+<li><a href="#generated-c-bindings">Generated C bindings</a></li>
+<li><a href="#compile-time-evaluation">Compile-time evaluation</a></li>
+<li><a href="#syntax-extensions">Syntax extensions</a></li>
+<li><a href="#libraries">Libraries</a></li>
+<li><a href="#editor-support">Editor support</a></li>
+<li><a href="#how-changes-are-gated">How changes are gated</a></li>
+<li><a href="#further-reading">Further reading</a></li></ol></nav><article class="guide-article" aria-label="What the fork adds"><p><a href="https://github.com/Spaceghost/nelua">Spaceghost/nelua</a> is based on
+<a href="https://github.com/edubart/nelua-lang/commit/a5845056">upstream Nelua at <code>a5845056</code></a>
+(2025-06-24). Its additions grew out of work on
+<a href="https://github.com/Spaceghost/nelibc">nelibc</a> and
+<a href="https://github.com/Spaceghost/nebox">nebox</a>. This guide covers the additions,
+their runtime costs, and where each one fits.</p>
+<p>Many features are opt-in through a library import or pragma. When upgrading an
+existing upstream program, check for identifiers that conflict with new keywords
+such as <code>orelse</code>, then run your program&#39;s tests.</p>
+<h2 class="section" id="at-a-glance">At a glance</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Addition</th>
+<th>You write</th>
+<th>At run time</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#variants">Variants</a></td>
+<td><code>local v: integer|string = 3</code></td>
+<td>a tag byte and a C union</td>
+</tr>
+<tr>
+<td><a href="#optionals">Optionals</a></td>
+<td><code>local x: integer? = nil</code>, <code>f()?</code>, <code>x orelse 0</code></td>
+<td>a flag and the value (a bare pointer for <code>*T?</code>)</td>
+</tr>
+<tr>
+<td><a href="#match"><code>match</code></a></td>
+<td><code>match v do case local n: integer then ... end</code></td>
+<td>one C <code>switch</code> on the tag</td>
+</tr>
+<tr>
+<td><a href="#ownership-and-move">Ownership</a></td>
+<td><code>local Buf &lt;owned&gt; = @record{...}</code>, <code>move(a)</code></td>
+<td>nothing: all checks are at compile time</td>
+</tr>
+<tr>
+<td><a href="#closures">Closures</a></td>
+<td><code>function(x) return x + n end</code>, <code>&lt;byref&gt;</code></td>
+<td>a record holding the captured values</td>
+</tr>
+<tr>
+<td><a href="#const-pointers">Const pointers</a></td>
+<td><code>*const T</code></td>
+<td>C <code>const T*</code></td>
+</tr>
+<tr>
+<td><a href="#freestanding">Freestanding</a></td>
+<td><code>## pragmas.freestanding = true</code></td>
+<td>nothing: it removes code, never adds it</td>
+</tr>
+<tr>
+<td><a href="#cross-compiling">Cross compiling</a></td>
+<td><code>nelua --target aarch64-linux-musl</code></td>
+<td>the target&#39;s type sizes and ABI</td>
+</tr>
+<tr>
+<td><a href="#generated-c-bindings">Bindings</a></td>
+<td><code>nelua-bindgen zlib.h -o zlib.nelua</code></td>
+<td><code>&lt;cimport&gt;</code> declarations, no wrappers</td>
+</tr>
+<tr>
+<td><a href="#compile-time-evaluation">Compile-time evaluation</a></td>
+<td><code>comptime(f(x))</code>, <code>function f() &lt;comptime&gt;</code></td>
+<td>only the folded result</td>
+</tr>
+<tr>
+<td><a href="#syntax-extensions">Syntax extensions</a></td>
+<td><code>#syntax &#39;syntax.all&#39;</code>, then <code>x += 1</code></td>
+<td>ordinary generated code; string and collection operations retain their normal costs</td>
+</tr>
+<tr>
+<td><a href="#libraries">Libraries</a></td>
+<td><code>require &#39;algorithm&#39;</code>, <code>heapqueue</code>, <code>tuple</code></td>
+<td>ordinary generic records</td>
+</tr>
+</tbody></table>
+</div>
+<h2 class="section" id="variants">Variants</h2>
+<p>A variant holds exactly one value out of a fixed list of types, and remembers which one. It is
+the building block for &quot;this or that&quot; data without resorting to <code>any</code>, pointers to records with
+a kind field, or unions that forget their own tag.</p>
+<pre><code class="language-nelua">require <span class="code-literal">'variant'</span>
+
+<span class="code-keyword">local</span> Token = @variant(<span class="code-keyword">integer</span>, string, boolean) -- or: @(<span class="code-keyword">integer</span>|string|boolean)
+<span class="code-keyword">local</span> t: Token = <span class="code-literal">42</span>              -- the member type converts implicitly
+print(t == <span class="code-literal">42</span>)                   -- compares against a bare member value, outputs: true
+print(t:is(<span class="code-keyword">integer</span>), t:get(<span class="code-keyword">integer</span>)) -- outputs: true	<span class="code-literal">42</span>
+t = <span class="code-literal">'end'</span>
+print(t:is(string), t:get(string))   -- outputs: true	<span class="code-keyword">end</span>
+print(t)                         -- outputs: variant(int64, string, boolean): <span class="code-keyword">end</span></code></pre>
+<p>Under the hood a variant is a plain record: a <code>uint8</code> tag followed by a C union of the members.
+There is no heap allocation and no hidden pointer, so it works in freestanding code and inside
+other records and arrays. A default-initialized variant is <em>empty</em> (tag 0), which <code>match</code> and
+<code>:is()</code> treat as its own state.</p>
+<p>Useful methods: <code>:is(T)</code>, <code>:get(T)</code> (checked), <code>:set(value)</code>, <code>:visit(function)</code>, and <code>==</code>
+against another variant or a member value. <code>__eq</code> is instantiated on first use, so declaring a
+variant never compiles comparisons of members you do not compare. In the preprocessor,
+<code>V.value.types</code> lists the member types in declaration order.</p>
+<p>Read more: <a href="/nelua/learn/overview/#variant">Variant in the overview</a>.</p>
+<h2 class="section" id="optionals">Optionals</h2>
+<p>An optional holds a value or nothing. It replaces the Lua habit of returning <code>nil</code> for &quot;not
+found&quot; in a typed world, and the C habit of a sentinel value and an <code>errno</code>.</p>
+<pre><code class="language-nelua">require <span class="code-literal">'optional'</span>
+
+<span class="code-keyword">local</span> <span class="code-keyword">function</span> find(k: <span class="code-keyword">integer</span>): <span class="code-keyword">integer</span>?   -- `T?` is short <span class="code-keyword">for</span> `optional(T)`
+  <span class="code-keyword">if</span> k == <span class="code-literal">1</span> <span class="code-keyword">then</span> <span class="code-keyword">return</span> <span class="code-literal">10</span> <span class="code-keyword">end</span>
+  <span class="code-keyword">return</span> nil
+<span class="code-keyword">end</span>
+
+<span class="code-keyword">local</span> a = find(<span class="code-literal">1</span>) orelse <span class="code-literal">0</span>                 -- unwrap, or use the default (evaluated lazily)
+<span class="code-keyword">if</span> <span class="code-keyword">local</span> x = find(<span class="code-literal">2</span>) <span class="code-keyword">then</span> print(x) <span class="code-keyword">end</span>     -- binds the held value only when there is one
+<span class="code-keyword">if</span> find(<span class="code-literal">2</span>) == nil <span class="code-keyword">then</span> print(<span class="code-literal">'empty'</span>) <span class="code-keyword">end</span>  -- outputs: empty</code></pre>
+<p>Three pieces of syntax come with it:</p>
+<ul>
+<li><strong><code>orelse</code></strong> unwraps or yields a default. The default is only evaluated when needed, so
+<code>cache[k] orelse load(k)</code> does not call <code>load</code> on a hit.</li>
+<li><strong><code>if local x = e then</code></strong> tests an optional and binds its value in one step.</li>
+<li><strong>The postfix <code>?</code></strong> turns &quot;empty&quot; into an early return. In a function that itself returns an
+optional (or a nilable pointer, or the stdlib <code>(value, errmsg)</code> pair), <code>local f = io.open(p)?</code>
+returns the failure to the caller when there is one and binds the value otherwise. The
+statement form <code>f()?</code> works too.</li>
+</ul>
+<p>An <code>integer?</code> is a flag plus the value. A pointer optional <code>*T?</code> keeps the size of a bare
+pointer: <code>nilptr</code> is its empty state, so a <code>*Node?</code> field in a record is free. Constant optionals
+at the top scope (<code>= 3</code>, <code>= nil</code>, <code>= nilptr</code>, <code>= &amp;g</code>) become C static initializers.</p>
+<p>Read more: <a href="/nelua/learn/overview/#optional">Optional in the overview</a>,
+<a href="/nelua/learn/libraries/#optional">library reference</a>.</p>
+<h2 class="section" id="match"><code>match</code></h2>
+<p><code>match</code> is how you take a variant or an optional apart. It checks that you handled every case
+and compiles down to a single C <code>switch</code>.</p>
+<pre><code class="language-nelua">require <span class="code-literal">'variant'</span>
+
+<span class="code-keyword">local</span> Shape = @variant(<span class="code-keyword">integer</span>, string)  -- a radius, or a named shape
+<span class="code-keyword">local</span> shapes: [<span class="code-literal">2</span>]Shape = {<span class="code-literal">7</span>, <span class="code-literal">'square'</span>}
+
+<span class="code-keyword">for</span> i = <span class="code-literal">0</span>, <span class="code-literal">1</span> <span class="code-keyword">do</span>
+  match shapes[i] <span class="code-keyword">do</span>
+  case <span class="code-keyword">local</span> r: <span class="code-keyword">integer</span> <span class="code-keyword">then</span> print(<span class="code-literal">'circle'</span>, r)    -- `r` is an `<span class="code-keyword">integer</span>` here
+  case <span class="code-keyword">local</span> name: string <span class="code-keyword">then</span> print(name)
+  case nil <span class="code-keyword">then</span> print(<span class="code-literal">'empty'</span>)                     -- the default-initialized state
+  <span class="code-keyword">end</span>
+<span class="code-keyword">end</span></code></pre>
+<p>What the compiler guarantees:</p>
+<ul>
+<li><strong>Exhaustiveness.</strong> Without an <code>else</code>, every member type and <code>nil</code> must be covered. Add a
+member to the variant and every <code>match</code> without <code>else</code> becomes a compile error until you
+write the new case. The error lists exactly what is missing.</li>
+<li><strong>No duplicates.</strong> A type (or <code>nil</code>) can appear in one case only.</li>
+<li><strong>Several types per case.</strong> <code>case integer, boolean then</code> shares a block, without a binding.</li>
+<li><strong>No run-time cost beyond the <code>switch</code>.</strong> The statement is rewritten at compile time into
+<code>do local __match = &amp;subject; switch __match.tag ... end</code>. There is no runtime library, no
+function call and no allocation; <code>break</code> and <code>continue</code> inside a case reach the enclosing
+loop exactly as they would from a <code>switch</code>. <code>fallthrough</code> is not allowed.</li>
+</ul>
+<h3 class="section" id="binding-a-copy-or-a-reference">Binding a copy or a reference</h3>
+<p><code>case local x: T then</code> binds a <em>copy</em> of the held value, which is right for small members.
+<code>case local x: *T then</code> binds a <em>pointer to the value inside the subject</em>, so you can read a
+large member in place or change the subject through it; <code>*const T</code> gives a read-only pointer.</p>
+<pre><code class="language-nelua">match shapes[<span class="code-literal">0</span>] <span class="code-keyword">do</span>
+case <span class="code-keyword">local</span> r: *<span class="code-keyword">integer</span> <span class="code-keyword">then</span> $r = $r * <span class="code-literal">2</span>   -- writes into shapes[<span class="code-literal">0</span>]
+case string, nil <span class="code-keyword">then</span>
+<span class="code-keyword">end</span>
+print(shapes[<span class="code-literal">0</span>]) -- outputs: <span class="code-literal">14</span></code></pre>
+<p>A subject that is a variable, field, element or dereference is matched <em>in place</em>, through its
+address; a pointer to a variant or an optional is matched through; only a call result or
+constructor is copied into the hidden local. If a member type is itself a pointer (<code>*integer</code> in
+<code>variant(*integer, string)</code>), <code>case local p: *integer</code> matches that member exactly before the
+reference reading is tried.</p>
+<p>The same statement works on optionals, where <code>nil</code> is the empty state:</p>
+<pre><code class="language-nelua">require <span class="code-literal">'optional'</span>
+
+<span class="code-keyword">local</span> o: <span class="code-keyword">integer</span>? = <span class="code-literal">5</span>
+match o <span class="code-keyword">do</span>
+case <span class="code-keyword">local</span> x: *<span class="code-keyword">integer</span> <span class="code-keyword">then</span> $x = $x + <span class="code-literal">1</span>  -- updates the value inside `o`
+case nil <span class="code-keyword">then</span>
+<span class="code-keyword">end</span>
+print(o orelse <span class="code-literal">0</span>) -- outputs: <span class="code-literal">6</span></code></pre>
+<p><code>match</code> is a <em>contextual</em> keyword, not a reserved word: <code>string.match</code>, <code>s:match(p)</code> and
+<code>local match = 1</code> keep working. The statement is only recognized when a <code>case</code> follows the
+subject.</p>
+<p>Read more: <a href="/nelua/learn/overview/#variant">match in the overview</a>.</p>
+<h2 class="section" id="ownership-and-move">Ownership and <code>move</code></h2>
+<p>A record that releases something in <code>__close</code> (memory, a file descriptor, a lock) is unsafe to
+copy: two copies release it twice. Mark such a record <code>&lt;owned&gt;</code> and the compiler makes its
+values <em>affine</em>: one holder at a time, moves are explicit, and a moved-from variable cannot be
+read until it is assigned again.</p>
+<pre><code class="language-nelua">require <span class="code-literal">'allocators.general'</span>
+
+<span class="code-keyword">local</span> Buf &lt;owned&gt; = @<span class="code-keyword">record</span>{data: pointer, size: <span class="code-keyword">usize</span>}
+
+<span class="code-keyword">function</span> Buf.create(size: <span class="code-keyword">usize</span>): Buf
+  <span class="code-keyword">return</span> Buf{data = general_allocator:alloc(size), size = size}
+<span class="code-keyword">end</span>
+
+<span class="code-keyword">function</span> Buf:__close()
+  general_allocator:dealloc(self.data)
+  self.data = <span class="code-keyword">nilptr</span>
+<span class="code-keyword">end</span>
+
+<span class="code-keyword">local</span> a = Buf.create(<span class="code-literal">16</span>)
+-- <span class="code-keyword">local</span> b = a          -- error: <span class="code-literal">'a'</span> has owned type <span class="code-literal">'Buf'</span>, write `move(a)` or take `&amp;a`
+<span class="code-keyword">local</span> c = move(a)       -- ownership passes to `c`; `a` is reset to its zero value
+-- print(a.size)        -- error: variable <span class="code-literal">'a'</span> of owned type <span class="code-literal">'Buf'</span> was moved on line N
+a = Buf.create(<span class="code-literal">8</span>)       -- assigning `a` makes it live again
+c:__close()
+a:__close()</code></pre>
+<p>Rules, all enforced at compile time and all free at run time:</p>
+<ul>
+<li>Copying an lvalue of an owned type needs <code>move</code>: in assignments and declarations, as a
+by-value argument (including a by-value <code>self</code>), inside record and array literals, and in a
+<code>return</code> of anything but a plain local. Rvalues (calls, constructors, <code>move(...)</code>) transfer
+ownership on their own.</li>
+<li><code>move(x)</code> yields the value and resets <code>x</code> to zero, so a stale <code>__close</code> releases nothing.</li>
+<li>Reading a moved variable is an error. The check is flow sensitive: a move inside one branch
+of an <code>if</code>, a <code>switch</code> case or a loop body leaves the variable <em>maybe moved</em> afterwards, which
+is also an error; a branch that ends in <code>return</code>, <code>break</code>, <code>continue</code> or <code>goto</code> does not leak
+its moves; a variable moved by the end of a loop body is reported where the next iteration
+would read it.</li>
+<li>Records with an owned field and arrays of owned values are owned implicitly.</li>
+<li>A <code>&lt;close&gt;</code> variable cannot be moved or returned. Pointers never move: pass <code>&amp;a</code> to lend.</li>
+<li>Only variables are tracked, not fields, and nothing is tracked across calls. This is an aid
+against double release and use after release, not a memory safety proof.</li>
+</ul>
+<p>In the standard library <code>heapqueue</code> and <code>list</code> are owned. A <code>vector</code> of an owned type owns
+its elements and is owned itself: <code>push</code>/<code>insert</code> take a value with <code>move</code>, <code>pop</code>/<code>remove</code>
+hand it back, <code>clear</code>, a shrinking <code>resize</code>, <code>removeif</code> (whose predicate then takes a
+reference) and <code>destroy</code> close what they drop, and <code>copy</code>/<code>removevalue</code> are left out; a
+<code>sequence</code> of an owned type works the same way (and leaves out <code>unpack</code>), and so does a
+<code>hashmap</code> with an owned value type: <code>set(key, move(v))</code> closes the value it replaces, <code>remove</code>
+hands it back, <code>erase</code>/<code>clear</code>/<code>destroy</code> close, and only <code>mpairs</code> iterates. Other containers,
+and <code>stringbuilder</code> and <code>filestream</code>, are not owned yet,
+because parts of the library still pass them by value; the overview lists the places.</p>
+<p>Read more: <a href="/nelua/learn/overview/#ownership">Ownership in the overview</a>.</p>
+<h2 class="section" id="closures">Closures</h2>
+<p>Upstream Nelua rejects a nested function that reads a local of the enclosing function. This
+fork allows it: the function becomes a <em>closure record</em>, a record that holds a copy of each
+captured variable and a <code>__call</code> metamethod with the body. It is a plain value, needs no GC and
+can be returned, stored or passed around.</p>
+<pre><code class="language-nelua"><span class="code-keyword">local</span> <span class="code-keyword">function</span> make_adder(n: <span class="code-keyword">integer</span>)
+  <span class="code-keyword">return</span> <span class="code-keyword">function</span>(x: <span class="code-keyword">integer</span>): <span class="code-keyword">integer</span> <span class="code-keyword">return</span> x + n <span class="code-keyword">end</span>
+<span class="code-keyword">end</span>
+<span class="code-keyword">local</span> add2 = make_adder(<span class="code-literal">2</span>)
+print(add2(<span class="code-literal">1</span>)) -- outputs: <span class="code-literal">3</span></code></pre>
+<p>Captures are <strong>by value</strong>: the closure gets its own copy at creation time, and assigning to a
+captured variable inside the closure changes that copy only. When you want the closure to
+<em>share</em> the enclosing variables, annotate it <code>&lt;byref&gt;</code> and the record holds pointers instead:</p>
+<pre><code class="language-nelua"><span class="code-keyword">local</span> <span class="code-keyword">function</span> sum(limit: <span class="code-keyword">integer</span>): <span class="code-keyword">integer</span>
+  <span class="code-keyword">local</span> total = <span class="code-literal">0</span>
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> add(v: <span class="code-keyword">integer</span>) &lt;byref&gt; total = total + v <span class="code-keyword">end</span>
+  <span class="code-keyword">for</span> i = <span class="code-literal">1</span>, limit <span class="code-keyword">do</span> add(i) <span class="code-keyword">end</span>
+  <span class="code-keyword">return</span> total
+<span class="code-keyword">end</span>
+print(sum(<span class="code-literal">4</span>)) -- outputs: <span class="code-literal">10</span></code></pre>
+<p>A <code>&lt;byref&gt;</code> closure points into the enclosing stack frame, so it must not outlive that frame:
+do not return it or store it past the function&#39;s end. Named nested functions
+(<code>local function g() ... end</code>) are closures in the same way when they capture something; top
+scope functions are unchanged and stay free.</p>
+<p>Read more: <a href="/nelua/learn/overview/#closures">Closures in the overview</a>.</p>
+<h2 class="section" id="const-pointers">Const pointers</h2>
+<p><code>*const T</code> is a pointer through which you can only read. It maps to C <code>const T*</code>, which is what
+most C APIs take, so bindings and nelibc can state their intent and the compiler checks it.</p>
+<pre><code class="language-nelua"><span class="code-keyword">local</span> <span class="code-keyword">function</span> length(s: *const [<span class="code-literal">0</span>]cchar): <span class="code-keyword">usize</span>
+  -- $s[i] = <span class="code-literal">0</span>   -- error: cannot write through a `*const` pointer
+  <span class="code-keyword">local</span> n: <span class="code-keyword">usize</span> = <span class="code-literal">0</span>
+  while s[n] ~= <span class="code-literal">0</span> <span class="code-keyword">do</span> n = n + <span class="code-literal">1</span> <span class="code-keyword">end</span>
+  <span class="code-keyword">return</span> n
+<span class="code-keyword">end</span></code></pre>
+<p>A <code>*T</code> converts to <code>*const T</code> implicitly; going the other way needs an explicit cast, so a
+function that promises not to write cannot quietly hand the pointer to one that does.</p>
+<p>Read more: <a href="/nelua/learn/overview/#const-pointers">Const pointers in the overview</a>.</p>
+<h2 class="section" id="freestanding">Freestanding</h2>
+<p><code>## pragmas.freestanding = true</code> turns a file into a component that an operating system, a
+firmware image or a C program can link directly: no garbage collector, no allocator, no
+entry point, no stdio, no panic handler. It implies <code>nogc</code> and <code>noentrypoint</code>, makes <code>abort</code>
+a trap, and rejects at compile time any symbol that would drag the runtime in: heap allocation,
+process control, stdio and <code>main</code>. The guarantee is in the emitted C and in <code>nm</code> of the linked
+object, not in a convention.</p>
+<p>nelibc&#39;s kernel-facing profile and the Drift drivers are built this way.</p>
+<p>Read more: <a href="/nelua/learn/runtime-free/">Runtime-free native code</a>.</p>
+<h2 class="section" id="cross-compiling">Cross compiling</h2>
+<p><code>nelua --target &lt;triple&gt;</code> compiles for another architecture with clang or <code>zig cc</code>. The triple
+reaches the three places it has to: the type-size probe (so <code>cint</code>, <code>csize</code> and pointer sizes
+are the target&#39;s, never the host&#39;s), the cache hash (so a build for another target never reuses
+the host&#39;s cached sizes) and the C compile itself.</p>
+<pre><code class="language-sh">nelua --target aarch64-linux-musl --cc &#39;zig cc&#39; -o hello hello.nelua
+</code></pre>
+<h2 class="section" id="generated-c-bindings">Generated C bindings</h2>
+<p><code>tools/nelua-bindgen</code> reads C headers with libclang and writes <code>&lt;cimport&gt;</code> declarations, so a
+C API does not have to be transcribed by hand. It maps C integer, pointer, array, struct,
+union, enum and function types to their Nelua spellings, keeps <code>const</code> (as <code>*const T</code>), turns
+string and numeric macros into constants, and handles opaque and forward-declared structs.
+Options select what to emit (<code>--match</code>, <code>--exclude</code>), make types opaque (<code>--opaque</code>), unpack
+enums (<code>--enum-using</code>), wrap pointer-returning functions in <code>*T?</code> optionals
+(<code>--nullable-returns REGEX</code>) and prepend or append hand-written text from a JSON <code>--config</code>.</p>
+<pre><code class="language-sh">tools/nelua-bindgen/nelua-bindgen.py zlib.h --include-as &#39;&lt;zlib.h&gt;&#39; -o zlib.nelua
+</code></pre>
+<p>Read more: <a href="https://github.com/Spaceghost/nelua/blob/master/tools/nelua-bindgen/README.md">nelua-bindgen README</a>.</p>
+<h2 class="section" id="compile-time-evaluation">Compile-time evaluation</h2>
+<p>Some values are easiest to describe with a loop: a CRC table, a lookup of powers, a parsed
+constant. Upstream Nelua can compute those in its Lua preprocessor, which means writing the
+algorithm twice, once in Lua and once in Nelua. The fork can run an <em>ordinary Nelua function</em>
+inside the compiler and put the result in the program:</p>
+<pre><code class="language-nelua"><span class="code-keyword">local</span> <span class="code-keyword">function</span> crc32_table(): [<span class="code-literal">256</span>]uint32
+  <span class="code-keyword">local</span> t: [<span class="code-literal">256</span>]uint32
+  <span class="code-keyword">for</span> i: uint32 = <span class="code-literal">0</span>, <span class="code-literal">255</span> <span class="code-keyword">do</span>
+    <span class="code-keyword">local</span> c: uint32 = i
+    <span class="code-keyword">for</span> _ = <span class="code-literal">1</span>, <span class="code-literal">8</span> <span class="code-keyword">do</span>
+      <span class="code-keyword">if</span> c &amp; <span class="code-literal">1</span> == <span class="code-literal">1</span> <span class="code-keyword">then</span> c = 0xEDB88320 ~ (c &gt;&gt; <span class="code-literal">1</span>) else c = c &gt;&gt; <span class="code-literal">1</span> <span class="code-keyword">end</span>
+    <span class="code-keyword">end</span>
+    t[i] = c
+  <span class="code-keyword">end</span>
+  <span class="code-keyword">return</span> t
+<span class="code-keyword">end</span>
+
+<span class="code-keyword">local</span> CRC = <span class="code-keyword">comptime</span>(crc32_table())  -- emitted as a C static initializer, no code runs at startup
+print(CRC[<span class="code-literal">1</span>])                        -- outputs: <span class="code-literal">1996959894</span></code></pre>
+<p>Annotating a function <code>&lt;comptime&gt;</code> evaluates every call to it and never emits the function to C;
+a call with an argument that is not known at compile time is an error naming that argument.</p>
+<p>The function is translated to Lua and run in a sandbox that keeps C semantics: integers wrap at
+their width, <code>uint64</code> divides as unsigned, <code>float32</code> rounds to single precision, records and
+arrays are values. Each evaluation is bounded (<code>pragmas.comptime_steps</code>, <code>pragmas.comptime_stack</code>)
+and cached per argument values. What it does not run: pointers other than references to records
+and arrays, allocators and the GC, <code>io</code>/<code>os</code>, closures, <code>defer</code>, optionals and variants; each is
+rejected with an error at the offending line. Arguments may include constant record and array
+literals or named <code>&lt;comptime&gt;</code> configurations, nested in either direction; omitted fields
+and elements are zero-initialized. Fields and elements of named constants fold too.
+For example, <code>comptime(build_table(RadioConfig{clock_hz = 32000000, bitrate = 9600}))</code>
+can build a static table from structured configuration. Runtime record variables and records
+with pointer fields cannot be passed as compile-time arguments.</p>
+<p>Read more: <a href="/nelua/learn/overview/#compile-time-function-evaluation">Compile-time function evaluation in the overview</a>.</p>
+<p>The <a href="/nelua/compiler/comptime/">complete CTFE guide</a> covers reusable configurations, value semantics,
+generated static C, cache behavior, numeric behavior and evaluator diagnostics.</p>
+<h2 class="section" id="syntax-extensions">Syntax extensions</h2>
+<p>The preprocessor can generate code, but it cannot change what the parser accepts. A top-level
+<code>#syntax</code> directive can: it runs Lua code at compile time that adds grammar rules, and the rest of
+<em>that file</em> is parsed with them. Each rule comes with a builder that turns what it matched into
+ordinary Nelua AST, so the type checker and both code generators never see anything new.</p>
+<p>Eleven extensions ship in <code>lib/syntax/</code>, individually loadable or together through
+<code>#syntax &#39;syntax.all&#39;</code>. The <a href="/nelua/compiler/syntax-extensions/">full syntax extension guide</a>
+covers every module and the complete builder API. In addition to the assignments,
+pipes and strings below, the pack includes contextual control flow (<code>unless</code>,
+<code>guard</code>, <code>times</code>, <code>until</code>, <code>loop</code>), lazy <code>choose</code> expressions, <code>fn</code> functions and
+closures, <code>let</code> destructuring, scoped <code>using</code> resources, typed vector
+comprehensions, grouped numbers and byte strings, and alternative operators
+(<code>**</code>, <code>!=</code>, <code>&amp;&amp;</code>, <code>||</code>). Try <code>examples/syntax_tour.nelua</code> for a complete program.</p>
+<pre><code class="language-nelua">#syntax <span class="code-literal">'syntax.compound'</span>
+#syntax <span class="code-literal">'syntax.pipe'</span>
+
+<span class="code-keyword">local</span> x = <span class="code-literal">5</span>
+x += <span class="code-literal">3</span>          -- x = x + <span class="code-literal">3</span>; also -= *= /= //= %= ^= ..= |= &amp;= &lt;&lt;= &gt;&gt;=
+
+<span class="code-keyword">local</span> t: [<span class="code-literal">4</span>]<span class="code-keyword">integer</span> = {<span class="code-literal">1</span>, <span class="code-literal">2</span>, <span class="code-literal">3</span>, <span class="code-literal">4</span>}
+<span class="code-keyword">local</span> i = <span class="code-literal">0</span>
+<span class="code-keyword">local</span> <span class="code-keyword">function</span> nexti() i = i + <span class="code-literal">1</span> <span class="code-keyword">return</span> i <span class="code-keyword">end</span>
+t[nexti()] *= <span class="code-literal">10</span>  -- a target with a call <span class="code-keyword">in</span> it is evaluated once, through a pointer
+
+<span class="code-keyword">local</span> <span class="code-keyword">function</span> add(a: <span class="code-keyword">integer</span>, b: <span class="code-keyword">integer</span>) <span class="code-keyword">return</span> a + b <span class="code-keyword">end</span>
+<span class="code-keyword">local</span> <span class="code-keyword">function</span> half(a: <span class="code-keyword">integer</span>) <span class="code-keyword">return</span> a // <span class="code-literal">2</span> <span class="code-keyword">end</span>
+print(x |&gt; half |&gt; add(t[<span class="code-literal">1</span>]))     -- add(half(x), t[<span class="code-literal">1</span>]); outputs: <span class="code-literal">24</span></code></pre>
+<p><code>syntax.interp</code> adds string interpolation. <code>$&quot;...&quot;</code> becomes an ordinary concatenation while the
+file is parsed: <code>{expr}</code> is <code>tostring(expr)</code>, <code>{expr:%fmt}</code> is <code>string.format(&#39;%fmt&#39;, expr)</code> (a
+<code>:</code> followed by <code>%</code> starts the format, so <code>{s:upper()}</code> is still a method call), and <code>{{</code>/<code>}}</code> are
+literal braces. Each embedded expression appears once; generated concatenation and calls follow
+native evaluation rules. <code>require &#39;string&#39;</code> must be in scope.
+The embedded expressions are parsed with the file&#39;s grammar at that point, so <code>{x |&gt; f}</code> works
+when <code>syntax.pipe</code> is on.</p>
+<pre><code class="language-nelua">#syntax <span class="code-literal">'syntax.interp'</span>
+require <span class="code-literal">'string'</span>
+<span class="code-keyword">local</span> name, n = <span class="code-literal">'world'</span>, <span class="code-literal">3</span>
+print($"hello {name}, {n + <span class="code-literal">1</span>} times, pi {math.pi:%.3f}")  -- hello world, <span class="code-literal">4</span> times, pi <span class="code-literal">3</span>.<span class="code-literal">142</span></code></pre>
+<p>Writing one inline:</p>
+<pre><code class="language-nelua">#syntax [[
+  syntax.statement("`unless` @expr @`<span class="code-keyword">then</span>` Block @`<span class="code-keyword">end</span>`", <span class="code-keyword">function</span>(cond, body)
+    <span class="code-keyword">return</span> syntax.stat(<span class="code-literal">'if not (c) then body() end'</span>, {c = cond, body = body})
+  <span class="code-keyword">end</span>)
+]]
+
+unless x &gt; <span class="code-literal">10</span> <span class="code-keyword">then</span> print(<span class="code-literal">'small'</span>) <span class="code-keyword">end</span></code></pre>
+<p>The <code>syntax</code> table offers <code>statement(peg, builder)</code>, <code>expression(peg, builder)</code> (a new primary
+expression), <code>prefixexpr(peg, builder)</code> (an expression tried before the built-in prefix
+operators, so it can claim a prefix one of them also starts with: <code>$&quot;</code> before <code>$</code> dereference),
+<code>unary(token, builder)</code>, <code>binary(level, token, builder)</code> (at the precedence of an
+existing operator: <code>or and cmp orelse bor bxor band bshift concat arit fact pow</code>; power&#39;s recursive
+right operand groups powers to the right, other added operators fold left),
+<code>use(module)</code> to compose packs, <code>rules(text)</code> for helper rules, <code>error(label, message)</code>, <code>def(name, value)</code>,
+<code>gensym(prefix)</code> and <code>raise(message, ...)</code>. Patterns are <a href="https://github.com/edubart/lpegrex">LPegRex</a>
+and may use any rule of the Nelua grammar (<code>expr</code>, <code>exprs</code>, <code>Block</code>, <code>name</code>, <code>typeexpr</code>, ...).
+Builders get the captures and return a node; a statement builder may return a <code>Block</code>, which is
+spliced into the enclosing block. <code>syntax.expr</code>, <code>syntax.stat</code> and <code>syntax.block</code> build nodes from
+Nelua source in which identifiers named in the substitution table are replaced (<code>body()</code> as a
+statement stands for a whole block).</p>
+<p><code>#syntax &#39;name&#39;</code> loads <code>name.lua</code> from the file&#39;s directory, the Nelua library path
+(<code>lib/syntax/pipe.lua</code>) or the Lua path; the module returns a function taking <code>syntax</code>.
+Limits: <code>#syntax</code> is only accepted between top-level statements; extensions do not reach required
+files or the files that require this one; templates (<code>syntax.expr</code>, <code>stat</code>, <code>block</code>) are parsed
+with the grammar the file had where the extension was used, so they may use earlier extensions;
+names a
+builder introduces are not hygienic unless it uses <code>gensym</code>. A backtick keyword in a rule (such as
+<code>`unless`</code>) becomes reserved for the rest of the file; use <code>&#39;word&#39; WORDSKIP</code> for a contextual one.</p>
+<h2 class="section" id="libraries">Libraries</h2>
+<p>Three libraries were brought over from
+<a href="https://github.com/edubart/nelua-batteries">nelua-batteries</a>, adapted to the fork&#39;s rules
+(no hidden copies of owned values, <code>*const</code> where nothing is written):</p>
+<ul>
+<li><strong><code>algorithm</code></strong>: <code>sort</code> (introsort) and <code>heapsort</code> on any indexable container with a <code>__len</code>,
+<code>removeif</code>, and <code>packn</code>/<code>unpackn</code> for fixed arrays.</li>
+<li><strong><code>heapqueue</code></strong>: a binary heap priority queue, owned, with <code>push</code>, <code>pop</code>, <code>top</code>, <code>remove</code>,
+<code>reserve</code> and <code>__close</code>.</li>
+<li><strong><code>tuple</code></strong>: a fixed, heterogeneous tuple with <code>pack</code>, <code>unpack</code> and indexing.</li>
+</ul>
+<p>Read more: <a href="/nelua/learn/libraries/#algorithm">algorithm</a>, <a href="/nelua/learn/libraries/#heapqueue">heapqueue</a>,
+<a href="/nelua/learn/libraries/#tuple">tuple</a>.</p>
+<h2 class="section" id="editor-support">Editor support</h2>
+<p>The Tree-sitter grammar (<code>tools/tree-sitter-nelua</code>, with a scanner written in Nelua) and the
+TextMate grammar (<code>tools/textmate-nelua</code>) know every addition on this page: <code>*const T</code>,
+<code>A|B</code>, <code>T?</code>, <code>expr?</code>, <code>orelse</code>, <code>if local</code>, anonymous <code>function</code> expressions and the <code>match</code>
+statement.</p>
+<h2 class="section" id="how-changes-are-gated">How changes are gated</h2>
+<p>Run <code>make test</code> to exercise the upstream suite and the fork&#39;s compiler specs.
+The <a href="https://github.com/Spaceghost/nelua/blob/master/CONTRIBUTING.md">contributor guide</a>
+lists the checks for C hosting, freestanding builds, bindings, and editor grammars.</p>
+<h2 class="section" id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/Spaceghost/nelua/blob/master/docs/design/native-lua-tables.md">Native Lua-style tables</a>
+and the <a href="https://github.com/Spaceghost/nelua/blob/master/docs/design/typed-lua-tables.md">typed table facade</a>
+describe the opt-in storage models and their trade-offs.</li>
+<li>The <a href="https://github.com/Spaceghost/nelua/blob/master/docs/arm64-fedora-incus.md">Linux AArch64 guide</a>
+covers building and packaging on Fedora.</li>
+</ul></article></div></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

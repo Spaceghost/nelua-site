@@ -328,7 +328,7 @@ export def body
 						" so the generated C preserves the x86-64 UEFI calling convention."
 					<p className="meta">
 						<a html:href="/nelua/neboot/"> "neboot walkthrough "
-						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/runtime-free.md"> "runtime-free guide "
+						<a html:href="/nelua/learn/runtime-free/"> "runtime-free guide "
 				<article className="card card-core" html:id="target">
 					<h3>
 						<code> "--target <triple>"
@@ -378,7 +378,7 @@ export def body
 						"."
 					<p className="meta">
 						<a html:href="/nelua/examples/workshop/#nullable-c-header"> "See it in the workshop "
-						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/runtime-free.md#generate-the-host-header"> "Read the integration guide "
+						<a html:href="/nelua/learn/runtime-free/#generate-the-host-header"> "Read the integration guide "
 				<article className="card card-core" html:id="libraries">
 					<h3> "Libraries from nelua-batteries"
 					<p>

@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>C library bindings · Nelua.tech</title><meta name="description" content="Look up the C APIs available through Nelua’s built-in C modules."><link rel="canonical" href="https://nelua.tech/learn/clibraries/"><link rel="stylesheet" href="/nelua/assets/site.css?v=d23b592000da"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/assets/learn.css?v=58d37011bb89"><!--  --></head><body><a class="skip-link" href="#main">Skip to content</a><div class="wrap"><header class="top"><a class="home" href="/nelua/"><img src="/nelua/assets/icon.svg?v=665133d8c8a3" width="34" height="34" alt=""><span>Nelua</span></a><nav aria-label="Sections"><span class="nav-group"><a href="/nelua/">Overview</a><a href="/nelua/learn/" aria-current="location">Learn</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></span><span class="nav-group"><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><a href="https://nelua.io/" rel="external">nelua.io</a></span></nav></header><main id="main" tabindex="-1"><div class="page-content learn"><nav class="learn-links" aria-label="Documentation"><a href="/nelua/learn/">Learn & search</a><a href="/nelua/learn/installing/">Install Nelua</a><a href="/nelua/learn/tutorial/">First program</a><a href="/nelua/learn/overview/">Language overview</a><a href="/nelua/learn/libraries/">Standard libraries</a><a href="/nelua/learn/clibraries/" aria-current="page">C library bindings</a><a href="/nelua/learn/faq/">FAQ</a><a href="/nelua/learn/runtime-free/">C interop and freestanding</a><a href="/nelua/learn/fork/">What the fork adds</a></nav><header class="learn-heading"><h1>C library bindings</h1><p class="tagline">Look up the C APIs available through Nelua’s built-in C modules.</p><p class="meta"><a href="https://nelua.io/clibraries/" rel="external">Read the upstream docs</a> · <a href="https://github.com/Spaceghost/nelua/blob/3c6ac0956149655597f67ecad17348a1ae6a1618/docs/pages/clibraries.md">View this revision’s source</a></p></header><div class="guide-layout"><nav class="guide-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#carg">C.arg</a></li>
+<li><a href="#cctype">C.ctype</a></li>
+<li><a href="#cerrno">C.errno</a></li>
+<li><a href="#clocale">C.locale</a></li>
+<li><a href="#cmath">C.math</a></li>
+<li><a href="#csignal">C.signal</a></li>
+<li><a href="#cstdarg">C.stdarg</a></li>
+<li><a href="#cstdio">C.stdio</a></li>
+<li><a href="#cstdlib">C.stdlib</a></li>
+<li><a href="#cstring">C.string</a></li>
+<li><a href="#ctime">C.time</a></li>
+<li><a href="#cthreads">C.threads</a></li>
+<li><a href="#cstdatomic">C.stdatomic</a></li>
+<li><a href="#generating-bindings">Generating bindings</a></li></ol></nav><article class="guide-article" aria-label="C library bindings"><p>Nelua provides bindings for common C functions according to the C11 specification.
+This is a list of all imported C libraries.</p>
+<p>To use a C library, use <code>require &#39;C.stdlib&#39;</code> for example.</p>
+<p>Nelua encourages you to use it&#39;s standard libraries instead of the C APIs,
+these are provided just as convenience for interoperating with C libraries.</p>
+<h2 class="section" id="carg">C.arg</h2>
+<p>Library importing C&#39;s main <code>argc</code> and <code>argv</code>.</p>
+<h3 class="section" id="cargc">C.argc</h3>
+<pre><code class="language-nelua">global C.argc: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cargv">C.argv</h3>
+<pre><code class="language-nelua">global C.argv: *[<span class="code-literal">0</span>]<span class="code-keyword">cstring</span></code></pre>
+<hr>
+<h2 class="section" id="cctype">C.ctype</h2>
+<p>Library importing symbols from <code>&lt;ctype.h&gt;</code> header according to C11 spec.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cctype/">C ctype documentation</a>.</p>
+<h3 class="section" id="cisalnum">C.isalnum</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isalnum(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisalpha">C.isalpha</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isalpha(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislower">C.islower</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islower(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisupper">C.isupper</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isupper(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisdigit">C.isdigit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isdigit(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisxdigit">C.isxdigit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isxdigit(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ciscntrl">C.iscntrl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.iscntrl(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgraph">C.isgraph</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgraph(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisspace">C.isspace</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isspace(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisblank">C.isblank</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isblank(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisprint">C.isprint</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isprint(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cispunct">C.ispunct</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ispunct(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctolower">C.tolower</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tolower(c: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctoupper">C.toupper</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.toupper(c: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cerrno">C.errno</h2>
+<p>Library that imports symbols from the <code>&lt;errno.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cerrno/">C errno documentation</a>.</p>
+<h3 class="section" id="cerrno-1">C.errno</h3>
+<pre><code class="language-nelua">global C.errno: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cedom">C.EDOM</h3>
+<pre><code class="language-nelua">global C.EDOM: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ceilseq">C.EILSEQ</h3>
+<pre><code class="language-nelua">global C.EILSEQ: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cerange">C.ERANGE</h3>
+<pre><code class="language-nelua">global C.ERANGE: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="clocale">C.locale</h2>
+<p>Library that imports symbols from the <code>&lt;locale.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/clocale/">C locale documentation</a>.</p>
+<h3 class="section" id="clconv">C.lconv</h3>
+<pre><code class="language-nelua">global C.lconv: type = @<span class="code-keyword">record</span>{
+  decimal_point: <span class="code-keyword">cstring</span>,
+  thousands_sep: <span class="code-keyword">cstring</span>,
+  grouping: <span class="code-keyword">cstring</span>,
+  int_curr_symbol: <span class="code-keyword">cstring</span>,
+  currency_symbol: <span class="code-keyword">cstring</span>,
+  mon_decimal_point: <span class="code-keyword">cstring</span>,
+  mon_thousands_sep: <span class="code-keyword">cstring</span>,
+  mon_grouping: <span class="code-keyword">cstring</span>,
+  positive_sign: <span class="code-keyword">cstring</span>,
+  negative_sign: <span class="code-keyword">cstring</span>,
+  int_frac_digits: cchar,
+  frac_digits: cchar,
+  p_cs_precedes: cchar,
+  p_sep_by_space: cchar,
+  n_cs_precedes: cchar,
+  n_sep_by_space: cchar,
+  p_sign_posn: cchar,
+  n_sign_posn: cchar,
+  int_p_cs_precedes: cchar,
+  int_p_sep_by_space: cchar,
+  int_n_cs_precedes: cchar,
+  int_n_sep_by_space: cchar,
+  int_p_sign_posn: cchar,
+  int_n_sign_posn: cchar
+}</code></pre>
+<h3 class="section" id="csetlocale">C.setlocale</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.setlocale(category: <span class="code-keyword">cint</span>, locale: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="clocaleconv">C.localeconv</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.localeconv(): *C.lconv</code></pre>
+<h3 class="section" id="clc_all">C.LC_ALL</h3>
+<pre><code class="language-nelua">global C.LC_ALL: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clc_collate">C.LC_COLLATE</h3>
+<pre><code class="language-nelua">global C.LC_COLLATE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clc_ctype">C.LC_CTYPE</h3>
+<pre><code class="language-nelua">global C.LC_CTYPE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clc_monetary">C.LC_MONETARY</h3>
+<pre><code class="language-nelua">global C.LC_MONETARY: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clc_numeric">C.LC_NUMERIC</h3>
+<pre><code class="language-nelua">global C.LC_NUMERIC: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clc_time">C.LC_TIME</h3>
+<pre><code class="language-nelua">global C.LC_TIME: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cmath">C.math</h2>
+<p>Library that imports symbols from the <code>&lt;math.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cmath/">C math documentation</a>.</p>
+<h3 class="section" id="cfabs">C.fabs</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fabs(x: float64): float64</code></pre>
+<h3 class="section" id="cfabsf">C.fabsf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fabsf(x: float32): float32</code></pre>
+<h3 class="section" id="cfabsl">C.fabsl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fabsl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfmod">C.fmod</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmod(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cfmodf">C.fmodf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmodf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cfmodl">C.fmodl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmodl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cremainder">C.remainder</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remainder(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cremainderf">C.remainderf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remainderf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cremainderl">C.remainderl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remainderl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cremquo">C.remquo</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remquo(x: float64, y: float64, quo: *<span class="code-keyword">cint</span>): float64</code></pre>
+<h3 class="section" id="cremquof">C.remquof</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remquof(x: float32, y: float32, quo: *<span class="code-keyword">cint</span>): float32</code></pre>
+<h3 class="section" id="cremquol">C.remquol</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remquol(x: clongdouble, y: clongdouble, quo: *<span class="code-keyword">cint</span>): clongdouble</code></pre>
+<h3 class="section" id="cfma">C.fma</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fma(x: float64, y: float64, z: float64): float64</code></pre>
+<h3 class="section" id="cfmaf">C.fmaf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmaf(x: float32, y: float32, z: float32): float32</code></pre>
+<h3 class="section" id="cfmal">C.fmal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmal(x: clongdouble, y: clongdouble, z: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfmax">C.fmax</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmax(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cfmaxf">C.fmaxf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmaxf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cfmaxl">C.fmaxl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmaxl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfmin">C.fmin</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fmin(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cfminf">C.fminf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fminf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cfminl">C.fminl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fminl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfdim">C.fdim</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fdim(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cfdimf">C.fdimf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fdimf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cfdiml">C.fdiml</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fdiml(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cnan">C.nan</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nan(tagb: <span class="code-keyword">cstring</span>): float64</code></pre>
+<h3 class="section" id="cnanf">C.nanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nanf(tagb: <span class="code-keyword">cstring</span>): float32</code></pre>
+<h3 class="section" id="cnanl">C.nanl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nanl(tagb: <span class="code-keyword">cstring</span>): clongdouble</code></pre>
+<h3 class="section" id="cexp">C.exp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.exp(x: float64): float64</code></pre>
+<h3 class="section" id="cexpf">C.expf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.expf(x: float32): float32</code></pre>
+<h3 class="section" id="cexpl">C.expl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.expl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cexp2">C.exp2</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.exp2(x: float64): float64</code></pre>
+<h3 class="section" id="cexp2f">C.exp2f</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.exp2f(x: float32): float32</code></pre>
+<h3 class="section" id="cexp2l">C.exp2l</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.exp2l(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cexpm1">C.expm1</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.expm1(x: float64): float64</code></pre>
+<h3 class="section" id="cexpm1f">C.expm1f</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.expm1f(x: float32): float32</code></pre>
+<h3 class="section" id="cexpm1l">C.expm1l</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.expm1l(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clog">C.log</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log(x: float64): float64</code></pre>
+<h3 class="section" id="clogf">C.logf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.logf(x: float32): float32</code></pre>
+<h3 class="section" id="clogl">C.logl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.logl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clog10">C.log10</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log10(x: float64): float64</code></pre>
+<h3 class="section" id="clog10f">C.log10f</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log10f(x: float32): float32</code></pre>
+<h3 class="section" id="clog10l">C.log10l</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log10l(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clog1p">C.log1p</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log1p(x: float64): float64</code></pre>
+<h3 class="section" id="clog1pf">C.log1pf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log1pf(x: float32): float32</code></pre>
+<h3 class="section" id="clog1pl">C.log1pl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log1pl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clog2">C.log2</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log2(x: float64): float64</code></pre>
+<h3 class="section" id="clog2f">C.log2f</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log2f(x: float32): float32</code></pre>
+<h3 class="section" id="clog2l">C.log2l</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.log2l(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clogb">C.logb</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.logb(x: float64): float64</code></pre>
+<h3 class="section" id="clogbf">C.logbf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.logbf(x: float32): float32</code></pre>
+<h3 class="section" id="clogbl">C.logbl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.logbl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cpow">C.pow</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.pow(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cpowf">C.powf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.powf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cpowl">C.powl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.powl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="csqrt">C.sqrt</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sqrt(x: float64): float64</code></pre>
+<h3 class="section" id="csqrtf">C.sqrtf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sqrtf(x: float32): float32</code></pre>
+<h3 class="section" id="csqrtl">C.sqrtl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sqrtl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ccbrt">C.cbrt</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cbrt(x: float64): float64</code></pre>
+<h3 class="section" id="ccbrtf">C.cbrtf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cbrtf(x: float32): float32</code></pre>
+<h3 class="section" id="ccbrtl">C.cbrtl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cbrtl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="chypot">C.hypot</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.hypot(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="chypotf">C.hypotf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.hypotf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="chypotl">C.hypotl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.hypotl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ccos">C.cos</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cos(x: float64): float64</code></pre>
+<h3 class="section" id="ccosf">C.cosf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cosf(x: float32): float32</code></pre>
+<h3 class="section" id="ccosl">C.cosl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cosl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="csin">C.sin</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sin(x: float64): float64</code></pre>
+<h3 class="section" id="csinf">C.sinf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sinf(x: float32): float32</code></pre>
+<h3 class="section" id="csinl">C.sinl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sinl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ctan">C.tan</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tan(x: float64): float64</code></pre>
+<h3 class="section" id="ctanf">C.tanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tanf(x: float32): float32</code></pre>
+<h3 class="section" id="ctanl">C.tanl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tanl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cacos">C.acos</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acos(x: float64): float64</code></pre>
+<h3 class="section" id="cacosf">C.acosf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acosf(x: float32): float32</code></pre>
+<h3 class="section" id="cacosl">C.acosl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acosl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="casin">C.asin</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asin(x: float64): float64</code></pre>
+<h3 class="section" id="casinf">C.asinf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asinf(x: float32): float32</code></pre>
+<h3 class="section" id="casinl">C.asinl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asinl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="catan">C.atan</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atan(x: float64): float64</code></pre>
+<h3 class="section" id="catanf">C.atanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atanf(x: float32): float32</code></pre>
+<h3 class="section" id="catanl">C.atanl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atanl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="catan2">C.atan2</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atan2(y: float64, x: float64): float64</code></pre>
+<h3 class="section" id="catan2f">C.atan2f</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atan2f(y: float32, x: float32): float32</code></pre>
+<h3 class="section" id="catan2l">C.atan2l</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atan2l(y: clongdouble, x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ccosh">C.cosh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cosh(x: float64): float64</code></pre>
+<h3 class="section" id="ccoshf">C.coshf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.coshf(x: float32): float32</code></pre>
+<h3 class="section" id="ccoshl">C.coshl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.coshl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="csinh">C.sinh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sinh(x: float64): float64</code></pre>
+<h3 class="section" id="csinhf">C.sinhf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sinhf(x: float32): float32</code></pre>
+<h3 class="section" id="csinhl">C.sinhl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sinhl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ctanh">C.tanh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tanh(x: float64): float64</code></pre>
+<h3 class="section" id="ctanhf">C.tanhf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tanhf(x: float32): float32</code></pre>
+<h3 class="section" id="ctanhl">C.tanhl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tanhl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cacosh">C.acosh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acosh(x: float64): float64</code></pre>
+<h3 class="section" id="cacoshf">C.acoshf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acoshf(x: float32): float32</code></pre>
+<h3 class="section" id="cacoshl">C.acoshl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.acoshl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="casinh">C.asinh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asinh(x: float64): float64</code></pre>
+<h3 class="section" id="casinhf">C.asinhf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asinhf(x: float32): float32</code></pre>
+<h3 class="section" id="casinhl">C.asinhl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asinhl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="catanh">C.atanh</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atanh(x: float64): float64</code></pre>
+<h3 class="section" id="catanhf">C.atanhf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atanhf(x: float32): float32</code></pre>
+<h3 class="section" id="catanhl">C.atanhl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atanhl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cerf">C.erf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erf(x: float64): float64</code></pre>
+<h3 class="section" id="cerff">C.erff</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erff(x: float32): float32</code></pre>
+<h3 class="section" id="cerfl">C.erfl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erfl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cerfc">C.erfc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erfc(x: float64): float64</code></pre>
+<h3 class="section" id="cerfcf">C.erfcf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erfcf(x: float32): float32</code></pre>
+<h3 class="section" id="cerfcl">C.erfcl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.erfcl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ctgamma">C.tgamma</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tgamma(x: float64): float64</code></pre>
+<h3 class="section" id="ctgammaf">C.tgammaf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tgammaf(x: float32): float32</code></pre>
+<h3 class="section" id="ctgammal">C.tgammal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tgammal(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clgamma">C.lgamma</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lgamma(x: float64): float64</code></pre>
+<h3 class="section" id="clgammaf">C.lgammaf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lgammaf(x: float32): float32</code></pre>
+<h3 class="section" id="clgammal">C.lgammal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lgammal(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cceil">C.ceil</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ceil(x: float64): float64</code></pre>
+<h3 class="section" id="cceilf">C.ceilf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ceilf(x: float32): float32</code></pre>
+<h3 class="section" id="cceill">C.ceill</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ceill(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfloor">C.floor</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.floor(x: float64): float64</code></pre>
+<h3 class="section" id="cfloorf">C.floorf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.floorf(x: float32): float32</code></pre>
+<h3 class="section" id="cfloorl">C.floorl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.floorl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ctrunc">C.trunc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.trunc(x: float64): float64</code></pre>
+<h3 class="section" id="ctruncf">C.truncf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.truncf(x: float32): float32</code></pre>
+<h3 class="section" id="ctruncl">C.truncl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.truncl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cround">C.round</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.round(x: float64): float64</code></pre>
+<h3 class="section" id="croundf">C.roundf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.roundf(x: float32): float32</code></pre>
+<h3 class="section" id="croundl">C.roundl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.roundl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clround">C.lround</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lround(x: float64): clong</code></pre>
+<h3 class="section" id="clroundf">C.lroundf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lroundf(x: float32): clong</code></pre>
+<h3 class="section" id="clroundl">C.lroundl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lroundl(x: clongdouble): clong</code></pre>
+<h3 class="section" id="cllround">C.llround</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llround(x: float64): clonglong</code></pre>
+<h3 class="section" id="cllroundf">C.llroundf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llroundf(x: float32): clonglong</code></pre>
+<h3 class="section" id="cllroundl">C.llroundl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llroundl(x: clongdouble): clonglong</code></pre>
+<h3 class="section" id="crint">C.rint</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rint(x: float64): float64</code></pre>
+<h3 class="section" id="crintf">C.rintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rintf(x: float32): float32</code></pre>
+<h3 class="section" id="crintl">C.rintl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rintl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="clrint">C.lrint</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lrint(x: float64): clong</code></pre>
+<h3 class="section" id="clrintf">C.lrintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lrintf(x: float32): clong</code></pre>
+<h3 class="section" id="clrintl">C.lrintl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lrintl(x: clongdouble): clong</code></pre>
+<h3 class="section" id="cllrint">C.llrint</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llrint(x: float64): clonglong</code></pre>
+<h3 class="section" id="cllrintf">C.llrintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llrintf(x: float32): clonglong</code></pre>
+<h3 class="section" id="cllrintl">C.llrintl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llrintl(x: clongdouble): clonglong</code></pre>
+<h3 class="section" id="cnearbyint">C.nearbyint</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nearbyint(x: float64): float64</code></pre>
+<h3 class="section" id="cnearbyintf">C.nearbyintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nearbyintf(x: float32): float32</code></pre>
+<h3 class="section" id="cnearbyintl">C.nearbyintl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nearbyintl(x: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfrexp">C.frexp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.frexp(x: float64, exponent: *<span class="code-keyword">cint</span>): float64</code></pre>
+<h3 class="section" id="cfrexpf">C.frexpf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.frexpf(x: float32, exponent: *<span class="code-keyword">cint</span>): float32</code></pre>
+<h3 class="section" id="cfrexpl">C.frexpl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.frexpl(x: clongdouble, exponent: *<span class="code-keyword">cint</span>): clongdouble</code></pre>
+<h3 class="section" id="cldexp">C.ldexp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ldexp(x: float64, exponent: <span class="code-keyword">cint</span>): float64</code></pre>
+<h3 class="section" id="cldexpf">C.ldexpf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ldexpf(x: float32, exponent: <span class="code-keyword">cint</span>): float32</code></pre>
+<h3 class="section" id="cldexpl">C.ldexpl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ldexpl(x: clongdouble, exponent: <span class="code-keyword">cint</span>): clongdouble</code></pre>
+<h3 class="section" id="cmodf">C.modf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.modf(x: float64, iptr: *float64): float64</code></pre>
+<h3 class="section" id="cmodff">C.modff</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.modff(x: float32, iptr: *float32): float32</code></pre>
+<h3 class="section" id="cmodfl">C.modfl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.modfl(x: clongdouble, iptr: *clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cscalbln">C.scalbln</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalbln(x: float64, n: clong): float64</code></pre>
+<h3 class="section" id="cscalblnf">C.scalblnf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalblnf(x: float32, n: clong): float32</code></pre>
+<h3 class="section" id="cscalblnl">C.scalblnl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalblnl(x: clongdouble, n: clong): clongdouble</code></pre>
+<h3 class="section" id="cscalbn">C.scalbn</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalbn(x: float64, n: <span class="code-keyword">cint</span>): float64</code></pre>
+<h3 class="section" id="cscalbnf">C.scalbnf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalbnf(x: float32, n: <span class="code-keyword">cint</span>): float32</code></pre>
+<h3 class="section" id="cscalbnl">C.scalbnl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scalbnl(x: clongdouble, n: <span class="code-keyword">cint</span>): clongdouble</code></pre>
+<h3 class="section" id="cilogb">C.ilogb</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ilogb(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cilogbf">C.ilogbf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ilogbf(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cilogbl">C.ilogbl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ilogbl(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cnextafter">C.nextafter</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nextafter(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="cnextafterf">C.nextafterf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nextafterf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="cnextafterl">C.nextafterl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nextafterl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cnexttoward">C.nexttoward</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nexttoward(x: float64, y: clongdouble): float64</code></pre>
+<h3 class="section" id="cnexttowardf">C.nexttowardf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nexttowardf(x: float32, y: clongdouble): float32</code></pre>
+<h3 class="section" id="cnexttowardl">C.nexttowardl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.nexttowardl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="ccopysign">C.copysign</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.copysign(x: float64, y: float64): float64</code></pre>
+<h3 class="section" id="ccopysignf">C.copysignf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.copysignf(x: float32, y: float32): float32</code></pre>
+<h3 class="section" id="ccopysignl">C.copysignl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.copysignl(x: clongdouble, y: clongdouble): clongdouble</code></pre>
+<h3 class="section" id="cfpclassify">C.fpclassify</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fpclassify(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfpclassifyf">C.fpclassifyf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fpclassifyf(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfpclassifyl">C.fpclassifyl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fpclassifyl(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisfinite">C.isfinite</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isfinite(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisfinitef">C.isfinitef</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isfinitef(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisfinitel">C.isfinitel</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isfinitel(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisinf">C.isinf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isinf(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisinff">C.isinff</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isinff(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisinfl">C.isinfl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isinfl(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnan">C.isnan</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnan(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnanf">C.isnanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnanf(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnanl">C.isnanl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnanl(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnormal">C.isnormal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnormal(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnormalf">C.isnormalf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnormalf(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisnormall">C.isnormall</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isnormall(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csignbit">C.signbit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.signbit(x: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csignbitf">C.signbitf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.signbitf(x: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csignbitl">C.signbitl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.signbitl(x: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreater">C.isgreater</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreater(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreaterf">C.isgreaterf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreaterf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreaterl">C.isgreaterl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreaterl(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreaterequal">C.isgreaterequal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreaterequal(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreaterequalf">C.isgreaterequalf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreaterequalf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisgreaterequall">C.isgreaterequall</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isgreaterequall(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisless">C.isless</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isless(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessf">C.islessf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessl">C.islessl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessl(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessequal">C.islessequal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessequal(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessequalf">C.islessequalf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessequalf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessequall">C.islessequall</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessequall(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessgreater">C.islessgreater</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessgreater(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessgreaterf">C.islessgreaterf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessgreaterf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cislessgreaterl">C.islessgreaterl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.islessgreaterl(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisunordered">C.isunordered</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isunordered(x: float64, y: float64): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisunorderedf">C.isunorderedf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isunorderedf(x: float32, y: float32): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cisunorderedl">C.isunorderedl</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.isunorderedl(x: clongdouble, y: clongdouble): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="chuge_valf">C.HUGE_VALF</h3>
+<pre><code class="language-nelua">global C.HUGE_VALF: float32</code></pre>
+<h3 class="section" id="chuge_val">C.HUGE_VAL</h3>
+<pre><code class="language-nelua">global C.HUGE_VAL: float64</code></pre>
+<h3 class="section" id="chuge_vall">C.HUGE_VALL</h3>
+<pre><code class="language-nelua">global C.HUGE_VALL: clongdouble</code></pre>
+<h3 class="section" id="cinfinity">C.INFINITY</h3>
+<pre><code class="language-nelua">global C.INFINITY: cfloat</code></pre>
+<h3 class="section" id="cnan-1">C.NAN</h3>
+<pre><code class="language-nelua">global C.NAN: cfloat</code></pre>
+<h3 class="section" id="cfp_fast_fmaf">C.FP_FAST_FMAF</h3>
+<pre><code class="language-nelua">global C.FP_FAST_FMAF: float32</code></pre>
+<h3 class="section" id="cfp_fast_fma">C.FP_FAST_FMA</h3>
+<pre><code class="language-nelua">global C.FP_FAST_FMA: float64</code></pre>
+<h3 class="section" id="cfp_fast_fmal">C.FP_FAST_FMAL</h3>
+<pre><code class="language-nelua">global C.FP_FAST_FMAL: clongdouble</code></pre>
+<h3 class="section" id="cfp_ilogb0">C.FP_ILOGB0</h3>
+<pre><code class="language-nelua">global C.FP_ILOGB0: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_ilogbnan">C.FP_ILOGBNAN</h3>
+<pre><code class="language-nelua">global C.FP_ILOGBNAN: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmath_errhandling">C.math_errhandling</h3>
+<pre><code class="language-nelua">global C.math_errhandling: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmath_errno">C.MATH_ERRNO</h3>
+<pre><code class="language-nelua">global C.MATH_ERRNO: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmath_errexcept">C.MATH_ERREXCEPT</h3>
+<pre><code class="language-nelua">global C.MATH_ERREXCEPT: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_normal">C.FP_NORMAL</h3>
+<pre><code class="language-nelua">global C.FP_NORMAL: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_subnormal">C.FP_SUBNORMAL</h3>
+<pre><code class="language-nelua">global C.FP_SUBNORMAL: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_zero">C.FP_ZERO</h3>
+<pre><code class="language-nelua">global C.FP_ZERO: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_infinite">C.FP_INFINITE</h3>
+<pre><code class="language-nelua">global C.FP_INFINITE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfp_nan">C.FP_NAN</h3>
+<pre><code class="language-nelua">global C.FP_NAN: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="csignal">C.signal</h2>
+<p>Library that imports symbols from the <code>&lt;signal.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/csignal/">C signal documentation</a>.</p>
+<h3 class="section" id="csignal-1">C.signal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.signal(sig: <span class="code-keyword">cint</span>, handler: <span class="code-keyword">function</span>(<span class="code-keyword">cint</span>)): <span class="code-keyword">function</span>(<span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="craise">C.raise</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.raise(sig: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csig_dfl">C.SIG_DFL</h3>
+<pre><code class="language-nelua">global C.SIG_DFL: <span class="code-keyword">function</span>(<span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="csig_ign">C.SIG_IGN</h3>
+<pre><code class="language-nelua">global C.SIG_IGN: <span class="code-keyword">function</span>(<span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="csig_err">C.SIG_ERR</h3>
+<pre><code class="language-nelua">global C.SIG_ERR: <span class="code-keyword">function</span>(<span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="csigterm">C.SIGTERM</h3>
+<pre><code class="language-nelua">global C.SIGTERM: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csigsegv">C.SIGSEGV</h3>
+<pre><code class="language-nelua">global C.SIGSEGV: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csigint">C.SIGINT</h3>
+<pre><code class="language-nelua">global C.SIGINT: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csigill">C.SIGILL</h3>
+<pre><code class="language-nelua">global C.SIGILL: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csigabrt">C.SIGABRT</h3>
+<pre><code class="language-nelua">global C.SIGABRT: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csigfpe">C.SIGFPE</h3>
+<pre><code class="language-nelua">global C.SIGFPE: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cstdarg">C.stdarg</h2>
+<p>Library that imports symbols from the <code>&lt;stdarg.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cstdarg/">C stdarg documentation</a>.</p>
+<h3 class="section" id="cva_start">C.va_start</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.va_start(ap: cvalist, paramN: auto): void</code></pre>
+<h3 class="section" id="cva_end">C.va_end</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.va_end(ap: cvalist): void</code></pre>
+<h3 class="section" id="cva_arg">C.va_arg</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.va_arg(ap: *cvalist, T: type): auto</code></pre>
+<hr>
+<h2 class="section" id="cstdio">C.stdio</h2>
+<p>Library that imports symbols from the <code>&lt;stdio.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cstdio/">C stdio documentation</a>.</p>
+<h3 class="section" id="cfile">C.FILE</h3>
+<pre><code class="language-nelua">global C.FILE: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="cfpos_t">C.fpos_t</h3>
+<pre><code class="language-nelua">global C.fpos_t: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="cremove">C.remove</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.remove(filename: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="crename">C.rename</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rename(old: <span class="code-keyword">cstring</span>, new: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctmpfile">C.tmpfile</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tmpfile(): *C.FILE</code></pre>
+<h3 class="section" id="ctmpnam">C.tmpnam</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tmpnam(s: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cfclose">C.fclose</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fclose(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfflush">C.fflush</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fflush(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfopen">C.fopen</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fopen(filename: <span class="code-keyword">cstring</span>, modes: <span class="code-keyword">cstring</span>): *C.FILE</code></pre>
+<h3 class="section" id="cfreopen">C.freopen</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.freopen(filename: <span class="code-keyword">cstring</span>, modes: <span class="code-keyword">cstring</span>, stream: *C.FILE): *C.FILE</code></pre>
+<h3 class="section" id="csetbuf">C.setbuf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.setbuf(stream: *C.FILE, buf: <span class="code-keyword">cstring</span>): void</code></pre>
+<h3 class="section" id="csetvbuf">C.setvbuf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.setvbuf(stream: *C.FILE, buf: <span class="code-keyword">cstring</span>, modes: <span class="code-keyword">cint</span>, n: csize): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cscanf">C.scanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.scanf(format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfscanf">C.fscanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fscanf(stream: *C.FILE, format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csscanf">C.sscanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sscanf(s: <span class="code-keyword">cstring</span>, format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvscanf">C.vscanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vscanf(format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvfscanf">C.vfscanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vfscanf(stream: *C.FILE, format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvsscanf">C.vsscanf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vsscanf(s: <span class="code-keyword">cstring</span>, format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cprintf">C.printf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.printf(format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfprintf">C.fprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fprintf(stream: *C.FILE, format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csprintf">C.sprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.sprintf(s: <span class="code-keyword">cstring</span>, format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csnprintf">C.snprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.snprintf(s: <span class="code-keyword">cstring</span>, maxlen: csize, format: <span class="code-keyword">cstring</span>, ...: cvarargs): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvprintf">C.vprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vprintf(format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvfprintf">C.vfprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vfprintf(stream: *C.FILE, format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvsprintf">C.vsprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vsprintf(s: <span class="code-keyword">cstring</span>, format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cvsnprintf">C.vsnprintf</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.vsnprintf(s: <span class="code-keyword">cstring</span>, maxlen: csize, format: <span class="code-keyword">cstring</span>, arg: cvalist): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cgetc">C.getc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.getc(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cputc">C.putc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.putc(c: <span class="code-keyword">cint</span>, stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cgetchar">C.getchar</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.getchar(): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cputchar">C.putchar</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.putchar(c: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfgetc">C.fgetc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fgetc(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfputc">C.fputc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fputc(c: <span class="code-keyword">cint</span>, stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfgets">C.fgets</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fgets(s: <span class="code-keyword">cstring</span>, n: <span class="code-keyword">cint</span>, stream: *C.FILE): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cfputs">C.fputs</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fputs(s: <span class="code-keyword">cstring</span>, stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cgets">C.gets</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.gets(s: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cputs">C.puts</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.puts(s: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cungetc">C.ungetc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ungetc(c: <span class="code-keyword">cint</span>, stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfread">C.fread</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fread(ptr: pointer, size: csize, n: csize, stream: *C.FILE): csize</code></pre>
+<h3 class="section" id="cfwrite">C.fwrite</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fwrite(ptr: pointer, size: csize, n: csize, sream: pointer): csize</code></pre>
+<h3 class="section" id="cfgetpos">C.fgetpos</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fgetpos(stream: *C.FILE, pos: *C.fpos_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfsetpos">C.fsetpos</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fsetpos(stream: *C.FILE, pos: *C.fpos_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfseek">C.fseek</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.fseek(stream: *C.FILE, off: clong, whence: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cftell">C.ftell</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ftell(stream: *C.FILE): clong</code></pre>
+<h3 class="section" id="crewind">C.rewind</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rewind(stream: *C.FILE): void</code></pre>
+<h3 class="section" id="cclearerr">C.clearerr</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.clearerr(stream: *C.FILE): void</code></pre>
+<h3 class="section" id="cfeof">C.feof</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.feof(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cferror">C.ferror</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ferror(stream: *C.FILE): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cperror">C.perror</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.perror(s: <span class="code-keyword">cstring</span>): void</code></pre>
+<h3 class="section" id="cstdin">C.stdin</h3>
+<pre><code class="language-nelua">global C.stdin: *C.FILE</code></pre>
+<h3 class="section" id="cstdout">C.stdout</h3>
+<pre><code class="language-nelua">global C.stdout: *C.FILE</code></pre>
+<h3 class="section" id="cstderr">C.stderr</h3>
+<pre><code class="language-nelua">global C.stderr: *C.FILE</code></pre>
+<h3 class="section" id="ceof">C.EOF</h3>
+<pre><code class="language-nelua">global C.EOF: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cbufsiz">C.BUFSIZ</h3>
+<pre><code class="language-nelua">global C.BUFSIZ: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfopen_max">C.FOPEN_MAX</h3>
+<pre><code class="language-nelua">global C.FOPEN_MAX: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cfilename_max">C.FILENAME_MAX</h3>
+<pre><code class="language-nelua">global C.FILENAME_MAX: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="c_iofbf">C._IOFBF</h3>
+<pre><code class="language-nelua">global C._IOFBF: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="c_iolbf">C._IOLBF</h3>
+<pre><code class="language-nelua">global C._IOLBF: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="c_ionbf">C._IONBF</h3>
+<pre><code class="language-nelua">global C._IONBF: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cseek_set">C.SEEK_SET</h3>
+<pre><code class="language-nelua">global C.SEEK_SET: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cseek_cur">C.SEEK_CUR</h3>
+<pre><code class="language-nelua">global C.SEEK_CUR: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cseek_end">C.SEEK_END</h3>
+<pre><code class="language-nelua">global C.SEEK_END: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctmp_max">C.TMP_MAX</h3>
+<pre><code class="language-nelua">global C.TMP_MAX: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cl_tmpnam">C.L_tmpnam</h3>
+<pre><code class="language-nelua">global C.L_tmpnam: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cstdlib">C.stdlib</h2>
+<p>Library that imports symbols from the <code>&lt;stdlib.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cstdlib/">C stdlib documentation</a>.</p>
+<h3 class="section" id="cdiv_t">C.div_t</h3>
+<pre><code class="language-nelua">global C.div_t: type = @<span class="code-keyword">record</span>{quot: <span class="code-keyword">cint</span>, rem: <span class="code-keyword">cint</span>}</code></pre>
+<h3 class="section" id="cldiv_t">C.ldiv_t</h3>
+<pre><code class="language-nelua">global C.ldiv_t: type = @<span class="code-keyword">record</span>{quot: <span class="code-keyword">cint</span>, rem: <span class="code-keyword">cint</span>}</code></pre>
+<h3 class="section" id="clldiv_t">C.lldiv_t</h3>
+<pre><code class="language-nelua">global C.lldiv_t: type = @<span class="code-keyword">record</span>{quot: <span class="code-keyword">cint</span>, rem: <span class="code-keyword">cint</span>}</code></pre>
+<h3 class="section" id="cmalloc">C.malloc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.malloc(size: csize): pointer</code></pre>
+<h3 class="section" id="ccalloc">C.calloc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.calloc(nmemb: csize, size: csize): pointer</code></pre>
+<h3 class="section" id="crealloc">C.realloc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.realloc(ptr: pointer, size: csize): pointer</code></pre>
+<h3 class="section" id="cfree">C.free</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.free(ptr: pointer): void</code></pre>
+<h3 class="section" id="caligned_alloc">C.aligned_alloc</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.aligned_alloc(alignment: csize, size: csize): pointer</code></pre>
+<h3 class="section" id="cabort">C.abort</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.abort(): void</code></pre>
+<h3 class="section" id="cexit">C.exit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.exit(status: <span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="cquick_exit">C.quick_exit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.quick_exit(status: <span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="c_exit">C._Exit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C._Exit(status: <span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="catexit">C.atexit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atexit(func: <span class="code-keyword">function</span>(): void): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cat_quick_exit">C.at_quick_exit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.at_quick_exit(func: <span class="code-keyword">function</span>(): void): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csystem">C.system</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.system(command: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cgetenv">C.getenv</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.getenv(name: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cbsearch">C.bsearch</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.bsearch(key: pointer, base: pointer, nmemb: csize, size: csize, compar: <span class="code-keyword">function</span>(pointer, pointer): <span class="code-keyword">cint</span>): pointer</code></pre>
+<h3 class="section" id="cqsort">C.qsort</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.qsort(base: pointer, nmemb: csize, size: csize, compar: <span class="code-keyword">function</span>(pointer, pointer): <span class="code-keyword">cint</span>): void</code></pre>
+<h3 class="section" id="crand">C.rand</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.rand(): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="csrand">C.srand</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.srand(seed: cuint): void</code></pre>
+<h3 class="section" id="catof">C.atof</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atof(nptr: <span class="code-keyword">cstring</span>): float64</code></pre>
+<h3 class="section" id="catoi">C.atoi</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atoi(nptr: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catol">C.atol</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atol(nptr: <span class="code-keyword">cstring</span>): clong</code></pre>
+<h3 class="section" id="catoll">C.atoll</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atoll(nptr: <span class="code-keyword">cstring</span>): clonglong</code></pre>
+<h3 class="section" id="cstrtof">C.strtof</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtof(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>): float32</code></pre>
+<h3 class="section" id="cstrtod">C.strtod</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtod(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>): float64</code></pre>
+<h3 class="section" id="cstrtold">C.strtold</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtold(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>): clongdouble</code></pre>
+<h3 class="section" id="cstrtol">C.strtol</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtol(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>, base: <span class="code-keyword">cint</span>): clong</code></pre>
+<h3 class="section" id="cstrtoll">C.strtoll</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtoll(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>, base: <span class="code-keyword">cint</span>): clonglong</code></pre>
+<h3 class="section" id="cstrtoul">C.strtoul</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtoul(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>, base: <span class="code-keyword">cint</span>): culong</code></pre>
+<h3 class="section" id="cstrtoull">C.strtoull</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strtoull(nptr: <span class="code-keyword">cstring</span>, endptr: *<span class="code-keyword">cstring</span>, base: <span class="code-keyword">cint</span>): culonglong</code></pre>
+<h3 class="section" id="cabs">C.abs</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.abs(x: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="clabs">C.labs</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.labs(x: clong): clong</code></pre>
+<h3 class="section" id="cllabs">C.llabs</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.llabs(x: clonglong): clonglong</code></pre>
+<h3 class="section" id="cdiv">C.div</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.div(numer: <span class="code-keyword">cint</span>, denom: <span class="code-keyword">cint</span>): C.div_t</code></pre>
+<h3 class="section" id="cldiv">C.ldiv</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ldiv(numer: clong, denom: clong): C.ldiv_t</code></pre>
+<h3 class="section" id="clldiv">C.lldiv</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.lldiv(numer: clonglong, denom: clonglong): C.lldiv_t</code></pre>
+<h3 class="section" id="cexit_success">C.EXIT_SUCCESS</h3>
+<pre><code class="language-nelua">global C.EXIT_SUCCESS: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cexit_failure">C.EXIT_FAILURE</h3>
+<pre><code class="language-nelua">global C.EXIT_FAILURE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="crand_max">C.RAND_MAX</h3>
+<pre><code class="language-nelua">global C.RAND_MAX: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cstring">C.string</h2>
+<p>Library that imports symbols from the <code>&lt;string.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/cstring/">C string documentation</a>.</p>
+<h3 class="section" id="cmemcpy">C.memcpy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memcpy(dest: pointer, src: pointer, n: csize): pointer</code></pre>
+<h3 class="section" id="cmemmove">C.memmove</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memmove(dest: pointer, src: pointer, n: csize): pointer</code></pre>
+<h3 class="section" id="cmemset">C.memset</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memset(s: pointer, c: <span class="code-keyword">cint</span>, n: csize): pointer</code></pre>
+<h3 class="section" id="cmemcmp">C.memcmp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memcmp(s1: pointer, s2: pointer, n: csize): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmemchr">C.memchr</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memchr(s: pointer, c: <span class="code-keyword">cint</span>, n: csize): pointer</code></pre>
+<h3 class="section" id="cstrcpy">C.strcpy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strcpy(dest: <span class="code-keyword">cstring</span>, src: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrncpy">C.strncpy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strncpy(dest: <span class="code-keyword">cstring</span>, src: <span class="code-keyword">cstring</span>, n: csize): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrcat">C.strcat</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strcat(dest: <span class="code-keyword">cstring</span>, src: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrncat">C.strncat</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strncat(dest: <span class="code-keyword">cstring</span>, src: <span class="code-keyword">cstring</span>, n: csize): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrcmp">C.strcmp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strcmp(s1: <span class="code-keyword">cstring</span>, s2: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cstrncmp">C.strncmp</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strncmp(s1: <span class="code-keyword">cstring</span>, s2: <span class="code-keyword">cstring</span>, n: csize): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cstrcoll">C.strcoll</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strcoll(s1: <span class="code-keyword">cstring</span>, s2: <span class="code-keyword">cstring</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cstrxfrm">C.strxfrm</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strxfrm(dest: <span class="code-keyword">cstring</span>, src: <span class="code-keyword">cstring</span>, n: csize): csize</code></pre>
+<h3 class="section" id="cstrchr">C.strchr</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strchr(s: <span class="code-keyword">cstring</span>, c: <span class="code-keyword">cint</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrrchr">C.strrchr</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strrchr(s: <span class="code-keyword">cstring</span>, c: <span class="code-keyword">cint</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrcspn">C.strcspn</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strcspn(s: <span class="code-keyword">cstring</span>, reject: <span class="code-keyword">cstring</span>): csize</code></pre>
+<h3 class="section" id="cstrspn">C.strspn</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strspn(s: <span class="code-keyword">cstring</span>, accept: <span class="code-keyword">cstring</span>): csize</code></pre>
+<h3 class="section" id="cstrpbrk">C.strpbrk</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strpbrk(s: <span class="code-keyword">cstring</span>, accept: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrstr">C.strstr</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strstr(haystack: <span class="code-keyword">cstring</span>, needle: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrlen">C.strlen</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strlen(s: <span class="code-keyword">cstring</span>): csize</code></pre>
+<h3 class="section" id="cstrerror">C.strerror</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strerror(errnum: <span class="code-keyword">cint</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cmemccpy">C.memccpy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.memccpy(dest: pointer, src: pointer, c: <span class="code-keyword">cint</span>, n: csize): pointer</code></pre>
+<h3 class="section" id="cstrdup">C.strdup</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strdup(s: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cstrndup">C.strndup</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strndup(string: <span class="code-keyword">cstring</span>, n: csize): <span class="code-keyword">cstring</span></code></pre>
+<hr>
+<h2 class="section" id="ctime">C.time</h2>
+<p>Library that imports symbols from the <code>&lt;time.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://www.cplusplus.com/reference/ctime/">C time documentation</a>.</p>
+<h3 class="section" id="cclock_t">C.clock_t</h3>
+<pre><code class="language-nelua">global C.clock_t: type = @cclock_t</code></pre>
+<p>Types</p>
+<h3 class="section" id="ctime_t">C.time_t</h3>
+<pre><code class="language-nelua">global C.time_t: type = @ctime_t</code></pre>
+<h3 class="section" id="ctm">C.tm</h3>
+<pre><code class="language-nelua">global C.tm: type = @<span class="code-keyword">record</span>{
+  tm_sec: <span class="code-keyword">cint</span>,
+  tm_min: <span class="code-keyword">cint</span>,
+  tm_hour: <span class="code-keyword">cint</span>,
+  tm_mday: <span class="code-keyword">cint</span>,
+  tm_mon: <span class="code-keyword">cint</span>,
+  tm_year: <span class="code-keyword">cint</span>,
+  tm_wday: <span class="code-keyword">cint</span>,
+  tm_yday: <span class="code-keyword">cint</span>,
+  tm_isdst: <span class="code-keyword">cint</span>
+}</code></pre>
+<h3 class="section" id="ctimespec">C.timespec</h3>
+<pre><code class="language-nelua">global C.timespec: type = @<span class="code-keyword">record</span>{
+  tv_sec: C.time_t,
+  tv_nsec: clong
+}</code></pre>
+<h3 class="section" id="cclock">C.clock</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.clock(): C.clock_t</code></pre>
+<h3 class="section" id="cdifftime">C.difftime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.difftime(time1: C.time_t, time0: C.time_t): float64</code></pre>
+<h3 class="section" id="cmktime">C.mktime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mktime(tp: *C.tm): C.time_t</code></pre>
+<h3 class="section" id="cstrftime">C.strftime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.strftime(s: <span class="code-keyword">cstring</span>, maxsize: csize, format: <span class="code-keyword">cstring</span>, tp: *C.tm): csize</code></pre>
+<h3 class="section" id="ctime-1">C.time</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.time(timer: *C.time_t): C.time_t</code></pre>
+<h3 class="section" id="casctime">C.asctime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asctime(tp: *C.tm): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cctime">C.ctime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ctime(timer: *C.time_t): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cgmtime">C.gmtime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.gmtime(timer: *C.time_t): *C.tm</code></pre>
+<h3 class="section" id="clocaltime">C.localtime</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.localtime(timer: *C.time_t): *C.tm</code></pre>
+<h3 class="section" id="ctimespec_get">C.timespec_get</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.timespec_get(ts: *C.timespec, base: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cclocks_per_sec">C.CLOCKS_PER_SEC</h3>
+<pre><code class="language-nelua">global C.CLOCKS_PER_SEC: C.clock_t</code></pre>
+<h3 class="section" id="ctime_utc">C.TIME_UTC</h3>
+<pre><code class="language-nelua">global C.TIME_UTC: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="casctime_r">C.asctime_r</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.asctime_r(tp: *C.tm, buf: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cctime_r">C.ctime_r</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.ctime_r(timer: *C.time_t, buf: <span class="code-keyword">cstring</span>): <span class="code-keyword">cstring</span></code></pre>
+<h3 class="section" id="cgmtime_r">C.gmtime_r</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.gmtime_r(timer: *C.time_t, tp: *C.tm): *C.tm</code></pre>
+<h3 class="section" id="clocaltime_r">C.localtime_r</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.localtime_r(timer: *C.time_t, tp: *C.tm): *C.tm</code></pre>
+<hr>
+<h2 class="section" id="cthreads">C.threads</h2>
+<p>Library that imports symbols from the <code>&lt;threads.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://en.cppreference.com/w/c/thread">C11 threads documentation</a>.</p>
+<h3 class="section" id="ctss_dtor_t">C.tss_dtor_t</h3>
+<pre><code class="language-nelua">global C.tss_dtor_t: type = @<span class="code-keyword">function</span>(pointer): void</code></pre>
+<h3 class="section" id="cthrd_start_t">C.thrd_start_t</h3>
+<pre><code class="language-nelua">global C.thrd_start_t: type = @<span class="code-keyword">function</span>(pointer): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctss_t">C.tss_t</h3>
+<pre><code class="language-nelua">global C.tss_t: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="cthrd_t">C.thrd_t</h3>
+<pre><code class="language-nelua">global C.thrd_t: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="conce_flag">C.once_flag</h3>
+<pre><code class="language-nelua">global C.once_flag: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="cmtx_t">C.mtx_t</h3>
+<pre><code class="language-nelua">global C.mtx_t: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="ccnd_t">C.cnd_t</h3>
+<pre><code class="language-nelua">global C.cnd_t: type = @<span class="code-keyword">record</span>{}</code></pre>
+<h3 class="section" id="cthrd_create">C.thrd_create</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_create(thr: *C.thrd_t, func: C.thrd_start_t, arg: pointer): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_equal">C.thrd_equal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_equal(lhs: C.thrd_t, rhs: C.thrd_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_current">C.thrd_current</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_current(): C.thrd_t</code></pre>
+<h3 class="section" id="cthrd_sleep">C.thrd_sleep</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_sleep(time_point: *C.timespec, remaining: *C.timespec): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_exit">C.thrd_exit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_exit(res: <span class="code-keyword">cint</span>)</code></pre>
+<h3 class="section" id="cthrd_detach">C.thrd_detach</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_detach(thr: C.thrd_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_join">C.thrd_join</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_join(thr: C.thrd_t, res: *<span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_yield">C.thrd_yield</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.thrd_yield()</code></pre>
+<h3 class="section" id="cmtx_init">C.mtx_init</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_init(mutex: *C.mtx_t, type: <span class="code-keyword">cint</span>): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_lock">C.mtx_lock</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_lock(mutex: *C.mtx_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_timedlock">C.mtx_timedlock</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_timedlock(mutex: *C.mtx_t, time_point: *C.timespec): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_trylock">C.mtx_trylock</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_trylock(mutex: *C.mtx_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_unlock">C.mtx_unlock</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_unlock(mutex: *C.mtx_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_destroy">C.mtx_destroy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.mtx_destroy(mutex: *C.mtx_t): void</code></pre>
+<h3 class="section" id="ccall_once">C.call_once</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.call_once(flag: *C.once_flag, func: <span class="code-keyword">function</span>(): void)</code></pre>
+<h3 class="section" id="ccnd_init">C.cnd_init</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_init(cond: *C.cnd_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ccnd_signal">C.cnd_signal</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_signal(cond: *C.cnd_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ccnd_broadcast">C.cnd_broadcast</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_broadcast(cond: *C.cnd_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ccnd_wait">C.cnd_wait</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_wait(cond: *C.cnd_t, mutex: *C.mtx_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ccnd_timedwait">C.cnd_timedwait</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_timedwait(cond: *C.cnd_t, mutex: *C.mtx_t, time_point: *C.timespec): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ccnd_destroy">C.cnd_destroy</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.cnd_destroy(COND: *C.cnd_t)</code></pre>
+<h3 class="section" id="ctss_create">C.tss_create</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tss_create(tss_id: *C.tss_t, destructor: C.tss_dtor_t): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctss_get">C.tss_get</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tss_get(tss_id: C.tss_t): pointer</code></pre>
+<h3 class="section" id="ctss_set">C.tss_set</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tss_set(tss_id: C.tss_t, val: pointer): <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="ctss_delete">C.tss_delete</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.tss_delete(tss_id: C.tss_t)</code></pre>
+<h3 class="section" id="cthrd_success">C.thrd_success</h3>
+<pre><code class="language-nelua">global C.thrd_success: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_busy">C.thrd_busy</h3>
+<pre><code class="language-nelua">global C.thrd_busy: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_error">C.thrd_error</h3>
+<pre><code class="language-nelua">global C.thrd_error: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_nomem">C.thrd_nomem</h3>
+<pre><code class="language-nelua">global C.thrd_nomem: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cthrd_timedout">C.thrd_timedout</h3>
+<pre><code class="language-nelua">global C.thrd_timedout: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_plain">C.mtx_plain</h3>
+<pre><code class="language-nelua">global C.mtx_plain: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_recursive">C.mtx_recursive</h3>
+<pre><code class="language-nelua">global C.mtx_recursive: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="cmtx_timed">C.mtx_timed</h3>
+<pre><code class="language-nelua">global C.mtx_timed: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="conce_flag_init">C.ONCE_FLAG_INIT</h3>
+<pre><code class="language-nelua">global C.ONCE_FLAG_INIT: C.once_flag</code></pre>
+<h3 class="section" id="ctss_dtor_iterations">C.TSS_DTOR_ITERATIONS</h3>
+<pre><code class="language-nelua">global C.TSS_DTOR_ITERATIONS: <span class="code-keyword">cint</span></code></pre>
+<hr>
+<h2 class="section" id="cstdatomic">C.stdatomic</h2>
+<p>Library that imports symbols from the <code>&lt;stdatomic.h&gt;</code> header according to C11 specifications.</p>
+<p>For a complete documentation about the functions,
+see <a href="https://en.cppreference.com/w/c/atomic">C11 threads documentation</a>.</p>
+<h3 class="section" id="cmemory_order">C.memory_order</h3>
+<pre><code class="language-nelua">global C.memory_order: type = @<span class="code-keyword">cint</span></code></pre>
+<p>Memory ordering constraints.</p>
+<h3 class="section" id="cmemory_order_relaxed">C.memory_order_relaxed</h3>
+<pre><code class="language-nelua">global C.memory_order_relaxed: C.memory_order</code></pre>
+<h3 class="section" id="cmemory_order_consume">C.memory_order_consume</h3>
+<pre><code class="language-nelua">global C.memory_order_consume: C.memory_order</code></pre>
+<h3 class="section" id="cmemory_order_acquire">C.memory_order_acquire</h3>
+<pre><code class="language-nelua">global C.memory_order_acquire: C.memory_order</code></pre>
+<h3 class="section" id="cmemory_order_release">C.memory_order_release</h3>
+<pre><code class="language-nelua">global C.memory_order_release: C.memory_order</code></pre>
+<h3 class="section" id="cmemory_order_acq_rel">C.memory_order_acq_rel</h3>
+<pre><code class="language-nelua">global C.memory_order_acq_rel: C.memory_order</code></pre>
+<h3 class="section" id="cmemory_order_seq_cst">C.memory_order_seq_cst</h3>
+<pre><code class="language-nelua">global C.memory_order_seq_cst: C.memory_order</code></pre>
+<h3 class="section" id="catomic_flag">C.atomic_flag</h3>
+<pre><code class="language-nelua">global C.atomic_flag: type = @<span class="code-keyword">record</span>{__val: boolean}</code></pre>
+<p>Lock-free atomic boolean flag.</p>
+<h3 class="section" id="ckill_dependency">C.kill_dependency</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.kill_dependency(y: is_atomicable): <span class="code-keyword">#[</span>y.type<span class="code-keyword">]#</span></code></pre>
+<p>Breaks a dependency chain for <code>memory_order_consume</code>.</p>
+<h3 class="section" id="catomic_flag_test_and_set">C.atomic_flag_test_and_set</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_flag_test_and_set(object: *C.atomic_flag &lt;volatile&gt;): boolean</code></pre>
+<p>Sets an atomic_flag to <code>true</code> and returns the old value (uses <code>memory_order_seq_cst</code> order).</p>
+<h3 class="section" id="catomic_flag_test_and_set_explicit">C.atomic_flag_test_and_set_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_flag_test_and_set_explicit(object: *C.atomic_flag &lt;volatile&gt;, order: C.memory_order): boolean</code></pre>
+<p>Sets an atomic_flag to <code>true</code> and returns the old value.</p>
+<h3 class="section" id="catomic_flag_clear">C.atomic_flag_clear</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_flag_clear(object: *C.atomic_flag &lt;volatile&gt;): void</code></pre>
+<p>Sets an C.atomic_flag to <code>false</code> (uses <code>memory_order_seq_cst</code> order).</p>
+<h3 class="section" id="catomic_flag_clear_explicit">C.atomic_flag_clear_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_flag_clear_explicit(object: *C.atomic_flag &lt;volatile&gt;, order: C.memory_order): void</code></pre>
+<p>Sets an C.atomic_flag to <code>false</code>.</p>
+<h3 class="section" id="catomic_init">C.atomic_init</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_init(obj: is_atomicable_ptr &lt;volatile&gt;, value: is_atomicable): void</code></pre>
+<p>Initializes an existing atomic object.</p>
+<h3 class="section" id="catomic_is_lock_free">C.atomic_is_lock_free</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_is_lock_free(obj: is_atomicable_ptr &lt;const,volatile&gt;): boolean</code></pre>
+<p>Indicates whether the atomic object is lock-free.</p>
+<h3 class="section" id="catomic_store">C.atomic_store</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_store(object: is_atomicable_ptr &lt;volatile&gt;, desired: is_atomicable): void</code></pre>
+<p>Stores a value in an atomic object (uses <code>memory_order_seq_cst</code> order).</p>
+<h3 class="section" id="catomic_store_explicit">C.atomic_store_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_store_explicit(object: is_atomicable_ptr &lt;volatile&gt;, desired: is_atomicable, order: C.memory_order): void</code></pre>
+<p>Stores a value in an atomic object.</p>
+<h3 class="section" id="catomic_load">C.atomic_load</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_load(object: is_atomicable_ptr &lt;volatile&gt;): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<p>Reads a value from an atomic object (uses <code>memory_order_seq_cst</code> order).</p>
+<h3 class="section" id="catomic_load_explicit">C.atomic_load_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_load_explicit(object: is_atomicable_ptr &lt;volatile&gt;, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<p>Reads a value from an atomic object.</p>
+<h3 class="section" id="catomic_exchange">C.atomic_exchange</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_exchange(object: is_atomicable_ptr &lt;volatile&gt;, desired: is_atomicable): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<p>Swaps a value with the value of an atomic object (uses <code>memory_order_seq_cst</code> order).</p>
+<h3 class="section" id="catomic_exchange_explicit">C.atomic_exchange_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_exchange_explicit(object: is_atomicable_ptr &lt;volatile&gt;, desired: is_atomicable, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<p>Swaps a value with the value of an atomic object.</p>
+<h3 class="section" id="catomic_compare_exchange_strong">C.atomic_compare_exchange_strong</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_compare_exchange_strong(object: is_atomicable_ptr &lt;volatile&gt;, expected: is_atomicable_ptr, desired: is_atomicable): boolean</code></pre>
+<h3 class="section" id="catomic_compare_exchange_strong_explicit">C.atomic_compare_exchange_strong_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_compare_exchange_strong_explicit(object: is_atomicable_ptr &lt;volatile&gt;, expected: is_atomicable_ptr, desired: is_atomicable, success: C.memory_order, failure: C.memory_order): boolean</code></pre>
+<h3 class="section" id="catomic_compare_exchange_weak">C.atomic_compare_exchange_weak</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_compare_exchange_weak(object: is_atomicable_ptr &lt;volatile&gt;, expected: is_atomicable_ptr, desired: is_atomicable): boolean</code></pre>
+<h3 class="section" id="catomic_compare_exchange_weak_explicit">C.atomic_compare_exchange_weak_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_compare_exchange_weak_explicit(object: is_atomicable_ptr &lt;volatile&gt;, expected: is_atomicable_ptr, desired: is_atomicable, success: C.memory_order, failure: C.memory_order): boolean</code></pre>
+<h3 class="section" id="catomic_fetch_add">C.atomic_fetch_add</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_add(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_add_explicit">C.atomic_fetch_add_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_add_explicit(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_sub">C.atomic_fetch_sub</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_sub(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_sub_explicit">C.atomic_fetch_sub_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_sub_explicit(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_or">C.atomic_fetch_or</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_or(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_or_explicit">C.atomic_fetch_or_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_or_explicit(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_and">C.atomic_fetch_and</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_and(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_fetch_and_explicit">C.atomic_fetch_and_explicit</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_fetch_and_explicit(object: is_atomicable_ptr &lt;volatile&gt;, arg: is_atomicable, order: C.memory_order): <span class="code-keyword">#[</span>object.type.subtype<span class="code-keyword">]#</span></code></pre>
+<h3 class="section" id="catomic_thread_fence">C.atomic_thread_fence</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_thread_fence(order: C.memory_order): void</code></pre>
+<p>Generic memory order-dependent fence synchronization primitive.</p>
+<h3 class="section" id="catomic_signal_fence">C.atomic_signal_fence</h3>
+<pre><code class="language-nelua"><span class="code-keyword">function</span> C.atomic_signal_fence(order: C.memory_order): void</code></pre>
+<p>Fence between a thread and a signal handler executed in the same thread.</p>
+<h3 class="section" id="catomic_bool_lock_free">C.ATOMIC_BOOL_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_BOOL_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_char_lock_free">C.ATOMIC_CHAR_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_CHAR_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_char16_t_lock_free">C.ATOMIC_CHAR16_T_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_CHAR16_T_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_char32_t_lock_free">C.ATOMIC_CHAR32_T_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_CHAR32_T_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_wchar_t_lock_free">C.ATOMIC_WCHAR_T_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_WCHAR_T_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_short_lock_free">C.ATOMIC_SHORT_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_SHORT_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_int_lock_free">C.ATOMIC_INT_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_INT_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_long_lock_free">C.ATOMIC_LONG_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_LONG_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_llong_lock_free">C.ATOMIC_LLONG_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_LLONG_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_pointer_lock_free">C.ATOMIC_POINTER_LOCK_FREE</h3>
+<pre><code class="language-nelua">global C.ATOMIC_POINTER_LOCK_FREE: <span class="code-keyword">cint</span></code></pre>
+<h3 class="section" id="catomic_flag_init">C.ATOMIC_FLAG_INIT</h3>
+<pre><code class="language-nelua">global C.ATOMIC_FLAG_INIT: C.atomic_flag</code></pre>
+<p>Initializes a new atomic flag.</p>
+<hr>
+<h2 class="section" id="generating-bindings">Generating bindings</h2>
+<p>Hand-written <code>&lt;cimport&gt;</code> declarations drift from the headers they mirror.
+<code>tools/nelua-bindgen/nelua-bindgen.py</code> generates them from the headers with
+libclang, mapping <code>const T*</code> to <code>*const T</code>, array parameters to <code>*[0]T</code>,
+struct tags to <code>ctypedef</code> records, string and alias macros to <code>cstring</code> and
+aliased <code>&lt;comptime&gt;</code> constants, and function pointer fields to <code>function(...)</code>
+types that keep <code>*const T</code> parameters:</p>
+<pre><code class="language-sh">tools/nelua-bindgen/nelua-bindgen.py zlib.h --include-as &#39;&lt;zlib.h&gt;&#39; -o zlib.nelua
+tools/nelua-bindgen/nelua-bindgen.py --config zlib.json   # same options as a JSON file
+</code></pre>
+<p><code>--exclude REGEX</code> skips declarations (types still referenced become opaque
+stubs), <code>--opaque NAME</code> forces a record, named by tag or typedef, to one opaque
+<code>&lt;forwarddecl&gt;</code> record (its by-value uses are skipped), <code>--enum-using</code> marks named enums <code>&lt;using&gt;</code>
+so their enumerators are bare globals as well, and <code>--nullable-returns REGEX</code> gives the
+matched pointer-returning functions a <code>*T?</code> wrapper (<code>require &#39;optional&#39;</code>): the C prototype
+is bound unchanged under a hidden <code>name__c</code> and <code>global function name(...): *T? &lt;inline&gt;</code>
+forwards to it, so <code>if p then</code>, <code>p orelse d</code> and <code>f()?</code> work on the result while the
+<code>&lt;cimport&gt;</code> signature keeps the raw pointer. A <code>--config FILE</code> JSON object
+mirrors every flag plus <code>prepend</code>/<code>append</code> text written around the generated
+declarations; command-line flags override the file.</p>
+<p>See <a href="https://github.com/Spaceghost/nelua/tree/master/tools/nelua-bindgen">tools/nelua-bindgen/README.md</a>
+for the full mapping and option tables.</p></article></div></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

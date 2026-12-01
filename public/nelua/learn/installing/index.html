@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Install Nelua · Nelua.tech</title><meta name="description" content="Download a development build or build from source on Linux, macOS, or Windows."><link rel="canonical" href="https://nelua.tech/learn/installing/"><link rel="stylesheet" href="/nelua/assets/site.css?v=d23b592000da"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/assets/learn.css?v=58d37011bb89"><!--  --></head><body><a class="skip-link" href="#main">Skip to content</a><div class="wrap"><header class="top"><a class="home" href="/nelua/"><img src="/nelua/assets/icon.svg?v=665133d8c8a3" width="34" height="34" alt=""><span>Nelua</span></a><nav aria-label="Sections"><span class="nav-group"><a href="/nelua/">Overview</a><a href="/nelua/learn/" aria-current="location">Learn</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></span><span class="nav-group"><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><a href="https://nelua.io/" rel="external">nelua.io</a></span></nav></header><main id="main" tabindex="-1"><div class="page-content learn"><nav class="learn-links" aria-label="Documentation"><a href="/nelua/learn/">Learn & search</a><a href="/nelua/learn/installing/" aria-current="page">Install Nelua</a><a href="/nelua/learn/tutorial/">First program</a><a href="/nelua/learn/overview/">Language overview</a><a href="/nelua/learn/libraries/">Standard libraries</a><a href="/nelua/learn/clibraries/">C library bindings</a><a href="/nelua/learn/faq/">FAQ</a><a href="/nelua/learn/runtime-free/">C interop and freestanding</a><a href="/nelua/learn/fork/">What the fork adds</a></nav><header class="learn-heading"><h1>Install Nelua</h1><p class="tagline">Download a development build or build from source on Linux, macOS, or Windows.</p><p class="meta"><a href="https://nelua.io/installing/" rel="external">Read the upstream docs</a> · <a href="https://github.com/Spaceghost/nelua/blob/3c6ac0956149655597f67ecad17348a1ae6a1618/docs/pages/installing.md">View this revision’s source</a></p></header><div class="guide-layout"><nav class="guide-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#prebuilt-development-builds">Prebuilt development builds</a></li>
+<li><a href="#linux">Linux</a></li>
+<li><a href="#macos">macOS</a></li>
+<li><a href="#windows">Windows</a></li>
+<li><a href="#clone-and-install">Clone and install</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#editor-support">Editor support</a></li></ol></nav><article class="guide-article" aria-label="Install Nelua"><p>Build the Spaceghost fork of Nelua on Linux, macOS, or Windows.</p>
+<p>Building from source requires Git, Make, and a C compiler. Nelua includes
+the Lua interpreter used by the compiler. A C compiler is also needed to
+compile Nelua programs when using a prebuilt package.</p>
+<h2 class="section" id="prebuilt-development-builds">Prebuilt development builds</h2>
+<p>Download the archive for your machine from the
+<a href="https://github.com/Spaceghost/nelua/releases/tag/latest">latest development release</a>.
+The release offers packages for Linux x86-64 and AArch64, macOS arm64,
+and Windows x86-64. Extract the archive and keep the launcher, bundled
+interpreter, <code>lib</code>, and <code>lualib</code> together. From the extracted directory,
+run <code>./nelua -v</code> on Unix or <code>./nelua.bat -v</code> on Windows to see the build
+information. Use the source steps below to build a specific Git revision.</p>
+<h2 class="section" id="linux">Linux</h2>
+<p>Use your system&#39;s package manager to install all of the required tools first:</p>
+<p>For example, on <strong>Ubuntu</strong> you should do:</p>
+<pre><code class="language-bash">sudo apt-get install build-essential git
+</code></pre>
+<p>While on <strong>ArchLinux</strong>, you should do:</p>
+<pre><code class="language-bash">sudo pacman -S base-devel git
+</code></pre>
+<h2 class="section" id="macos">macOS</h2>
+<p>Install the Xcode Command Line Tools for Clang, Git, and Make.</p>
+<pre><code class="language-bash">xcode-select --install
+</code></pre>
+<h2 class="section" id="windows">Windows</h2>
+<p>Install <a href="https://www.msys2.org/">MSYS2</a> and open the <strong>UCRT64</strong> terminal.
+Install the build tools and make sure the MinGW GCC is on your path.</p>
+<pre><code class="language-bash">pacman -Syu
+pacman -S --needed make git mingw-w64-ucrt-x86_64-gcc
+</code></pre>
+<p>If MSYS2 asks you to close the terminal during the update, reopen UCRT64
+and run <code>pacman -Syu</code> again before installing the packages.</p>
+<h2 class="section" id="clone-and-install">Clone and install</h2>
+<pre><code class="language-bash">git clone https://github.com/Spaceghost/nelua.git
+cd nelua
+make
+</code></pre>
+<p>On Linux with Clang, use <code>make CC=clang</code> and pass <code>--cc clang</code> when running Nelua if GCC is unavailable.</p>
+<p>Run <code>./nelua</code> directly on Linux or macOS and <code>./nelua.bat</code> in MSYS2. On Unix you
+can also install Nelua in your user account.</p>
+<pre><code class="language-bash">make install PREFIX=&quot;$HOME/.local&quot;
+export PATH=&quot;$HOME/.local/bin:$PATH&quot;
+</code></pre>
+<p>The default install prefix is <code>/usr/local</code>. Use <code>sudo make install</code> if you
+want that system-wide location and it requires administrator privileges.
+For a native Linux AArch64 build and packaging example, see the
+<a href="https://github.com/Spaceghost/nelua/blob/master/docs/arm64-fedora-incus.md">Fedora Incus guide</a>.</p>
+<h2 class="section" id="testing">Testing</h2>
+<p>From the checkout root, run:</p>
+<pre><code class="language-bash">./nelua -v
+./nelua examples/helloworld.nelua
+make test
+</code></pre>
+<p>On Windows, use <code>./nelua.bat</code> for the first two commands. If you installed Nelua
+to a directory on your <code>PATH</code>, you can invoke it as <code>nelua</code>.</p>
+<p>The most interesting examples are perhaps the graphical ones,
+such as <code>snakesdl.nelua</code> and <code>condots.nelua</code>.</p>
+<p>To run the Snake SDL game demo, for example, you will need to have the SDL2 library installed.
+Install it using your system&#39;s package manager and run the example:</p>
+<pre><code class="language-bash"># install SDL2 on MSYS2
+pacman -S mingw-w64-ucrt-x86_64-SDL2
+# install SDL2 on Ubuntu
+sudo apt-get install libsdl2-dev
+# run it from the checkout (use ./nelua.bat on Windows)
+./nelua examples/snakesdl.nelua
+</code></pre>
+<p><a href="/nelua/learn/tutorial/">Tutorial</a></p>
+<h2 class="section" id="editor-support">Editor support</h2>
+<p>Two editor grammars live in the repository and follow the fork syntax:</p>
+<ul>
+<li><code>tools/tree-sitter-nelua</code>: a Tree-sitter grammar authored in Nelua
+(<code>grammar.nelua</code>) with corpus tests and highlight queries. It covers const
+pointers (<code>*const T</code>, <code>*const [0]cchar</code>, <code>*const *const T</code>), variant type
+expressions (<code>A|B</code>, <code>A|B|C</code>, <code>variant(A, B)</code>), anonymous <code>function</code>
+expressions and the optional syntax: the type suffix <code>T?</code> (<code>optional_type</code>,
+binding looser than <code>*</code>, <code>[N]</code> and tighter than <code>|</code>), the try suffix <code>expr?</code>
+(<code>try_expression</code>) and statement <code>f()?</code> (<code>try_statement</code>), the <code>orelse</code>
+operator (between comparison and <code>|</code>), <code>if local x = e then</code> /
+<code>elseif local</code> (<code>if_local</code>) and the <code>match</code> statement (<code>match_statement</code>
+with <code>match_local</code> for <code>case local x: T</code>; <code>match</code> stays an identifier in
+<code>s:match(p)</code>); <code>queries/highlights.scm</code> captures <code>orelse</code> as
+<code>@keyword.operator</code>, the <code>?</code> tokens as <code>@operator</code> and <code>match</code> as <code>@keyword</code>.
+The checked-in <code>src/parser.c</code> is generated from the compiler
+pin named in the tool README with Tree-sitter CLI 0.25.10 and parses the
+fork syntax; the corpus under <code>test/corpus</code> exercises it.</li>
+<li><code>tools/textmate-nelua</code>: a TextMate grammar (<code>source.nelua</code>) for GitHub,
+VS Code and other TextMate consumers. <code>const</code> after <code>*</code> is a storage
+modifier and <code>|</code> inside a type context is the variant operator; <code>?</code> after a
+type name inside a type context is <code>keyword.operator.type.optional</code>, <code>?</code>
+after a name, a <code>)</code> or a <code>]</code> elsewhere (also after a method call such as
+<code>f:write(x)?</code>, whose <code>:</code> opened a type context) is the try suffix
+<code>keyword.operator.try</code> (so <code>variant(A, B)?</code> is scoped as try), <code>orelse</code> is
+<code>keyword.operator.orelse</code>, the <code>local</code> of <code>if local</code> / <code>elseif local</code> is
+wrapped in <code>meta.if-local</code> and a <code>match</code> not preceded by <code>.</code> or <code>:</code> whose
+line goes on to <code>do</code> or <code>case</code> is <code>keyword.control.match</code> (<code>s:match(p)</code>
+stays a method name). A type
+context is a line heuristic, not compiler parsing: it opens after any
+<code>name:</code> (a declaration, a <code>):</code> return type, but also a method call such as
+<code>obj:method(...)</code>) or after <code>@</code>, and closes at <code>=</code>, <code>,</code>, <code>;</code>, <code>&lt;</code>, a closing
+bracket, a statement keyword such as <code>end</code> or <code>return</code>, or the end of the
+line; brackets inside stay balanced and keep the type rules, and strings or
+comments inside keep their own scope.</li>
+</ul></article></div></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

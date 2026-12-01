@@ -18,10 +18,14 @@ import * as nelinker from './pages/nelinker.imba'
 import * as nebuild from './pages/nebuild.imba'
 import * as community from './pages/community.imba'
 import * as notFound from './pages/not-found.imba'
+import * as learn from './pages/learn.imba'
+import { docsRoot, advancedGuides, loadLearningDocs } from './learn-docs.mjs'
+
+const learningDocs = loadLearningDocs()
 
 const siteLinks = [
 	{ title: 'Overview', path: '/nelua/' }
-	{ title: 'Learn', path: 'https://nelua.io/tutorial/' }
+	{ title: 'Learn', path: docsRoot }
 	{ title: 'Examples', path: '/nelua/examples/workshop/' }
 	{ title: 'Performance', path: '/nelua/performance/' }
 	{ title: 'Community', path: '/nelua/community/' }
@@ -91,6 +95,9 @@ def documentFor page
 							<a href="https://johnneylee.com/"> 'Johnneylee Rollins'
 
 const pages = [
+	{ source: learn, path: docsRoot, body: learn.hub(), stylesheet: '/nelua/assets/learn.css', scripts: ['/nelua/assets/learn-search.js'] }
+	...learningDocs.map(do(doc)
+		{ source: { title: doc.title + ' · Nelua.tech', description: doc.description }, path: doc.path, active: docsRoot, body: learn.chapter(doc), stylesheet: '/nelua/assets/learn.css' })
 	{ source: workshop, path: '/nelua/examples/workshop/', body: workshop.body(), stylesheet: '/nelua/examples/workshop/workshop.css', scripts: ['/nelua/examples/workshop/workshop.js'] }
 	{ source: browserLife, path: '/nelua/examples/life/', active: '/nelua/examples/workshop/', body: browserLife.body(), stylesheet: '/nelua/examples/life/lab.css', scripts: ['/nelua/examples/life/board.js'] }
 	{ source: overview, path: '/nelua/', body: overview.body(), stylesheet: '/nelua/assets/language.css', scripts: ['/nelua/assets/source-tabs.js'] }
@@ -112,6 +119,14 @@ const pages = [
 ]
 
 copyFileSync('src/site.css', 'public/nelua/assets/site.css')
+copyFileSync('src/learn.css', 'public/nelua/assets/learn.css')
+copyFileSync('src/learn-search.js', 'public/nelua/assets/learn-search.js')
+mkdirSync('public' + docsRoot, { recursive: true })
+copyFileSync('src/content/learn/LICENSE', 'public' + docsRoot + 'LICENSE.txt')
+const searchEntries = learningDocs.flatMap(do(doc) doc.index)
+for guide in advancedGuides
+	searchEntries.push({ title: guide.title, path: '..' + guide.path.slice('/nelua'.length), text: guide.description })
+writeFileSync('public' + docsRoot + 'search-index.json', JSON.stringify(searchEntries) + '\n')
 copyFileSync('src/boot-lab.css', 'public/nelua/assets/boot-lab.css')
 copyFileSync('src/source-tabs.js', 'public/nelua/assets/source-tabs.js')
 copyFileSync('src/language.css', 'public/nelua/assets/language.css')

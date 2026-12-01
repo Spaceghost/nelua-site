@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>C interop and freestanding · Nelua.tech</title><meta name="description" content="Generate a C header, embed a Nelua component, or build without a runtime."><link rel="canonical" href="https://nelua.tech/learn/runtime-free/"><link rel="stylesheet" href="/nelua/assets/site.css?v=d23b592000da"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/assets/learn.css?v=58d37011bb89"><!--  --></head><body><a class="skip-link" href="#main">Skip to content</a><div class="wrap"><header class="top"><a class="home" href="/nelua/"><img src="/nelua/assets/icon.svg?v=665133d8c8a3" width="34" height="34" alt=""><span>Nelua</span></a><nav aria-label="Sections"><span class="nav-group"><a href="/nelua/">Overview</a><a href="/nelua/learn/" aria-current="location">Learn</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></span><span class="nav-group"><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><a href="https://nelua.io/" rel="external">nelua.io</a></span></nav></header><main id="main" tabindex="-1"><div class="page-content learn"><nav class="learn-links" aria-label="Documentation"><a href="/nelua/learn/">Learn & search</a><a href="/nelua/learn/installing/">Install Nelua</a><a href="/nelua/learn/tutorial/">First program</a><a href="/nelua/learn/overview/">Language overview</a><a href="/nelua/learn/libraries/">Standard libraries</a><a href="/nelua/learn/clibraries/">C library bindings</a><a href="/nelua/learn/faq/">FAQ</a><a href="/nelua/learn/runtime-free/" aria-current="page">C interop and freestanding</a><a href="/nelua/learn/fork/">What the fork adds</a></nav><header class="learn-heading"><h1>C interop and freestanding</h1><p class="tagline">Generate a C header, embed a Nelua component, or build without a runtime.</p><p class="meta"><a href="https://nelua.io/overview/#c-interoperability" rel="external">Read the upstream docs</a> · <a href="https://github.com/Spaceghost/nelua/blob/3c6ac0956149655597f67ecad17348a1ae6a1618/docs/pages/runtime-free.md">View this revision’s source</a></p></header><div class="guide-layout"><nav class="guide-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#the-recipe">The recipe</a></li>
+<li><a href="#generate-the-host-header">Generate the host header</a></li>
+<li><a href="#what-the-pragmas-do">What the pragmas do</a></li>
+<li><a href="#x86-64-firmware-calls">x86-64 firmware calls</a></li>
+<li><a href="#the-freestanding-pragma">The freestanding pragma</a></li>
+<li><a href="#c-hosted-no-nelua-runtime-c-libraries-allowed">C-hosted: no Nelua runtime, C libraries allowed</a></li>
+<li><a href="#freestanding-audit-every-linked-dependency">Freestanding: audit every linked dependency</a></li>
+<li><a href="#evidence-from-real-applications">Evidence from real applications</a></li></ol></nav><article class="guide-article" aria-label="C interop and freestanding"><p>Nelua can compile a native component that an existing C/C++ application or an
+operating system calls directly: no Lua VM, garbage collector, Nelua allocator,
+initialization routine or panic handler in that component. The host owns the
+entrypoint, memory and platform services.</p>
+<p>This is a low-level programming and build pattern, verified in the emitted code
+and linked symbols. It is not a blanket <code>--no-runtime</code> switch. <code>nogc</code> alone does
+not establish it.</p>
+<h2 class="section" id="the-recipe">The recipe</h2>
+<p>Keep the component to typed scalar values, pointers, fixed arrays and records.
+Export a C ABI with <code>cexport</code> and a stable <code>codename</code>. Pass storage from the host,
+return errors explicitly, and keep executable initialization out of the module&#39;s
+top level.</p>
+<pre><code class="language-lua">## pragmas.nogc = true
+## pragmas.noentrypoint = true
+## pragmas.nochecks = true -- Replace automatic checks with explicit validation.
+
+local function nelua_checked_add(a: uint32, b: uint32, out: *[0]uint32): boolean
+  &lt;cexport, codename &#39;nelua_checked_add&#39;&gt;
+  if out == nilptr or b &gt; 0xffffffff_u32 - a then return false end
+  out[0] = a + b
+  return true
+end
+</code></pre>
+<p>The host must pass a valid writable pointer for one <code>uint32_t</code>, or a null pointer.
+The function rejects null and arithmetic overflow, leaving the output unchanged
+on failure. There is no allocation or initialization to perform before calling
+it. A runnable copy, with its C header and tests, lives in
+<a href="https://github.com/Spaceghost/nelua/tree/master/examples/freestanding">examples/freestanding</a>.</p>
+<p><code>nochecks</code> deliberately disables compiler-inserted runtime checks. It is not a
+requirement for every possible runtime-free function, and it is not a general
+performance recommendation. These examples use it only with explicit validation
+of their failure conditions. Pointer lifetime, capacity, ownership and alignment
+remain the caller&#39;s contract; null checks cannot prove an arbitrary pointer valid.</p>
+<h2 class="section" id="generate-the-host-header">Generate the host header</h2>
+<p>Use <code>--print-c-header</code> to emit declarations for the functions and variables
+marked <code>&lt;cexport&gt;</code> and the C types their signatures use. Use matching target
+and compile-time options for the header and implementation.</p>
+<pre><code class="language-sh">nelua --release --print-c-header component.nelua &gt; component.h
+nelua --release -B -o component.o component.nelua
+</code></pre>
+<p>Include the header in the host&#39;s C source and link it with the Nelua object.
+An export such as <code>&lt;cexport &#39;component_init&#39;&gt;</code> gives the host a stable
+symbol name. Use <code>&lt;codename &#39;Name&#39;&gt;</code> to give a public Nelua record a stable
+C type name. For imported C types in an exported signature, put
+<code>&lt;cinclude &#39;header.h&#39;&gt;</code> on the imported type or on the export when the type
+comes from a separate declaration. Pass the host compiler the include paths
+for those dependencies. ABI layout checks and the generated signatures use the
+selected target. The header provides C linkage when included from C++.</p>
+<h2 class="section" id="what-the-pragmas-do">What the pragmas do</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+<th>What it does not establish</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pragmas.nogc</code></td>
+<td>Disables Nelua&#39;s garbage collector</td>
+<td>An imported allocator or string builder can still allocate through the host heap</td>
+</tr>
+<tr>
+<td><code>pragmas.noentrypoint</code></td>
+<td>Omits the default generated C <code>main</code></td>
+<td>Executable top-level code may still produce a <code>nelua_main</code> initialization function (the compiler warns when nothing calls it)</td>
+</tr>
+<tr>
+<td><code>pragmas.freestanding</code></td>
+<td>Implies <code>nogc</code> and <code>noentrypoint</code>, traps on abort, and rejects heap, process, stdio and <code>main</code> symbols at compile time</td>
+<td>It checks emitted symbols only; raw C from <code>cemit</code>/<code>cfile</code> and the final link still need the <code>nm</code> audit</td>
+</tr>
+<tr>
+<td><code>pragmas.nochecks</code></td>
+<td>Disables automatic runtime checks</td>
+<td>It does not remove explicit <code>assert</code>, <code>error</code>, allocation or other library calls</td>
+</tr>
+<tr>
+<td>Variable <code>&lt;noinit&gt;</code> / <code>pragmas.noinit</code></td>
+<td>Suppresses default variable initialization</td>
+<td>It does not disable a runtime; every value must be initialized before being read</td>
+</tr>
+<tr>
+<td><code>pragmas.nocstaticassert</code></td>
+<td>Suppresses generated C static assertions</td>
+<td>Static assertions have no executable startup cost; retain ABI checks by default</td>
+</tr>
+</tbody></table>
+</div>
+<h2 class="section" id="x86-64-firmware-calls">x86-64 firmware calls</h2>
+<p>Use <code>&lt;ms_abi&gt;</code> on a function and <code>function&lt;ms_abi&gt;</code> on the type of a firmware
+callback. The function type carries the Microsoft x64 calling convention through
+record fields, assignments and indirect calls. For example, this helper calls a
+UEFI protocol method supplied by its caller.</p>
+<pre><code class="language-lua">## pragmas.freestanding = true
+
+local OutputString = @function&lt;ms_abi&gt;(pointer, *uint16): usize
+local function call_output(write: OutputString, console: pointer, text: *uint16): usize
+  &lt;cexport &#39;call_output&#39;, ms_abi&gt;
+  return write(console, text)
+end
+</code></pre>
+<p>Use <code>&lt;cimport, ms_abi&gt;</code> to declare an external firmware function. Annotate
+implementations with the same convention as their callback type. The analyzer
+checks the convention when assigning function values.</p>
+<h2 class="section" id="the-freestanding-pragma">The <code>freestanding</code> pragma</h2>
+<p><code>pragmas.freestanding</code> (or <code>-P freestanding</code>) turns the recipe above into a
+compiler-enforced profile. It implies <code>nogc</code> and <code>noentrypoint</code>, defaults
+<code>abort</code> to <code>&#39;trap&#39;</code> and <code>writestderr</code> to <code>&#39;none&#39;</code>, and fails the build when the
+generated C would reference heap, process or stdio services the host must own:
+<code>malloc</code>, <code>calloc</code>, <code>realloc</code>, <code>free</code>, <code>abort</code>, <code>exit</code>, <code>fwrite</code>, <code>fprintf</code>,
+<code>stderr</code>, <code>stdout</code>, <code>main</code> and friends, whether they come from a compiler
+builtin, an imported library such as <code>allocators.general</code>, or a <code>&lt;cimport&gt;</code> in
+your own code. It also fails when top scope statements would be emitted into a
+<code>nelua_main</code> that nothing calls (the same situation is a warning under plain
+<code>noentrypoint</code>).</p>
+<pre><code class="language-lua">## pragmas.freestanding = true
+
+local function nelua_checked_add(a: uint32, b: uint32, out: *[0]uint32): boolean
+  &lt;cexport, codename &#39;nelua_checked_add&#39;&gt;
+  if out == nilptr or b &gt; 0xffffffff_u32 - a then return false end
+  out[0] = a + b
+  return true
+end
+</code></pre>
+<p>The pragma checks symbols the compiler emits. It does not inspect raw C from
+<code>cemit</code>, <code>cinclude</code> or <code>cfile</code>, and it does not run the linker, so keep the
+<code>nm</code> audit for the final object.</p>
+<p>There is no <code>noruntime</code> pragma. Compiler Lua runs at build time; it is not a Lua
+VM embedded in the resulting application.</p>
+<p>Avoid nontrivial top-level statements and initialization that must execute
+before exports are called. <code>noentrypoint</code> does not automatically arrange for a
+C host to call such initialization. If your component needs it, expose an
+explicit initialization API and document it. Ordinary C static data or zeroed
+BSS is distinct from running a Nelua initializer; a freestanding host must honor
+its own loader and static-storage requirements.</p>
+<p>Keep ABI static assertions when importing C records or target-sized types.
+Generate and compile C for the intended target configuration; suppressing a failed
+static assertion is not a fix for a real ABI mismatch.</p>
+<h2 class="section" id="c-hosted-no-nelua-runtime-c-libraries-allowed">C-hosted: no Nelua runtime, C libraries allowed</h2>
+<p>The <a href="https://github.com/Spaceghost/nelua/tree/master/examples/c_host">C-host example</a>
+exports bounded JSON-span and int64-formatting callbacks. C supplies <code>main</code>,
+borrowed inputs and output buffers. Nelua uses fixed temporary arrays and an
+explicit C <code>memcpy</code> binding. The host can use its normal C libraries.</p>
+<p>From the compiler repository root:</p>
+<pre><code class="language-sh">make
+./nelua --release --no-cache examples/c_host/kernel.nelua
+python3 examples/c_host/check.py --sanitize
+</code></pre>
+<p>Or integrate emitted C into the host&#39;s build:</p>
+<pre><code class="language-sh">./nelua --release --print-code examples/c_host/kernel.nelua &gt; kernel.c
+cc -std=c11 -O3 -flto -Iexamples/c_host \
+   kernel.c examples/c_host/host.c -o host
+./host
+</code></pre>
+<p>This is <strong>Nelua-runtime-free</strong>, not libc-free: the audit allows <code>memcpy</code> and a
+compiler stack-protection helper, and the host uses stdio. It verifies
+repeatable C emission, exactly the intended exports, explicit bounds, integer
+extremes, embedded NUL/control/UTF8 data, and absence of generated allocation,
+entrypoint and panic paths. Input UTF8 validity and non-overlap are host
+preconditions. Output can be partial on failure.</p>
+<p>The <code>--no-cache</code> invocation is useful when iterating on C companions with older
+compiler pins. Emitting C and compiling the host explicitly also makes that
+build boundary visible.</p>
+<h2 class="section" id="freestanding-audit-every-linked-dependency">Freestanding: audit every linked dependency</h2>
+<p>The checked-add example can go further because it calls no host functions:</p>
+<pre><code class="language-sh">./nelua --release --print-code examples/freestanding/kernel.nelua &gt; kernel.c
+cc -std=c11 -Os -ffreestanding -fno-builtin -fno-stack-protector \
+   -Iexamples/freestanding -c kernel.c -o kernel.o
+nm -u kernel.o
+</code></pre>
+<p>The final command must be empty for this recipe on the target being audited.
+Inspect the exports as well:</p>
+<pre><code class="language-sh">nm -g --defined-only kernel.o
+python3 examples/freestanding/check.py --sanitize
+</code></pre>
+<p>The audit requires the one intended export and zero undefined symbols. It runs
+boundary cases through a normal C host. On Linux x86-64 it also supplies <code>_start</code>,
+links with <code>-static -nostdlib</code>, verifies no interpreter, dynamic dependencies or
+initialization entries,
+and executes the same cases. That executable uses Linux for loading and the
+exit syscall; it is not an OS kernel. Other platforms run the object/hosted
+checks. The audit tools require Python 3 and GNU-compatible <code>nm</code>; the Linux
+executable check also uses <code>readelf</code>.</p>
+<p><code>-ffreestanding</code> changes the C compiler&#39;s assumptions; <code>-nostdlib</code> omits the
+usual startup and libraries at link time. Neither proves that generated code
+needs no helpers. A C compiler can introduce memory-copy, arithmetic or other
+support calls depending on the operations, optimization and target. Audit the
+object and final link for each supported toolchain. The bare example disables
+stack protection because it supplies no guard runtime; a host that supplies
+stack protection can keep it enabled and account for that dependency.</p>
+<h2 class="section" id="evidence-from-real-applications">Evidence from real applications</h2>
+<p>The pattern was exercised in the
+<a href="https://github.com/Spaceghost/multicore-server-challenge/tree/bc35c96ef444521151f6f3a78591f39b59f21b6e/submissions/nelua-epoll-spaceghost">multicore-server challenge entry</a>.
+Its Nelua application logic exports callbacks to a native epoll/libpq host.
+The generated component omits the Nelua runtime, while the complete server
+still uses C allocation, threads and libraries. Its source audit is not a claim
+that the whole server is freestanding.</p>
+<p><a href="https://github.com/Spaceghost/drift">Drift</a> uses the same pattern for a protocol
+machine and native controller drivers. Its build additionally checks unresolved
+symbols and boots a no-libc reference kernel. The controller host supplies
+explicit DMA allocation and device resources; runtime-free does not mean a
+driver needs no memory or platform support.</p>
+<p>These are usage examples, not compiler optimization switches or benchmark
+performance guarantees. Compiler defaults and language semantics are unchanged.</p></article></div></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

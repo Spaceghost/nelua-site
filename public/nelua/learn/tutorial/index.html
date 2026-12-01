@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>First program · Nelua.tech</title><meta name="description" content="Run Hello World, read its generated C, and find your next example."><link rel="canonical" href="https://nelua.tech/learn/tutorial/"><link rel="stylesheet" href="/nelua/assets/site.css?v=d23b592000da"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/assets/learn.css?v=58d37011bb89"><!--  --></head><body><a class="skip-link" href="#main">Skip to content</a><div class="wrap"><header class="top"><a class="home" href="/nelua/"><img src="/nelua/assets/icon.svg?v=665133d8c8a3" width="34" height="34" alt=""><span>Nelua</span></a><nav aria-label="Sections"><span class="nav-group"><a href="/nelua/">Overview</a><a href="/nelua/learn/" aria-current="location">Learn</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></span><span class="nav-group"><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><a href="https://nelua.io/" rel="external">nelua.io</a></span></nav></header><main id="main" tabindex="-1"><div class="page-content learn"><nav class="learn-links" aria-label="Documentation"><a href="/nelua/learn/">Learn & search</a><a href="/nelua/learn/installing/">Install Nelua</a><a href="/nelua/learn/tutorial/" aria-current="page">First program</a><a href="/nelua/learn/overview/">Language overview</a><a href="/nelua/learn/libraries/">Standard libraries</a><a href="/nelua/learn/clibraries/">C library bindings</a><a href="/nelua/learn/faq/">FAQ</a><a href="/nelua/learn/runtime-free/">C interop and freestanding</a><a href="/nelua/learn/fork/">What the fork adds</a></nav><header class="learn-heading"><h1>First program</h1><p class="tagline">Run Hello World, read its generated C, and find your next example.</p><p class="meta"><a href="https://nelua.io/tutorial/" rel="external">Read the upstream docs</a> · <a href="https://github.com/Spaceghost/nelua/blob/3c6ac0956149655597f67ecad17348a1ae6a1618/docs/pages/tutorial.md">View this revision’s source</a></p></header><div class="guide-layout"><nav class="guide-toc" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#your-first-program">Your first program</a></li>
+<li><a href="#syntax-highlighting-for-editors">Syntax highlighting for editors</a></li>
+<li><a href="#language-features">Language features</a></li>
+<li><a href="#more-examples">More examples</a></li></ol></nav><article class="guide-article" aria-label="First program"><p>This is a basic tutorial for writing your first application in the Nelua language.</p>
+<p><strong>Don&#39;t have Nelua installed yet?</strong> Read the <a href="/nelua/learn/installing/">installation tutorial</a> first.</p>
+<h2 class="section" id="your-first-program">Your first program</h2>
+<p>You can code in Nelua much like you would code in Lua. For example, a hello world program is written much the same:</p>
+<pre><code class="language-nelua">print <span class="code-literal">'Hello world'</span></code></pre>
+<p>This example is already in the examples folder in the repository. First clone the language repository
+if you haven&#39;t yet:</p>
+<pre><code class="language-bash">git clone git@github.com:edubart/nelua-lang.git
+cd nelua-lang
+</code></pre>
+<p>Now you can run it:</p>
+<pre><code class="language-bash">nelua examples/helloworld.nelua 
+</code></pre>
+<p>When running it you should get an output that looks like this:</p>
+<pre><code class="language-bash">hello world
+</code></pre>
+<p>Now run again with:</p>
+<pre><code class="language-bash">nelua --verbose examples/helloworld.nelua
+</code></pre>
+<p>You will notice some messages of what the compiler is doing,
+and notice that it generated a file called <code>helloworld.c</code>.
+This is your program translated to C source code.
+If you know how to read C, I encourage you to open it and have a look.
+The compiler tries to generate efficient, compact, and readable C code.</p>
+<p>After the C source file is generated, GCC is invoked to compile it,
+and then the program is executed.</p>
+<p>If your machine does not have GCC, you can use another C compiler with the flag <code>--cc</code>. 
+For example, if you are on MacOS, you probably want to use Clang. In that case 
+do <code>nelua --cc clang examples/helloworld.nelua</code>.
+If you are on Windows, you probably want to use MinGW, so
+do <code>nelua --cc x86_64-w64-mingw32-gcc examples/helloworld.nelua</code>.</p>
+<h2 class="section" id="syntax-highlighting-for-editors">Syntax highlighting for editors</h2>
+<p>Syntax definitions for the language are available for
+Sublime Text with <a href="https://github.com/edubart/nelua-sublime">nelua-sublime</a>.
+At the moment, only Sublime Text has a full definition, so I recommend giving it a try.
+If you use another code editor you can use Lua syntax highlighting,
+as it is very similar (but of course, incomplete).</p>
+<p>I recommend using the syntax highlighter,
+as it makes the experience of playing around with the language more pleasant, since
+it can highlight type notations.</p>
+<h2 class="section" id="language-features">Language features</h2>
+<p>A quick tour of the language features can be found in the <a href="/nelua/learn/overview/">overview page</a>,
+I highly recommend reading it if you haven&#39;t yet.</p>
+<h2 class="section" id="more-examples">More examples</h2>
+<p>As the language is being developed, this tutorial is quite short.
+However you can see and run more interesting examples of the language in the
+<a href="https://github.com/edubart/nelua-lang/tree/master/examples">examples</a> or
+<a href="https://github.com/edubart/nelua-lang/tree/master/tests">tests</a>
+ folders.</p>
+<p>The most interesing examples are:</p>
+<ul>
+<li><code>examples/fibonacci.nelua</code> multiple implementations of the classic <a href="https://en.wikipedia.org/wiki/Fibonacci_number">Fibonnaci sequence</a></li>
+<li><code>examples/brainfuck.nelua</code> use of metaprogramming to code the esoteric <a href="https://en.wikipedia.org/wiki/Brainfuck">Brainfuck language</a></li>
+<li><code>examples/snakesdl.nelua</code> the classic Snake game (requires SDL)</li>
+<li><code>examples/condots.nelua</code> connected dots graphic animation made in parallel (requires SDL and OpenMP)</li>
+</ul>
+<p><a href="/nelua/learn/overview/">Overview</a></p></article></div></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

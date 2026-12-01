@@ -67,8 +67,8 @@ export def body
 				<p className="language-lead"> 'Lua syntax for native programs.'
 				<p> 'Nelua is a statically typed systems programming language. The compiler infers types, translates your code to C, and builds native executables. Call C libraries directly or use Lua to generate code at compile time.'
 				<div className="actions">
-					<a className="button" href="https://nelua.io/tutorial/"> 'Start the tutorial'
-					<a href="https://nelua.io/installing/"> 'Install Nelua'
+					<a className="button" href="/nelua/learn/tutorial/"> 'Start the tutorial'
+					<a href="/nelua/learn/installing/"> 'Install Nelua'
 			<div className="source-browser" id="examples">
 				<div className="source-tabs" html:role="tablist" aria-label="Nelua source files" html:hidden="">
 					for file in files
@@ -117,7 +117,7 @@ export def body
 					<p> 'In the Spaceghost fork, a function marked <comptime> runs during compilation. Here the executable prints the precomputed tile count.'
 					example('comptime.nelua', '256')
 			<div className="core-guides">
-				<a href="https://nelua.io/overview/"> 'Explore the language'
+				<a href="/nelua/learn/overview/"> 'Explore the language'
 				<a href="/nelua/examples/workshop/"> 'Open the example workbench'
 				<a href="/nelua/compiler/comptime/"> 'Compile-time programming in the fork'
 				<a href="/nelua/compiler/syntax-extensions/"> 'Fork syntax guide'

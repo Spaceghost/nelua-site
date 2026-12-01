@@ -10,7 +10,7 @@ image. World covers the wider Nelua community.
 ```
 src/site.imba            shared page layout and static HTML renderer
 src/pages/               Imba source for every public page
-src/content/             generated syntax-guide and benchmark fragments
+src/content/             compiler documentation snapshots and generated guide fragments
 src/community/           community index and account controls in Imba
 src/explorer.imba        Nelibc coverage explorer
 src/*.css                shared and community styles
@@ -33,6 +33,21 @@ python3 -m http.server 8080 --directory public   # http://localhost:8080/nelua/
 Edit pages and browser behavior under `src/`. Run `npm run build` and commit
 the source and generated changes together. `npm run render` is enough for
 page, style and content-only edits once the browser bundles exist.
+
+## Refresh the Learn documentation
+
+The Learn section renders the compiler's Markdown guides at the Git revision
+recorded in `src/content/learn/REVISION`. The snapshot retains the compiler
+license and links to the corresponding upstream pages and pinned fork source.
+The site builds the guides, contents lists and search index from local files.
+
+```sh
+npm run learn:refresh -- ../nelua <compiler-revision>
+npm run render
+```
+
+Commit the snapshot and the generated assets together. Check the guide links
+and search on `/nelua/learn/` in a local preview.
 
 ## Refresh the numbers
 

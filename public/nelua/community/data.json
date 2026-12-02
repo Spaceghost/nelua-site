@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T15:31:32.557020Z",
+  "generatedAt": "2026-12-02T15:31:59.077882Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -8567,7 +8567,7 @@
           "name": "stefanos82/colors",
           "url": "https://github.com/stefanos82/colors",
           "branch": "main",
-          "sha": "e7273d8e6f482cb584c2b63a8cc77b923eb18891",
+          "sha": "14a08c648f4455e31fccae1c5d7cfbd1e538d1a3",
           "public": true,
           "fork": false,
           "lines": 51,
@@ -8580,13 +8580,13 @@
           "sourceFiles": [
             {
               "path": "nelua/colors/colors.nelua",
-              "blob": "54f4f5b407f0c1b59f63107bea7078bf04109d7c",
+              "blob": "b0330f73e75ed95d35f759e090bcf3a77386898a",
               "lines": 26,
               "bytes": 771
             },
             {
               "path": "nelua/colors/colorsv2.nelua",
-              "blob": "e61e88b498db0def4e4225cefcb8918d76c24a61",
+              "blob": "95fbd8d6c1407ffcb0187e8e41be6e046520defc",
               "lines": 25,
               "bytes": 760
             }
@@ -17797,7 +17797,7 @@
       "name": "stefanos82/colors",
       "url": "https://github.com/stefanos82/colors",
       "branch": "main",
-      "sha": "e7273d8e6f482cb584c2b63a8cc77b923eb18891",
+      "sha": "14a08c648f4455e31fccae1c5d7cfbd1e538d1a3",
       "public": true,
       "fork": false,
       "lines": 51,
@@ -17810,13 +17810,13 @@
       "sourceFiles": [
         {
           "path": "nelua/colors/colors.nelua",
-          "blob": "54f4f5b407f0c1b59f63107bea7078bf04109d7c",
+          "blob": "b0330f73e75ed95d35f759e090bcf3a77386898a",
           "lines": 26,
           "bytes": 771
         },
         {
           "path": "nelua/colors/colorsv2.nelua",
-          "blob": "e61e88b498db0def4e4225cefcb8918d76c24a61",
+          "blob": "95fbd8d6c1407ffcb0187e8e41be6e046520defc",
           "lines": 25,
           "bytes": 760
         }

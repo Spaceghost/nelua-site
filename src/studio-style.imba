@@ -31,7 +31,7 @@ global css .studio select,.studio button
 global css .studio button
 	cursor:pointer
 
-global css .studio button:disabled
+global css .studio button[disabled]
 	opacity:.55; cursor:default
 
 global css .studio button.button

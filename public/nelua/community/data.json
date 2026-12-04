@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:35:10.307409Z",
+  "generatedAt": "2026-12-04T15:25:05.456689Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -8567,7 +8567,7 @@
           "name": "stefanos82/colors",
           "url": "https://github.com/stefanos82/colors",
           "branch": "main",
-          "sha": "14a08c648f4455e31fccae1c5d7cfbd1e538d1a3",
+          "sha": "3bb1e2d234031a04d3f05e3011e1ff821e6961cb",
           "public": true,
           "fork": false,
           "lines": 51,
@@ -17797,7 +17797,7 @@
       "name": "stefanos82/colors",
       "url": "https://github.com/stefanos82/colors",
       "branch": "main",
-      "sha": "14a08c648f4455e31fccae1c5d7cfbd1e538d1a3",
+      "sha": "3bb1e2d234031a04d3f05e3011e1ff821e6961cb",
       "public": true,
       "fork": false,
       "lines": 51,

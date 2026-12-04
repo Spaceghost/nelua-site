@@ -1,48 +1,6 @@
 (() => {
-  const root = document.getElementById('benchmark-results');
-  if (!root) return;
-  const query = root.querySelector('#benchmark-query');
-  const profile = root.querySelector('#benchmark-profile');
-  const outcome = root.querySelector('#benchmark-outcome');
-  const count = root.querySelector('#benchmark-count');
-  const groups = Array.from(root.querySelectorAll('details'), element => ({
-    element, rows: Array.from(element.querySelectorAll('tbody tr')),
-  }));
-  const total = groups.reduce((n, group) => n + group.rows.length, 0);
-  let previousOpen;
+//__HEAD__
+var m=Symbol.for("imba");var I=new Map,q=globalThis[m]||(globalThis[m]={counter:0,classes:I});function h(e){var t;return((t=e==null?void 0:e.toIterable)==null?void 0:t.call(e))||e}var i={cache:{},self:null,target:null,proxy:new Proxy({},{apply:(e,t,o)=>Reflect.apply(i.target,t,o),get:(e,t)=>{let o=Reflect.get(i.target,t,i.self);return o instanceof Function?o.bind(i.self):o},set:(e,t,o,n)=>Reflect.set(i.target,t,o,i.self)})};var r=globalThis.document.getElementById("benchmark-results"),y=r.querySelector("#benchmark-query"),u=r.querySelector("#benchmark-profile"),f=r.querySelector("#benchmark-outcome"),O=r.querySelector("#benchmark-count"),_=Array.from(r.querySelectorAll("details")).map(function(e){return{element:e,rows:Array.from(e.querySelectorAll("tbody tr"))}}),H=_.reduce(function(e,t){return e+t.rows.length},0),s;function a(){let e=y.value.trim().toLowerCase(),t=!!(e||u.value||f.value);t&&!s&&(s=_.map(function(n){return n.element.open}));let o=0;for(let n=0,g=h(_.entries()),S=g.length;n<S;n++){let[$,v]=g[n],{element:c,rows:w}=v,P=!u.value||u.value==c.dataset.benchmarkProfile,l=0;for(let d=0,x=h(w),j=x.length;d<j;d++){let p=x[d];p.hidden=!P||!p.dataset.case.includes(e)||!!(f.value&&p.dataset.outcome!=f.value),p.hidden||l++}c.querySelector("[data-count]").textContent=l,c.hidden=l==0,t?c.open=l>0:s&&(c.open=s[$]),o+=l}return t||(s=void 0),O.textContent=o?""+o+" of "+H+" results":"No matching results.",O.hidden=!t}y.addEventListener("input",a);u.addEventListener("change",a);f.addEventListener("change",a);r.querySelector("#benchmark-clear").addEventListener("click",function(){return y.value=u.value=f.value="",a(),y.focus()});r.querySelector("#benchmark-filters").hidden=!1;a();
+//__FOOT__
 
-  function filter() {
-    const term = query.value.trim().toLowerCase();
-    const active = Boolean(term || profile.value || outcome.value);
-    if (active && !previousOpen) previousOpen = groups.map(group => group.element.open);
-    let visible = 0;
-    groups.forEach(({element, rows}, index) => {
-      const inProfile = !profile.value || profile.value === element.dataset.benchmarkProfile;
-      let matches = 0;
-      for (const row of rows) {
-        row.hidden = !inProfile || !row.dataset.case.includes(term)
-          || Boolean(outcome.value && row.dataset.outcome !== outcome.value);
-        if (!row.hidden) matches++;
-      }
-      element.querySelector('[data-count]').textContent = matches;
-      element.hidden = matches === 0;
-      if (active) element.open = matches > 0;
-      else if (previousOpen) element.open = previousOpen[index];
-      visible += matches;
-    });
-    if (!active) previousOpen = undefined;
-    count.textContent = visible ? visible + ' of ' + total + ' results' : 'No matching results.';
-    count.hidden = !active;
-  }
-
-  query.addEventListener('input', filter);
-  profile.addEventListener('change', filter);
-  outcome.addEventListener('change', filter);
-  root.querySelector('#benchmark-clear').addEventListener('click', () => {
-    query.value = profile.value = outcome.value = '';
-    filter();
-    query.focus();
-  });
-  root.querySelector('#benchmark-filters').hidden = false;
-  filter();
 })();

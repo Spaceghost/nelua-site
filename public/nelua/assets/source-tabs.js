@@ -1,44 +1,6 @@
-const tabList = document.querySelector('.source-tabs');
-const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+(() => {
+//__HEAD__
+var p=Symbol.for("imba");var h=new Map,_=globalThis[p]||(globalThis[p]={counter:0,classes:h});function f(e){var t;return((t=e==null?void 0:e.toIterable)==null?void 0:t.call(e))||e}var s={cache:{},self:null,target:null,proxy:new Proxy({},{apply:(e,t,o)=>Reflect.apply(s.target,t,o),get:(e,t)=>{let o=Reflect.get(s.target,t,s.self);return o instanceof Function?o.bind(s.self):o},set:(e,t,o,c)=>Reflect.set(s.target,t,o,s.self)})};var y=globalThis.document.querySelector(".source-tabs"),n=Array.from(y.querySelectorAll('[role="tab"]'));function d(e){var t;t=[];for(let o=0,c=f(n),i=c.length;o<i;o++){let r=c[o],l=r==e;r.tabIndex=l?0:-1,r.setAttribute("aria-selected",String(l)),t.push(globalThis.document.getElementById(r.getAttribute("aria-controls")).hidden=!l)}return t}for(let e=0,t=f(n.entries()),o=t.length;e<o;e++){let[c,i]=t[e],r=globalThis.document.getElementById(i.getAttribute("aria-controls"));r.setAttribute("role","tabpanel"),r.setAttribute("aria-labelledby",i.id),r.tabIndex=0,i.addEventListener("click",function(){return d(i)}),i.addEventListener("keydown",function(l){let u={ArrowLeft:(c+n.length-1)%n.length,ArrowRight:(c+1)%n.length,Home:0,End:n.length-1}[l.key];if(u!=null)return l.preventDefault(),d(n[u]),n[u].focus(),n[u].scrollIntoView({block:"nearest",inline:"nearest"})})}d(n[0]);y.hidden=!1;var a=globalThis.document.getElementById("opcode-name"),x=globalThis.document.getElementById("opcode-result");function m(){return x.textContent="local asm."+a.value+": uint8 <comptime> = "+a.selectedIndex}a.addEventListener("change",m);m();a.labels[0].hidden=!1;a.hidden=!1;
+//__FOOT__
 
-function selectFile(selected) {
-  for (const tab of tabs) {
-    const active = tab === selected;
-    tab.tabIndex = active ? 0 : -1;
-    tab.setAttribute('aria-selected', String(active));
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
-  }
-}
-
-for (const [index, tab] of tabs.entries()) {
-  const panel = document.getElementById(tab.getAttribute('aria-controls'));
-  panel.setAttribute('role', 'tabpanel');
-  panel.setAttribute('aria-labelledby', tab.id);
-  panel.tabIndex = 0;
-  tab.addEventListener('click', () => selectFile(tab));
-  tab.addEventListener('keydown', event => {
-    const next = {
-      ArrowLeft: (index + tabs.length - 1) % tabs.length,
-      ArrowRight: (index + 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    selectFile(tabs[next]);
-    tabs[next].focus();
-    tabs[next].scrollIntoView({ block: "nearest", inline: "nearest" });
-  });
-}
-selectFile(tabs[0]);
-tabList.hidden = false;
-
-const opcode = document.getElementById('opcode-name');
-const declaration = document.getElementById('opcode-result');
-function showDeclaration() {
-  declaration.textContent = `local asm.${opcode.value}: uint8 <comptime> = ${opcode.selectedIndex}`;
-}
-opcode.addEventListener('change', showDeclaration);
-showDeclaration();
-opcode.labels[0].hidden = false;
-opcode.hidden = false;
+})();

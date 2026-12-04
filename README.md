@@ -13,7 +13,7 @@ src/pages/               Imba source for every public page
 src/content/             compiler documentation snapshots and generated guide fragments
 src/community/           community index and account controls in Imba
 src/explorer.imba        Nelibc coverage explorer
-src/*.css                shared and community styles
+src/styles/              shared and page styles in Imba
 public/nelua/            committed HTML, CSS, JavaScript and recorded data
 public/_headers          caching and security headers for the asset route
 legacy/                  earlier field-notes site, outside the served directory
@@ -32,7 +32,35 @@ python3 -m http.server 8080 --directory public   # http://localhost:8080/nelua/
 
 Edit pages and browser behavior under `src/`. Run `npm run build` and commit
 the source and generated changes together. `npm run render` is enough for
-page, style and content-only edits once the browser bundles exist.
+page, style and content-only edits once the browser bundles exist. Run
+`npm run ui:build` after editing the smaller browser entry points in `src/`.
+
+## Compiler Studio
+
+The Studio uses the real Nelua C generator built with Emscripten and a separate
+Clang/LLD toolchain built for WebAssembly by YoWASP. Imba renders the page and
+runs the editor, styles, and compiler worker. The worker uses an in-memory
+filesystem. Running a program uses a separate WASI instance limited to console
+I/O. The first Wasm build loads the larger same-origin Clang assets.
+
+```sh
+npm run studio:build
+npm run render
+```
+
+For a toolchain update, build the pinned Spaceghost compiler revision and
+browser assets with Emscripten and Zig, then build and render the site.
+
+```sh
+examples/studio/build-toolchain.sh ../nelua <compiler-revision>
+npm run studio:build
+npm run render
+```
+
+The Studio accepts one Nelua source file plus the bundled libraries. The
+browser target and standard C headers are available. Native platform APIs and
+external libraries require a local toolchain. See the published toolchain
+notice for licenses, source, and packaging details.
 
 ## Refresh the Learn documentation
 

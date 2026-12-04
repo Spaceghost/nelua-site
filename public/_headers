@@ -41,3 +41,12 @@
 /nelua/examples/workshop/
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'
+
+# The compiler and its WASI output execute in a dedicated browser worker.
+/studio/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'
+
+/nelua/studio/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'

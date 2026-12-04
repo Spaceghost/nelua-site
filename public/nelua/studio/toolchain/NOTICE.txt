@@ -1,0 +1,24 @@
+Nelua was created by Eduardo Bart. Thank you, Eduardo.
+https://nelua.io/
+https://github.com/edubart/nelua-lang
+
+The browser frontend uses the Spaceghost compiler at
+3c6ac0956149655597f67ecad17348a1ae6a1618, built with Emscripten 3.1.74.
+The exact compiler source includes its bundled Lua, LuaFileSystem, LPegLabel
+and hashing sources and their notices.
+https://github.com/Spaceghost/nelua/tree/3c6ac0956149655597f67ecad17348a1ae6a1618
+See nelua-LICENSE.txt, emscripten-LICENSE.txt and
+https://github.com/emscripten-core/emscripten/tree/3.1.74
+
+Clang, LLD and the WASI sysroot are from @yowasp/clang 22.0.0-git20695-13.
+YoWASP provides the browser toolchain and its WASI adapter. Nelua.tech serves
+the package's two large assets compressed and adds decompression to its loader.
+https://github.com/YoWASP/clang
+https://registry.npmjs.org/@yowasp/clang/-/clang-22.0.0-git20695-13.tgz
+https://github.com/llvm/llvm-project
+https://github.com/WebAssembly/wasi-libc
+See clang-LICENSE.txt and llvm-LICENSE.txt.
+
+The program runner uses @bjorn3/browser_wasi_shim 0.4.2 under the MIT license.
+https://github.com/bjorn3/browser_wasi_shim
+See wasi-shim-LICENSE.txt.

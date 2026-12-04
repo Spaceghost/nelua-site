@@ -377,6 +377,7 @@ export def body
 						<code> "<cexport 'name'>"
 						"."
 					<p className="meta">
+						<a html:href="/nelua/studio/?example=export"> "Generate a header in Compiler Studio "
 						<a html:href="/nelua/examples/workshop/#nullable-c-header"> "See it in the workshop "
 						<a html:href="/nelua/learn/runtime-free/#generate-the-host-header"> "Read the integration guide "
 				<article className="card card-core" html:id="libraries">

@@ -57,18 +57,25 @@ def example filename, output
 			<span> 'Output'
 			<samp> output
 		emitted('showcase/' + filename.split('.')[0] + '.c')
-		<a className="file-origin" href=('/nelua/examples/workshop/#' + filename.split('.')[0])> 'Run in the workbench'
+		<a className="file-origin" href=('/nelua/studio/?example=' + filename.split('.')[0])> 'Edit and build in Compiler Studio'
 
 export def body
 	<div className="overview">
 		<section className="language-hero" aria-labelledby="overview-title">
 			<div>
 				<h1 id="overview-title"> 'Nelua'
-				<p className="language-lead"> 'Lua syntax for native programs.'
-				<p> 'Nelua is a statically typed systems programming language. The compiler infers types, translates your code to C, and builds native executables. Call C libraries directly or use Lua to generate code at compile time.'
+				<p className="language-lead"> 'Write with Lua’s syntax. Build with C’s reach.'
+				<p> 'Nelua is a statically typed systems language that compiles through C. It gives you Lua-style code, direct access to C libraries, and control over allocation. Build a native program, embed a component, or target WebAssembly from the same language.'
 				<div className="actions">
-					<a className="button" href="/nelua/learn/tutorial/"> 'Start the tutorial'
+					<a className="button" href="/nelua/studio/"> 'Try Nelua in your browser'
+					<a href="/nelua/learn/tutorial/"> 'Start the tutorial'
 					<a href="/nelua/learn/installing/"> 'Install Nelua'
+				<p className="language-credit">
+					'Thank you, '
+					<a href="https://github.com/edubart" rel="external"> 'Eduardo Bart'
+					', for creating Nelua. '
+					<a href="https://nelua.io/" rel="external"> 'The original project is at Nelua.io'
+					'.'
 			<div className="source-browser" id="examples">
 				<div className="source-tabs" html:role="tablist" aria-label="Nelua source files" html:hidden="">
 					for file in files

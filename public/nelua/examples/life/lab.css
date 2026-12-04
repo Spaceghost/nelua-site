@@ -1,11 +1,33 @@
-.life-lab { align-items: start; }
-.life-lab section { min-width: 0; }
-#life-board { display: block; width: min(100%, 24rem); height: auto; image-rendering: pixelated; }
-.life-lab summary { cursor: pointer; padding-block: .4rem; }
-.life-lab pre { max-height: 28rem; }
+.life-lab {	align-items: start;}
 
-.life-readout { display: flex; gap: 1rem; font-variant-numeric: tabular-nums; }
-.life-settings { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: 1rem; }
-#life-reroll[hidden] { display: none; }
-.life-settings label { display: block; margin: 0 0 .25rem; font-weight: 600; }
-.life-settings select { max-width: 100%; padding: .35rem; font: inherit; }
+.life-lab section {	min-width: 0;}
+
+#life-board {	display: block;
+	width: min(100%, 24rem);
+	height: auto;
+	image-rendering: pixelated;}
+
+.life-lab summary {	cursor: pointer;
+	padding-block: .4rem;}
+
+.life-lab pre {	max-height: 28rem;}
+
+.life-readout {	display: flex;
+	gap: 1rem;
+	font-variant-numeric: tabular-nums;}
+
+.life-settings {	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: .75rem;
+	margin-top: 1rem;}
+
+#life-reroll[hidden] {	display: none;}
+
+.life-settings label {	display: block;
+	margin: 0 0 .25rem;
+	font-weight: 600;}
+
+.life-settings select {	max-width: 100%;
+	padding: .35rem;
+	font: inherit;}

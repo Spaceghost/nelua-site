@@ -21,6 +21,7 @@ export def body
 				<a href="#console-title"> 'Console'
 				<a href="#nullable-c"> 'Nullable C pointers'
 			<div className="actions">
+				<a className="button" href="/nelua/studio/"> 'Edit and compile your own Nelua'
 				<a href="/nelua/init/?boot=1#browser-demo"> 'Boot Theseus'
 				<a href="/nelua/examples/life/"> 'Play Game of Life'
 		<section id="assembler">

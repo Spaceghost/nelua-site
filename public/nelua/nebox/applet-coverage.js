@@ -1,37 +1,6 @@
-const filters = document.getElementById('coverage-filters');
-const query = document.getElementById('coverage-query');
-const statusSelect = document.getElementById('coverage-status');
-const upstream = document.getElementById('coverage-upstream');
-const results = document.getElementById('coverage-results');
-const rows = Array.from(document.querySelectorAll('.coverage-page tbody tr'), element => ({
-  element,
-  name: element.querySelector('code').textContent.toLowerCase(),
-}));
+(() => {
+//__HEAD__
+var f=Symbol.for("imba");var h=new Map,O=globalThis[f]||(globalThis[f]={counter:0,classes:h});function m(e){var t;return((t=e==null?void 0:e.toIterable)==null?void 0:t.call(e))||e}var n={cache:{},self:null,target:null,proxy:new Proxy({},{apply:(e,t,o)=>Reflect.apply(n.target,t,o),get:(e,t)=>{let o=Reflect.get(n.target,t,n.self);return o instanceof Function?o.bind(n.self):o},set:(e,t,o,l)=>Reflect.set(n.target,t,o,n.self)})};var _=globalThis.document.getElementById("coverage-filters"),c=globalThis.document.getElementById("coverage-query"),i=globalThis.document.getElementById("coverage-status"),s=globalThis.document.getElementById("coverage-upstream"),x=globalThis.document.getElementById("coverage-results"),a=Array.from(globalThis.document.querySelectorAll(".coverage-page tbody tr")).map(function(e){return{element:e,name:e.querySelector("code").textContent.toLowerCase()}});function r(){let e=c.value.trim().toLowerCase(),t=0;for(let o=0,l=m(a),d=l.length;o<d;o++){let{element:u,name:y}=l[o],p=y.includes(e)&&(!i.value||i.value==u.dataset.status)&&(!s.value||s.value==u.dataset.upstream);u.hidden=!p,p&&t++}return x.textContent=t==a.length?""+t+" commands":t==0?"No commands match these filters.":""+t+" of "+a.length+" commands"}c.addEventListener("input",r);i.addEventListener("change",r);s.addEventListener("change",r);globalThis.document.getElementById("coverage-clear").addEventListener("click",function(){return c.value="",i.value="",s.value="",r(),c.focus()});r();_.hidden=!1;
+//__FOOT__
 
-function update() {
-  const term = query.value.trim().toLowerCase();
-  let count = 0;
-  for (const { element, name } of rows) {
-    const matches = name.includes(term)
-      && (!statusSelect.value || statusSelect.value === element.dataset.status)
-      && (!upstream.value || upstream.value === element.dataset.upstream);
-    element.hidden = !matches;
-    if (matches) count++;
-  }
-  if (count === rows.length) results.textContent = count + ' commands';
-  else if (count === 0) results.textContent = 'No commands match these filters.';
-  else results.textContent = count + ' of ' + rows.length + ' commands';
-}
-
-query.addEventListener('input', update);
-statusSelect.addEventListener('change', update);
-upstream.addEventListener('change', update);
-document.getElementById('coverage-clear').addEventListener('click', () => {
-  query.value = '';
-  statusSelect.value = '';
-  upstream.value = '';
-  update();
-  query.focus();
-});
-update();
-filters.hidden = false;
+})();

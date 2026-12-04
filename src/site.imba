@@ -19,6 +19,7 @@ import * as nebuild from './pages/nebuild.imba'
 import * as community from './pages/community.imba'
 import * as notFound from './pages/not-found.imba'
 import * as learn from './pages/learn.imba'
+import * as studio from './pages/studio.imba'
 import { docsRoot, advancedGuides, loadLearningDocs } from './learn-docs.mjs'
 
 const learningDocs = loadLearningDocs()
@@ -26,6 +27,7 @@ const learningDocs = loadLearningDocs()
 const siteLinks = [
 	{ title: 'Overview', path: '/nelua/' }
 	{ title: 'Learn', path: docsRoot }
+	{ title: 'Compiler Studio', path: '/nelua/studio/' }
 	{ title: 'Examples', path: '/nelua/examples/workshop/' }
 	{ title: 'Performance', path: '/nelua/performance/' }
 	{ title: 'Community', path: '/nelua/community/' }
@@ -60,6 +62,7 @@ def documentFor page
 			if page.path != '/nelua/404.html'
 				<link rel="canonical" href=('https://nelua.tech' + page.path.slice('/nelua'.length))>
 			<link rel="stylesheet" href=asset('/nelua/assets/site.css')>
+			<link rel="stylesheet" href=asset('/nelua/assets/imba-theme.css')>
 			<link rel="icon" href=monogram type="image/svg+xml">
 			if page.stylesheet
 				<link rel="stylesheet" href=asset(page.stylesheet)>
@@ -95,6 +98,7 @@ def documentFor page
 							<a href="https://johnneylee.com/"> 'Johnneylee Rollins'
 
 const pages = [
+	{ source: studio, path: '/nelua/studio/', body: studio.body(), stylesheet: '/nelua/studio/studio.css', scripts: ['/nelua/studio/studio.js'] }
 	{ source: learn, path: docsRoot, body: learn.hub(), stylesheet: '/nelua/assets/learn.css', scripts: ['/nelua/assets/learn-search.js'] }
 	...learningDocs.map(do(doc)
 		{ source: { title: doc.title + ' · Nelua.tech', description: doc.description }, path: doc.path, active: docsRoot, body: learn.chapter(doc), stylesheet: '/nelua/assets/learn.css' })
@@ -118,27 +122,12 @@ const pages = [
 	{ source: notFound, path: '/nelua/404.html', body: notFound.body() }
 ]
 
-copyFileSync('src/site.css', 'public/nelua/assets/site.css')
-copyFileSync('src/learn.css', 'public/nelua/assets/learn.css')
-copyFileSync('src/learn-search.js', 'public/nelua/assets/learn-search.js')
 mkdirSync('public' + docsRoot, { recursive: true })
 copyFileSync('src/content/learn/LICENSE', 'public' + docsRoot + 'LICENSE.txt')
 const searchEntries = learningDocs.flatMap(do(doc) doc.index)
 for guide in advancedGuides
 	searchEntries.push({ title: guide.title, path: '..' + guide.path.slice('/nelua'.length), text: guide.description })
 writeFileSync('public' + docsRoot + 'search-index.json', JSON.stringify(searchEntries) + '\n')
-copyFileSync('src/boot-lab.css', 'public/nelua/assets/boot-lab.css')
-copyFileSync('src/source-tabs.js', 'public/nelua/assets/source-tabs.js')
-copyFileSync('src/language.css', 'public/nelua/assets/language.css')
-copyFileSync('src/performance.css', 'public/nelua/assets/performance.css')
-copyFileSync('src/nelibc-results.css', 'public/nelua/nelibc/results.css')
-copyFileSync('src/nelibc-results.js', 'public/nelua/nelibc/results.js')
-copyFileSync('src/nebox.css', 'public/nelua/nebox/guide.css')
-copyFileSync('src/community.css', 'public/nelua/community/styles.css')
-copyFileSync('src/applet-coverage.css', 'public/nelua/nebox/applet-coverage.css')
-copyFileSync('src/applet-coverage.js', 'public/nelua/nebox/applet-coverage.js')
-const terminalCss = readFileSync('node_modules/@xterm/xterm/css/xterm.css', 'utf8')
-writeFileSync('public/nelua/init/vm/demo.css', terminalCss + '\n' + readFileSync('src/theseus-demo.css', 'utf8'))
 
 for page in pages
 	const output = 'public' + page.path + (page.path.endsWith('/') ? 'index.html' : '')

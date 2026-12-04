@@ -11,6 +11,7 @@ export def hub
 			<div className="actions">
 				<a className="button" href=(docsRoot + 'installing/')> 'Install Nelua'
 				<a href=(docsRoot + 'tutorial/')> 'Write your first program'
+				<a href="/nelua/studio/"> 'Open Compiler Studio'
 			<p className="learn-origin">
 				'Nelua was created by '
 				<a href="https://github.com/edubart" rel="external"> 'Eduardo Bart'

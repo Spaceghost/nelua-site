@@ -8,10 +8,10 @@ export def body
 				<p className="boot-lab-kicker"> 'Workshop / Linux userspace'
 				<h1 id="boot-title"> 'Theseus Init'
 				<p className="boot-lab-lead"> 'The first process, written in Nelua.'
-				<p> 'Theseus starts Linux services in dependency order and waits until they’re ready. Try the real Nebox serial console, or see what Theseus drew in the separate unkernel test.'
+				<p> 'Theseus starts Linux services in dependency order and waits until they’re ready. Try Newayland in a live Theseus guest, or boot the Nebox serial console.'
 				<div className="boot-lab-actions">
-					<a className="button boot-lab-primary" href="#browser-demo"> 'Open the serial demo'
-					<a className="boot-lab-link" href="#graphics-proof"> 'See the graphics proof'
+					<a className="button boot-lab-primary" href="./wayland/"> 'Open the Wayland demo'
+					<a className="boot-lab-link" href="#browser-demo"> 'Open the serial demo'
 			<figure className="boot-lab-figure">
 				<div className="boot-lab-screenhead"><span> 'From the guest'
 				<div className="boot-lab-image boot-lab-pixels">

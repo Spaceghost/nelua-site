@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:25:05.519804Z",
+  "generatedAt": "2026-12-06T15:28:21.730351Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -17906,7 +17906,7 @@
       "name": "znzsofficial/NeLuaJ",
       "url": "https://github.com/znzsofficial/NeLuaJ",
       "branch": "main",
-      "sha": "c0daf92e9f82bf6c2306c748324340a752ed2390",
+      "sha": "129b57e088ff6f2330b5609ab800f5724de8a610",
       "public": true,
       "fork": false,
       "lines": 0,
@@ -17921,7 +17921,7 @@
       "name": "znzsofficial/NeLuaJ-Builder",
       "url": "https://github.com/znzsofficial/NeLuaJ-Builder",
       "branch": "main",
-      "sha": "f8706c31b176a003fe7a7d4a664f8ef9a937216c",
+      "sha": "32552b44f2a3bb56af15beb78aaac951c8eda495",
       "public": true,
       "fork": false,
       "lines": 0,

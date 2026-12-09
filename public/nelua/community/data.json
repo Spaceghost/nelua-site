@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T15:30:12.984947Z",
+  "generatedAt": "2026-12-09T15:31:22.381269Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -15579,7 +15579,7 @@
       "name": "sarvex/nelua-maelstrom",
       "url": "https://github.com/sarvex/nelua-maelstrom",
       "branch": "main",
-      "sha": "909038eefb3dac366c7eb037b005d95fa2044986",
+      "sha": "a3ac7ccee03ec7971216f117b2840d0a29cc1a80",
       "public": true,
       "fork": false,
       "lines": 0,
@@ -17906,7 +17906,7 @@
       "name": "znzsofficial/NeLuaJ",
       "url": "https://github.com/znzsofficial/NeLuaJ",
       "branch": "main",
-      "sha": "aef15b05aa9022ef845bab22229bac23e4399c28",
+      "sha": "f5f5186d804edc2f498a40acd5164eb28712063c",
       "public": true,
       "fork": false,
       "lines": 0,
@@ -17921,7 +17921,7 @@
       "name": "znzsofficial/NeLuaJ-Builder",
       "url": "https://github.com/znzsofficial/NeLuaJ-Builder",
       "branch": "main",
-      "sha": "5058d8f369f1d3278f96690b06b79fd6f5ca1103",
+      "sha": "4b6e77ec59b4730b49fa5b411705d79134b95ef5",
       "public": true,
       "fork": false,
       "lines": 0,

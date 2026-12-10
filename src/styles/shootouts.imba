@@ -219,7 +219,10 @@ global css .shootout-method
 global css .shootout-method p
 	raw-max-width: 75ch
 
-global css .shootout-cards@media(max-width:48rem),.shootout-queue@media(max-width:48rem)
+global css .shootout-cards@media(max-width:48rem)
+	raw-grid-template-columns: 1fr
+
+global css .shootout-queue@media(max-width:48rem)
 	raw-grid-template-columns: 1fr
 
 global css .shootout-card h3@media(max-width:48rem)

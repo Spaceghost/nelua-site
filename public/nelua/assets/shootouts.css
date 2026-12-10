@@ -177,9 +177,13 @@
 
 @media (max-width:48rem){
 	.shootout-cards {
-		.shootout-queue {
-			grid-template-columns: 1fr;
-		}
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width:48rem){
+	.shootout-queue {
+		grid-template-columns: 1fr;
 	}
 }
 

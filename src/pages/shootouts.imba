@@ -63,23 +63,23 @@ export def body
 							<a href=(root + run.id + '/samples.csv') download> 'All 22 timings ↓'
 							<a href=(root + run.id + '/summary.json') download> 'Summary JSON ↓'
 							<a href=(root + run.id + '/manifest.json') download> 'Run manifest ↓'
-			<section className="shootout-section" aria-labelledby="queue-heading">
-				<div className="shootout-heading">
-					<div>
-						<p className="eyebrow"> 'Coverage tracker'
-						<h2 id="queue-heading"> 'Next comparisons'
-					<p> "{pending.length} catalog cases await matched, verified measurements. No result is shown until its samples and output checks are available."
-				<div className="shootout-queue">
-					for item in pending
-						<article>
-							<div>
-								<span className="shootout-queue-project"> "{item.project} · {item.scope || 'core'}"
-							<h3> item.title
-							<p> "vs {item.participants.filter(do(p) p.kind == 'outside').map(do(p) p.label).join(', ')}"
-							<span className="shootout-pending"> 'Awaiting run'
-			<section className="shootout-method" aria-labelledby="method-heading">
-				<p className="eyebrow"> 'How to read this'
-				<h2 id="method-heading"> 'Method and evidence'
-				<p> 'Each measured case used the same fixture and host for both tools, one warmup and 11 alternating-order rounds. The runner checked exit status and matching output before computing medians. The public manifests record the CPU, environment, fixture and executable hashes; local paths were removed before publication.'
-				<p> 'Wall time includes process startup. The full sample CSV and summary JSON beside each chart let you recalculate the median. These results are snapshots; the catalog grows as more matching runners become available.'
-				<a href="https://github.com/Spaceghost/nelua-site/tree/main/shootouts"> 'Inspect the case definitions and fixtures ↗'
+		<section className="shootout-section" aria-labelledby="queue-heading">
+			<div className="shootout-heading">
+				<div>
+					<p className="eyebrow"> 'Coverage tracker'
+					<h2 id="queue-heading"> 'Next comparisons'
+				<p> "{pending.length} catalog cases await matched, verified measurements. No result is shown until its samples and output checks are available."
+			<div className="shootout-queue">
+				for item in pending
+					<article>
+						<div>
+							<span className="shootout-queue-project"> "{item.project} · {item.scope || 'core'}"
+						<h3> item.title
+						<p> "vs {item.participants.filter(do(p) p.kind == 'outside').map(do(p) p.label).join(', ')}"
+						<span className="shootout-pending"> 'Awaiting run'
+		<section className="shootout-method" aria-labelledby="method-heading">
+			<p className="eyebrow"> 'How to read this'
+			<h2 id="method-heading"> 'Method and evidence'
+			<p> 'Each measured case used the same fixture and host for both tools, one warmup and 11 alternating-order rounds. The runner checked exit status and matching output before computing medians. The public manifests record the CPU, environment, fixture and executable hashes; local paths were removed before publication.'
+			<p> 'Wall time includes process startup. The full sample CSV and summary JSON beside each chart let you recalculate the median. These results are snapshots; the catalog grows as more matching runners become available.'
+			<a href="https://github.com/Spaceghost/nelua-site/tree/main/shootouts"> 'Inspect the case definitions and fixtures ↗'

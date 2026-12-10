@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:31:22.381269Z",
+  "generatedAt": "2026-12-10T15:27:36.104633Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",

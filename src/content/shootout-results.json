@@ -1,0 +1,66 @@
+[
+  {
+    "id": "nebox-wc",
+    "date": "2026-12-10",
+    "nelua_id": "nebox",
+    "outside_id": "gnu",
+    "min_ms": {
+      "nebox": 0.496014,
+      "gnu": 1.559429
+    },
+    "max_ms": {
+      "nebox": 0.577984,
+      "gnu": 1.650241
+    },
+    "summary": {
+      "case": "nebox-wc",
+      "fastest_outside_ms": 1.611606,
+      "matching_result": {
+        "exit": 0,
+        "stdout_bytes": 92,
+        "stdout_sha256": "020a056997550d7a3d54db73acdfc9601d1d4aed58d57c510fded48f735d6d82"
+      },
+      "medians_ms": {
+        "gnu": 1.611606,
+        "nebox": 0.512165
+      },
+      "nelua_ms": 0.512165,
+      "outside_over_nelua": 3.1466539103609192,
+      "project": "nebox",
+      "rounds": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "nsh-catalog",
+    "date": "2026-12-10",
+    "nelua_id": "nsh",
+    "outside_id": "dash",
+    "min_ms": {
+      "nsh": 0.813783,
+      "dash": 0.550788
+    },
+    "max_ms": {
+      "nsh": 1.011947,
+      "dash": 0.604769
+    },
+    "summary": {
+      "case": "nsh-catalog",
+      "fastest_outside_ms": 0.574849,
+      "matching_result": {
+        "exit": 0,
+        "stdout_bytes": 4,
+        "stdout_sha256": "a4b3116b2c9879d49feca51c192ebaf0415d79d7b915f5e6db1e75153d63cda9"
+      },
+      "medians_ms": {
+        "dash": 0.574849,
+        "nsh": 0.867839
+      },
+      "nelua_ms": 0.867839,
+      "outside_over_nelua": 0.6623912960814161,
+      "project": "nsh",
+      "rounds": 11,
+      "status": "verified"
+    }
+  }
+]

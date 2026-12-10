@@ -6,6 +6,7 @@ const styles = {
   language: 'assets/language.css',
   learn: 'assets/learn.css',
   performance: 'assets/performance.css',
+  shootouts: 'assets/shootouts.css',
   'boot-lab': 'assets/boot-lab.css',
   community: 'community/styles.css',
   nebox: 'nebox/guide.css',

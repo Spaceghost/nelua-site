@@ -1,0 +1,190 @@
+.shootouts-page {	padding-bottom: 5rem;}
+
+.shootout-hero {	position: relative;
+	overflow: hidden;
+	padding: clamp(2rem, 5vw, 4rem);
+	margin: 1rem 0 4rem;
+	background: #101e40;
+	color: #f7f9ff;
+	border-radius: 1.4rem;}
+
+.shootout-hero::after {	content: "";
+	position: absolute;
+	width: 35rem;
+	height: 35rem;
+	right: -12rem;
+	top: -20rem;
+	border: 5rem solid #365bc9;
+	border-radius: 50%;
+	opacity: 0.32;
+	pointer-events: none;}
+
+.shootout-hero .eyebrow {	color: #a9c3ff;}
+
+.shootout-hero h1 {	font-size: clamp(3.2rem, 8vw, 6rem);
+	letter-spacing: -.065em;
+	max-width: 10ch;}
+
+.shootout-lead {	font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+	max-width: 35ch;
+	color: #e1e9ff;}
+
+.shootout-stats {	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem 3.5rem;
+	margin-top: 3rem;
+	padding-top: 1.6rem;
+	border-top: 1px solid #5670a8;}
+
+.shootout-stats > div {	display: flex;
+	flex-direction: column;}
+
+.shootout-stats strong {	font-size: clamp(1.7rem, 3vw, 2.4rem);
+	line-height: 1.1;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;}
+
+.shootout-stats strong span {	color: #a9c3ff;
+	font-size: .6em;}
+
+.shootout-stats small,.shootout-hero-note {	color: #c4d2f0;}
+
+.shootout-hero-note {	max-width: 72ch;
+	margin-top: 2rem;
+	font-size: .9rem;}
+
+.shootout-section {	margin-block: 4rem;}
+
+.shootout-heading {	display: flex;
+	justify-content: space-between;
+	align-items: end;
+	gap: 1rem;
+	border-bottom: 1px solid var(--line);
+	padding-bottom: 1rem;}
+
+.shootout-heading h2,.shootout-method h2 {	font-size: clamp(2rem, 4vw, 3rem);}
+
+.shootout-heading p {	max-width: 35rem;
+	color: var(--muted);}
+
+.shootout-cards {	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+	margin-top: 1.4rem;}
+
+.shootout-card {	padding: clamp(1.3rem, 3vw, 2rem);
+	border: 1px solid var(--line);
+	border-radius: 1rem;
+	box-shadow: 0 14px 40px lch(18.44 31.25 279.9 / 0.04);}
+
+.shootout-card .eyebrow {	color: var(--accent);}
+
+.shootout-card h3 {	font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+	min-height: 2.3em;}
+
+.shootout-verdict {	color: var(--ok);
+	font-size: 1.1rem;
+	margin-top: 1.3rem;}
+
+.shootout-verdict strong {	font-weight: 700;}
+
+.shootout-verdict span {	font-weight: 500;}
+
+.shootout-bars {	margin-top: 1.4rem;}
+
+.shootout-bar {	margin-block: 1.1rem;}
+
+.shootout-bar-label {	display: flex;
+	justify-content: space-between;
+	gap: .5rem;
+	font-size: .95rem;}
+
+.shootout-bar-label strong {	font-family: var(--mono);
+	white-space: nowrap;}
+
+.shootout-bar meter {	display: block;
+	width: 100%;
+	height: 1.1rem;
+	margin-top: .35rem;
+	appearance: none;
+	background: hsla(0.00,0.00%,100.00%,0%);}
+
+.shootout-bar meter::-webkit-meter-bar {	background: #e7ecf5;
+	border: 0;
+	border-radius: .3rem;}
+
+.shootout-bar meter::-webkit-meter-optimum-value {	background: #315ad0;
+	border-radius: .3rem;}
+
+.shootout-bar.outside meter::-webkit-meter-optimum-value {	background: #d9813b;}
+
+.shootout-bar meter::-moz-meter-bar {	background: #315ad0;
+	border-radius: .3rem;}
+
+.shootout-bar.outside meter::-moz-meter-bar {	background: #d9813b;}
+
+.shootout-range {	font-size: .83rem;
+	color: var(--muted);
+	min-height: 3em;}
+
+.shootout-files {	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem 1rem;
+	margin-top: 1.3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+	font-size: .88rem;}
+
+.shootout-queue {	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: .8rem;
+	margin-top: 1.4rem;}
+
+.shootout-queue article {	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 1.2rem;
+	background: var(--quiet);
+	border-radius: .7rem;}
+
+.shootout-queue-project {	color: var(--accent);
+	font-size: .78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;}
+
+.shootout-queue-scope {	color: var(--muted);
+	font-weight: 450;}
+
+.shootout-queue h3 {	font-size: 1.15rem;
+	margin-top: .65rem;}
+
+.shootout-queue p {	color: var(--muted);
+	font-size: .9rem;}
+
+.shootout-pending {	align-self: start;
+	color: var(--warn);
+	background: #fff5e1;
+	border-radius: 1rem;
+	padding: .2rem .7rem;
+	font-size: .78rem;}
+
+.shootout-method {	padding: clamp(1.5rem, 4vw, 3rem);
+	background: var(--accent-light);
+	border-radius: 1rem;}
+
+.shootout-method p {	max-width: 75ch;}
+
+@media (max-width:48rem){
+	.shootout-cards {
+		.shootout-queue {
+			grid-template-columns: 1fr;
+		}
+	}
+}
+
+@media (max-width:48rem){
+	.shootout-card h3 {
+		min-height: 0;
+	}
+}

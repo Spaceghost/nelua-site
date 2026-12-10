@@ -1,0 +1,48 @@
+{
+  "case": "nebox-wc",
+  "recorded_utc": "2026-12-10T21:34:28.528632+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 1131240,
+    "sha256": "f72f6d9336cf063d79d16ab736485ac93b7581aa16fcea6bd2a86a46be7a2502"
+  },
+  "tools": {
+    "GNU_WC": {
+      "bytes": 52280,
+      "sha256": "7480f7cb7110af0f45b6e04b50f8d1fb2c6392cf911cb3a28c516ef1b725823e"
+    },
+    "NEBOX": {
+      "bytes": 3352984,
+      "sha256": "f535a03c64615a1ada3991099e6635e0543daa4e13249f1570bc2533e055d7c1"
+    }
+  },
+  "original_manifest_sha256": "2bb50e27249a4e7cf7933f65bc4bc074732905f66f880155e62c8ed100e3ee76",
+  "samples_sha256": "1e49f3c058b2da66c717fc9547ec826c91a583b0840a1c8d6fa620a80a8d5d12"
+}

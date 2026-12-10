@@ -3,7 +3,8 @@
 `catalog.json` defines one repeatable outside comparison for every Core project:
 the compiler, Nelibc, Nebox, nsh, necc, nelinker, nebuild and neboot. It also
 defines end-to-end contracts for Theseus Init, Cascadia and Compiler Studio. The
-[performance page](https://nelua.tech/performance/) lists the tasks. The
+[shootouts page](https://nelua.tech/shootouts/) publishes verified runs, timing
+samples and a coverage tracker. The [performance page](https://nelua.tech/performance/) lists the tasks. The
 November 2026 numbers on that page are historical results, not output from this
 runner.
 
@@ -46,6 +47,18 @@ failed cases. Retain the complete directory when publishing a number. A
 published summary should link to its raw run and identify the exact tool
 revisions or release packages in surrounding notes; binary hashes alone do
 not explain how a tool was built.
+
+## Publish verified results
+
+Run `scripts/publish-shootouts.py` from the site repository, passing each case
+directory with `--run`. The script verifies sample count, matching output,
+exit status, participant identities, medians and ratio, then copies the exact
+sample CSV and summary JSON into `public/nelua/assets/shootouts/<date>/`. It
+also writes a public manifest with CPU, fixture and tool hashes but without
+host-local paths, plus `src/content/shootout-results.json` for the visual page.
+Keep the original run directory in durable artifact storage. Review the build
+provenance before publishing a new case. Render the site with `npm run render`
+and deploy after the checks pass.
 
 The comparison report shows the change in the outside/Nelua ratio and which
 bound tool hashes changed. It refuses a trend when the case definition, input

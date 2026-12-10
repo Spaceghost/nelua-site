@@ -63,6 +63,7 @@ export def body comparison
 				<a href=(timingsRoot + 'summary.csv')> '21 November medians, quartiles and ranges'
 		<section className="overview-section" aria-labelledby="continuous-shootouts">
 			<h2 id="continuous-shootouts"> 'Repeat the Core shootouts'
+			<p><a href="/nelua/shootouts/"> 'See the published shootout results and download every sample →'
 			<p> 'The comparison catalog pairs each Nelua Core project with an outside implementation on the same task. A run records the fixture, tool hashes, host, individual timings and matching output before calculating a ratio. The historical results above stay dated to their original runs.'
 			<div className="table-wrap" html:role="region" aria-label="Core shootout coverage" html:tabindex="0">
 				<table>

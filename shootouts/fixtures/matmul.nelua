@@ -1,0 +1,18 @@
+local size = 32
+local a: [32][32]integer
+local b: [32][32]integer
+local c: [32][32]integer
+for i = 0, size - 1 do
+  for j = 0, size - 1 do
+    a[i][j] = i + j
+    b[i][j] = i - j
+  end
+end
+for i = 0, size - 1 do
+  for j = 0, size - 1 do
+    local total: integer = 0
+    for k = 0, size - 1 do total = total + a[i][k] * b[k][j] end
+    c[i][j] = total
+  end
+end
+print(c[3][7])

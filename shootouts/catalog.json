@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "compiler-matmul", "project": "compiler", "title": "Build and run the same Nelua matrix program",
+      "bindings": ["NELUA_FORK", "NELUA_UPSTREAM", "CC"], "fixture": "{CASE_DIR}/fixtures/matmul.nelua", "timeout_s": 120, "expected_stdout": "7760\n",
+      "participants": [
+        {"id": "fork", "label": "Spaceghost Nelua", "kind": "nelua", "command": ["{NELUA_FORK}", "--cache-dir", "{OUTPUT}.cache", "--cc", "{CC}", "--release", "-o", "{OUTPUT}", "{FIXTURE}"], "verify": [{"command": ["{OUTPUT}"]}]},
+        {"id": "upstream", "label": "Upstream Nelua", "kind": "outside", "command": ["{NELUA_UPSTREAM}", "--cache-dir", "{OUTPUT}.cache", "--cc", "{CC}", "--release", "-o", "{OUTPUT}", "{FIXTURE}"], "verify": [{"command": ["{OUTPUT}"]}]}
+      ]
+    },
+    {
+      "id": "nelibc-memmem", "project": "nelibc", "title": "Search the same bytes with runtime libraries",
+      "bindings": ["NELIBC_BENCH", "GLIBC_BENCH", "MUSL_BENCH"], "fixture": "{CASE_DIR}/fixtures/memmem.c", "timeout_s": 30, "expected_stdout": "0\n",
+      "participants": [
+        {"id": "nelibc", "label": "Nelibc", "kind": "nelua", "command": ["{NELIBC_BENCH}"]},
+        {"id": "glibc", "label": "glibc", "kind": "outside", "command": ["{GLIBC_BENCH}"]},
+        {"id": "musl", "label": "musl", "kind": "outside", "command": ["{MUSL_BENCH}"]}
+      ]
+    },
+    {
+      "id": "nebox-wc", "project": "nebox", "title": "Count lines in identical generated source text",
+      "bindings": ["NEBOX", "GNU_WC"], "fixture": "{WORK}/wc-input.txt", "timeout_s": 15, "expected_stdout": "47135 {FIXTURE}\n",
+      "prepare": [{"command": ["{PYTHON}", "{CASE_DIR}/fixtures/make_wc_input.py", "{FIXTURE}"]}],
+      "participants": [
+        {"id": "nebox", "label": "Nebox wc", "kind": "nelua", "command": ["{NEBOX}", "wc", "-l", "{FIXTURE}"]},
+        {"id": "gnu", "label": "GNU wc", "kind": "outside", "command": ["{GNU_WC}", "-l", "{FIXTURE}"]}
+      ]
+    },
+    {
+      "id": "nsh-catalog", "project": "nsh", "title": "Run the same POSIX shell catalog script",
+      "bindings": ["NEBOX", "DASH"], "fixture": "{CASE_DIR}/fixtures/shell-catalog.sh", "timeout_s": 15, "expected_stdout": "336\n",
+      "participants": [
+        {"id": "nsh", "label": "Nebox nsh", "kind": "nelua", "command": ["{NEBOX}", "sh", "{FIXTURE}"]},
+        {"id": "dash", "label": "Debian dash", "kind": "outside", "command": ["{DASH}", "{FIXTURE}"]}
+      ]
+    },
+    {
+      "id": "necc-object", "project": "necc", "title": "Compile one C translation unit and run the object",
+      "bindings": ["NECC", "TCC", "GCC", "CC"], "fixture": "{CASE_DIR}/fixtures/object.c", "record": ["{CASE_DIR}/fixtures/object-driver.c"], "timeout_s": 60, "expected_stdout": "125292\n",
+      "participants": [
+        {"id": "necc", "label": "necc", "kind": "nelua", "command": ["{NECC}", "-c", "{FIXTURE}", "-o", "{OUTPUT}.o"], "verify": [{"command": ["{CC}", "-no-pie", "{CASE_DIR}/fixtures/object-driver.c", "{OUTPUT}.o", "-o", "{OUTPUT}"]}, {"command": ["{OUTPUT}"]}]},
+        {"id": "tcc", "label": "TinyCC", "kind": "outside", "command": ["{TCC}", "-c", "{FIXTURE}", "-o", "{OUTPUT}.o"], "verify": [{"command": ["{CC}", "-no-pie", "{CASE_DIR}/fixtures/object-driver.c", "{OUTPUT}.o", "-o", "{OUTPUT}"]}, {"command": ["{OUTPUT}"]}]},
+        {"id": "gcc", "label": "GCC -O2", "kind": "outside", "command": ["{GCC}", "-O2", "-c", "{FIXTURE}", "-o", "{OUTPUT}.o"], "verify": [{"command": ["{CC}", "-no-pie", "{CASE_DIR}/fixtures/object-driver.c", "{OUTPUT}.o", "-o", "{OUTPUT}"]}, {"command": ["{OUTPUT}"]}]}
+      ]
+    },
+    {
+      "id": "nelinker-static", "project": "nelinker", "title": "Link and run the same static ELF objects",
+      "bindings": ["NELINKER", "LD_LLD", "CC"], "fixture": "{CASE_DIR}/fixtures/link-start.s", "record": ["{CASE_DIR}/fixtures/link-answer.s"], "timeout_s": 30, "expected_stdout": "",
+      "prepare": [
+        {"command": ["{CC}", "-c", "{CASE_DIR}/fixtures/link-start.s", "-o", "{WORK}/start.o"]},
+        {"command": ["{CC}", "-c", "{CASE_DIR}/fixtures/link-answer.s", "-o", "{WORK}/answer.o"]}
+      ],
+      "participants": [
+        {"id": "nelinker", "label": "nelinker", "kind": "nelua", "command": ["{NELINKER}", "-o", "{OUTPUT}", "{WORK}/start.o", "{WORK}/answer.o"], "verify": [{"command": ["{OUTPUT}"], "exit": 42}]},
+        {"id": "lld", "label": "LLVM lld", "kind": "outside", "command": ["{LD_LLD}", "-static", "-e", "_start", "-o", "{OUTPUT}", "{WORK}/start.o", "{WORK}/answer.o"], "verify": [{"command": ["{OUTPUT}"], "exit": 42}]}
+      ]
+    },
+    {
+      "id": "nebuild-noop", "project": "nebuild", "title": "Check an unchanged target among 2,048 rules",
+      "bindings": ["NEBUILD", "NINJA"], "fixture": "{CASE_DIR}/fixtures/make_build_graph.py", "record": ["{WORK}/nebuild/build.ne", "{WORK}/ninja/build.ninja", "{WORK}/nebuild/source.txt", "{WORK}/ninja/source.txt"], "timeout_s": 20, "expected_stdout": "answer\n",
+      "prepare": [
+        {"command": ["{PYTHON}", "{CASE_DIR}/fixtures/make_build_graph.py", "{WORK}"]},
+        {"command": ["{NEBUILD}", "build.ne", "out/item1024"], "cwd": "{WORK}/nebuild"},
+        {"command": ["{NINJA}", "-f", "build.ninja", "out/item1024"], "cwd": "{WORK}/ninja"}
+      ],
+      "participants": [
+        {"id": "nebuild", "label": "nebuild", "kind": "nelua", "command": ["{NEBUILD}", "build.ne", "out/item1024"], "cwd": "{WORK}/nebuild", "verify": [{"command": ["{PYTHON}", "{CASE_DIR}/fixtures/read_file.py", "{WORK}/nebuild/out/item1024"]}]},
+        {"id": "ninja", "label": "Ninja", "kind": "outside", "command": ["{NINJA}", "-f", "build.ninja", "out/item1024"], "cwd": "{WORK}/ninja", "verify": [{"command": ["{PYTHON}", "{CASE_DIR}/fixtures/read_file.py", "{WORK}/ninja/out/item1024"]}]}
+      ]
+    },
+    {
+      "id": "neboot-guest", "project": "neboot", "title": "Reach the same guest-ready marker with two EFI boot paths",
+      "bindings": ["NEBOOT_LAUNCH", "REFERENCE_BOOT_LAUNCH", "BOOT_FIXTURE"], "fixture": "{BOOT_FIXTURE}", "timeout_s": 180,
+      "expected_stdout": "NELUA_SHOOTOUT_READY\n",
+      "participants": [
+        {"id": "neboot", "label": "neboot", "kind": "nelua", "command": ["{NEBOOT_LAUNCH}", "{FIXTURE}"]},
+        {"id": "reference", "label": "Reference EFI loader", "kind": "outside", "command": ["{REFERENCE_BOOT_LAUNCH}", "{FIXTURE}"]}
+      ]
+    },
+    {
+      "id": "theseus-shell", "project": "theseus", "scope": "workshop", "title": "Boot the same guest to a working shell",
+      "bindings": ["THESEUS_LAUNCH", "OPENRC_LAUNCH", "BOOT_FIXTURE"], "fixture": "{BOOT_FIXTURE}", "timeout_s": 180,
+      "expected_stdout": "NELUA_SHOOTOUT_READY\n",
+      "participants": [
+        {"id": "theseus", "label": "Theseus Init", "kind": "nelua", "command": ["{THESEUS_LAUNCH}", "{FIXTURE}"]},
+        {"id": "openrc", "label": "OpenRC", "kind": "outside", "command": ["{OPENRC_LAUNCH}", "{FIXTURE}"]}
+      ]
+    },
+    {
+      "id": "cascadia-dev", "project": "cascadia", "scope": "workshop", "title": "Compile and run one Nelua program in a fresh developer guest",
+      "bindings": ["CASCADIA_WORKFLOW", "REFERENCE_DEV_WORKFLOW", "GUEST_FIXTURE"], "fixture": "{GUEST_FIXTURE}", "timeout_s": 240,
+      "expected_stdout": "7760\n",
+      "participants": [
+        {"id": "cascadia", "label": "Cascadia developer image", "kind": "nelua", "command": ["{CASCADIA_WORKFLOW}", "{FIXTURE}"]},
+        {"id": "reference", "label": "Reference Linux developer image", "kind": "outside", "command": ["{REFERENCE_DEV_WORKFLOW}", "{FIXTURE}"]}
+      ]
+    },
+    {
+      "id": "studio-first-build", "project": "studio", "scope": "browser", "title": "Open an editor and build the same Nelua program to WebAssembly",
+      "bindings": ["STUDIO_BROWSER", "REFERENCE_BROWSER"], "fixture": "{CASE_DIR}/fixtures/matmul.nelua", "timeout_s": 180,
+      "expected_stdout": "7760\n",
+      "participants": [
+        {"id": "studio", "label": "Nelua Compiler Studio", "kind": "nelua", "command": ["{STUDIO_BROWSER}", "{FIXTURE}"]},
+        {"id": "reference", "label": "Upstream Nelua browser frontend", "kind": "outside", "command": ["{REFERENCE_BROWSER}", "{FIXTURE}"]}
+      ]
+    }
+  ]
+}

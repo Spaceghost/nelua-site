@@ -5,6 +5,11 @@ compiler fork, nelibc, nebox, necc, nelinker, nebuild, and neboot. Workshop
 covers projects built on Core, including Theseus Init and Cascadia's developer
 image. World covers the wider Nelua community.
 
+The [Core shootout catalog](shootouts/README.md) defines repeatable comparisons
+against outside implementations for every Core project. Run its cases on a
+controlled Linux host and retain the raw result directories before updating
+performance claims on the site.
+
 ## Layout
 
 ```

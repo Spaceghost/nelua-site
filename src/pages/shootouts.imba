@@ -6,6 +6,15 @@ export const description = 'See every Nelua project ranked by slowdown, near par
 const cases = JSON.parse(readFileSync('shootouts/catalog.json', 'utf8')).cases
 const results = JSON.parse(readFileSync('src/content/shootout-results.json', 'utf8'))
 const nelibcBaseline = JSON.parse(readFileSync('public/nelua/assets/shootouts/20261211/baseline/nelibc-memmem/summary.json', 'utf8'))
+const ptySamples = readFileSync('public/nelua/assets/nelibc-pty-helper-20261211.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(do(line)
+	const [profile, name, sample, ns] = line.split(',')
+	{ profile, name, ns: Number(ns) })
+const ptyFunctions = ['posix_openpt', 'grantpt', 'unlockpt', 'ptsname_r', 'ptsname']
+def ptyMedian profile, name
+	const values = ptySamples.filter(do(row) row.profile == profile && row.name == name).map(do(row) row.ns).sort(do(a,b) a - b)
+	if values.length != 5 || values.some(do(value) !Number.isFinite(value))
+		throw new Error("Incomplete pseudo-terminal shootout: {profile}/{name}")
+	values[2]
 let observationCount = 0
 for run in results
 	const item = cases.find(do(candidate) candidate.id == run.id)
@@ -118,7 +127,8 @@ export def body
 		<header className="atlas-hero">
 			<p className="eyebrow"> 'Nelua · measured against the outside world'
 			<h1> 'Nelua vs the outside world'
-			<p className="atlas-lead"> 'Slow spots, near ties and wins across every measured project.'
+			<p className="atlas-lead"> 'Slow spots, near ties and wins across every measured project. Select a workload to see every contender, timing and run record.'
+			<p><a href="/nelua/performance/#historical-performance"> 'See earlier performance runs ↓'
 			<div className="atlas-hero-meta">
 				<span>
 					<strong> results.length
@@ -157,7 +167,7 @@ export def body
 					const state = category(entry)
 					<a className=("atlas-map-row " + state) data-map-category=state href=('#' + entry.item.id) aria-label=(entry.item.project + ': ' + mapOutcome(entry) + '. Open full comparison.')>
 						<span className="atlas-map-project"> entry.item.project
-						<span className="atlas-map-task"> entry.item.title
+						<span className="atlas-map-task"> "{entry.item.title} · vs {name(entry.item, entry.run.outside_id)}"
 						<span className="atlas-map-plot" aria-hidden="true">
 							<progress className="slow" min=0 max=3.585 value=(state == 'slow' ? Math.log2(factor) : 0)>
 							<span className="atlas-map-zero">
@@ -182,10 +192,7 @@ export def body
 					<p className="eyebrow"> 'Start here'
 					<h2 id="read-heading"> 'A result in context'
 					<p> 'Every comparison uses the same task and input for its contenders. The reported time is the median process wall time from 11 rounds after one warmup. Lower is faster. Small gaps are shown as near parity. Each result links to every timed observation and a manifest of the host, environment, input and tool hashes.'
-					<p>
-						'The earlier November results on the '
-						<a href="/nelua/performance/"> 'Performance overview'
-						' remain separate historical snapshots.'
+					<p> 'Earlier November measurements appear below the current shootouts on the combined performance page. Their dates, hosts and workloads remain attached to each result.'
 				for group in groups
 					<section className="atlas-group" id=group.id aria-label=group.title>
 						<header className="atlas-group-head">
@@ -198,7 +205,7 @@ export def body
 							for item in group.items
 								const entry = project(item)
 								const outside = item.participants.filter(do(p) p.kind == 'outside').map(do(p) p.label).join(', ')
-								<details className=(entry.run ? 'atlas-project measured' : 'atlas-project') id=item.id open=(!!entry.run)>
+								<details className=(entry.run ? 'atlas-project measured' : 'atlas-project') id=item.id>
 									<summary>
 										<span className="atlas-project-name"> item.project
 										<span className="atlas-project-task"> item.title
@@ -257,6 +264,33 @@ export def body
 															<a href="/nelua/assets/shootouts/20261211/baseline/nelibc-memmem/samples.csv" download> 'Before AVX2 samples ↓'
 												if item.id == 'nelibc-memmem'
 													<p className="atlas-subnote"> "Before AVX2, the same Nelibc workload took {nelibcBaseline.medians_ms.nelibc.toFixed(3)} ms. This run took {entry.run.summary.medians_ms.nelibc.toFixed(3)} ms, a {(nelibcBaseline.medians_ms.nelibc / entry.run.summary.medians_ms.nelibc).toFixed(2)}× speedup."
+													<details className="atlas-samples" id="nelibc-pty-helpers">
+														<summary> 'Pseudo-terminal helpers · five functions vs glibc and musl'
+														<p> 'Separate 11 December 2026 function timings on Bak, pinned to CPU 0. Each of five samples makes 50,000 calls per function. These nanoseconds per call use a different method from the process wall times above; posix_openpt also includes closing each descriptor. Relative time is Nelibc ÷ host libc, so below 1× is faster.'
+														<div className="atlas-table-wrap" html:role="region" aria-label="Nelibc pseudo-terminal function timings" html:tabindex="0">
+															<table className="atlas-comparison">
+																<thead>
+																	<tr>
+																			<th scope="col"> 'Function'
+																			<th scope="col"> 'Libc'
+																			<th scope="col"> 'Host ns'
+																			<th scope="col"> 'Nelibc ns'
+																			<th scope="col"> 'Relative time'
+																<tbody>
+																	for fn in ptyFunctions
+																		for pair in [['glibc', 'host-gcc', 'nelibc-gcc'], ['musl', 'host-musl', 'nelibc-musl']]
+																			const host = ptyMedian(pair[1], fn)
+																			const own = ptyMedian(pair[2], fn)
+																			<tr>
+																				<th scope="row"><code> fn
+																				<td> pair[0]
+																				<td className="atlas-number"> host.toFixed(2)
+																				<td className="atlas-number"> own.toFixed(2)
+																				<td className="atlas-number"> "{(own / host).toFixed(2)}×"
+														<div className="atlas-downloads">
+															<a href="/nelua/assets/nelibc-pty-helper-20261211.csv" download> 'All six profiles and raw samples ↓'
+															<a href="/nelua/assets/nelibc-pty-helper-20261211.md" download> 'Method and summary ↓'
+															<a href="https://github.com/Spaceghost/nelibc/commit/8752e751828e5d05263a28191626fc5a3bd8502b"> 'Source and probe ↗'
 													<details className="atlas-samples">
 														<summary> "See all {entry.samples.length} observations"
 														<div className="atlas-table-wrap" html:role="region" aria-label=(item.project + ' individual timings') html:tabindex="0">

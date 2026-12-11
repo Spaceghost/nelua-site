@@ -1,12 +1,9 @@
 import { readFileSync } from 'node:fs'
-export const title = 'Core performance · Nelua'
-export const description = 'Compare measured compiler, library and toolchain workloads with reference implementations and individual samples.'
+export const title = 'Performance and shootouts · Nelua'
+export const description = 'Explore measured slow spots, near ties and wins across Nelua projects, with workloads, samples and historical performance runs.'
 
 const lifeData = '/nelua/assets/life-20261122/'
 const lifeMedians = JSON.parse(readFileSync('src/content/results-20261122/life-medians.json', 'utf8'))
-const continuousShootouts = JSON.parse(readFileSync('shootouts/catalog.json', 'utf8')).cases
-const coreShootouts = continuousShootouts.filter(do(item) !item.scope)
-const extendedShootouts = continuousShootouts.filter(do(item) !!item.scope)
 const timingsRoot = "/nelua/assets/ecosystem-20261121/"
 const timings = [
 	{ project: "Nelua compiler", path: "compiler/#release-timing", task: "Build the matrix multiplication example", time: "757.87 ms", reference: "Upstream Nelua", refTime: "742.55 ms", finding: "The previous fork took 766.23 ms. The updated program ran in 29.57 ms, upstream in 29.50 ms.", samplePath: "/nelua/compiler/#release-samples" }
@@ -20,9 +17,9 @@ const timings = [
 
 export def body comparison
 	<div className="overview">
-		<section className="overview-section" aria-labelledby="performance">
-			<h1 id="performance"> 'Core performance'
-			<p className="bench-intro"> 'Median times from the 22 November 2026 shootout. Each comparison used the same input and host, with implementations taking turns. Shorter times are better.'
+		<section className="overview-section" aria-labelledby="historical-performance">
+			<h2 id="historical-performance"> 'Earlier performance runs'
+			<p className="bench-intro"> 'The results below are dated historical snapshots from November 2026. They use different workloads and hosts from the current project shootouts above. Follow each sample link for its own method and inputs; shorter times are better.'
 			<article className="bench-feature">
 				<div>
 					<p className="eyebrow"> 'necc · Generated program runtime'
@@ -61,40 +58,6 @@ export def body comparison
 				<a href="/nelua/assets/core-shootout.zip"> '22 November results, individual samples and LZ4 replay (ZIP)'
 				<a href=(timingsRoot + 'reproduce.txt')> '21 November hardware and reproduction steps'
 				<a href=(timingsRoot + 'summary.csv')> '21 November medians, quartiles and ranges'
-		<section className="overview-section" aria-labelledby="continuous-shootouts">
-			<h2 id="continuous-shootouts"> 'Repeat the Core shootouts'
-			<p><a href="/nelua/shootouts/"> 'See the published shootout results and download every sample →'
-			<p> 'The comparison catalog pairs each Nelua Core project with compatible outside tools on the same task, including Rust alternatives where the workload matches. A run records the fixture, tool hashes, host, individual timings and matching output before calculating a ratio. The historical results above stay dated to their original runs.'
-			<div className="table-wrap" html:role="region" aria-label="Core shootout coverage" html:tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> 'Project'
-							<th scope="col"> 'Matched task'
-							<th scope="col"> 'Outside comparison'
-					<tbody>
-						for shootout in coreShootouts
-							<tr>
-								<th scope="row"> shootout.project
-								<td> shootout.title
-								<td> shootout.participants.filter(do(item) item.kind == 'outside').map(do(item) item.label).join(', ')
-			<p> 'Guest boot timing needs matched firmware and guest images. Nelibc needs binaries built from the same source for each runtime. These runs are published only after their inputs and results verify.'
-			<h3> 'Workshop and browser workflows'
-			<p> 'These end-to-end cases need matched guest images or browser toolchains and launchers on the benchmark host.'
-			<div className="table-wrap" html:role="region" aria-label="Workshop and browser shootout coverage" html:tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> 'Project'
-							<th scope="col"> 'Matched task'
-							<th scope="col"> 'Outside comparison'
-					<tbody>
-						for shootout in extendedShootouts
-							<tr>
-								<th scope="row"> shootout.project
-								<td> shootout.title
-								<td> shootout.participants.filter(do(item) item.kind == 'outside').map(do(item) item.label).join(', ')
-			<a href="https://github.com/Spaceghost/nelua-site/tree/main/shootouts"> 'Run the catalog and inspect its fixtures'
 		<section className="overview-section" aria-labelledby="lz4-shootout">
 			<h2 id="lz4-shootout"> 'LZ4 compresses the Nelua compiler source'
 			<p> 'Four compilers built the LZ4 1.10.0 block codec. Each build compressed the same 62 Lua files into 430,145 bytes at the default acceleration and restored all 1,141,485 input bytes exactly.'

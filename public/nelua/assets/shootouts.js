@@ -17,10 +17,11 @@ function openTarget() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
   const target = document.getElementById(id);
-  if (target?.matches('details.atlas-project')) {
-    target.open = true;
-    target.scrollIntoView({ block: 'start' });
+  if (!target) return;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.matches('details')) node.open = true;
   }
+  target.scrollIntoView({ block: 'start' });
 }
 
 window.addEventListener('hashchange', openTarget);

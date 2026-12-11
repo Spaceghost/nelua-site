@@ -31,7 +31,6 @@ const siteLinks = [
 	{ title: 'Compiler Studio', path: '/nelua/studio/' }
 	{ title: 'Examples', path: '/nelua/examples/workshop/' }
 	{ title: 'Performance', path: '/nelua/performance/' }
-	{ title: 'Shootouts', path: '/nelua/shootouts/' }
 	{ title: 'Community', path: '/nelua/community/' }
 ]
 
@@ -42,6 +41,11 @@ const projectLinks = [
 
 def content filename
 	readFileSync("src/content/{filename}.html", 'utf8').trim()
+
+def combinedPerformance comparison
+	<div>
+		shootouts.body()
+		performancePage.body(comparison)
 
 def asset path
 	const hash = createHash('sha256').update(readFileSync('public' + path)).digest('hex').slice(0, 12)
@@ -68,6 +72,8 @@ def documentFor page
 			<link rel="icon" href=monogram type="image/svg+xml">
 			if page.stylesheet
 				<link rel="stylesheet" href=asset(page.stylesheet)>
+			for stylesheet in page.extraStylesheets || []
+				<link rel="stylesheet" href=asset(stylesheet)>
 			if page.bootLab
 				<link rel="stylesheet" href=asset('/nelua/assets/boot-lab.css')>
 			for script in page.scripts || []
@@ -107,7 +113,7 @@ const pages = [
 	{ source: workshop, path: '/nelua/examples/workshop/', body: workshop.body(), stylesheet: '/nelua/examples/workshop/workshop.css', scripts: ['/nelua/examples/workshop/workshop.js'] }
 	{ source: browserLife, path: '/nelua/examples/life/', active: '/nelua/examples/workshop/', body: browserLife.body(), stylesheet: '/nelua/examples/life/lab.css', scripts: ['/nelua/examples/life/board.js'] }
 	{ source: overview, path: '/nelua/', body: overview.body(), stylesheet: '/nelua/assets/language.css', scripts: ['/nelua/assets/source-tabs.js'] }
-	{ source: performancePage, path: '/nelua/performance/', body: performancePage.body(content('nelibc-overview')), stylesheet: '/nelua/assets/performance.css' }
+	{ source: performancePage, path: '/nelua/performance/', body: combinedPerformance(content('nelibc-overview')), stylesheet: '/nelua/assets/shootouts.css', extraStylesheets: ['/nelua/assets/performance.css'], scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: shootouts, path: '/nelua/shootouts/', body: shootouts.body(), stylesheet: '/nelua/assets/shootouts.css', scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: compiler, path: '/nelua/compiler/', body: compiler.body() }
 	{ source: comptime, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }

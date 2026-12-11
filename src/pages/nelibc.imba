@@ -28,6 +28,7 @@ export def body comparison, stats
 				<a html:href="https://github.com/Spaceghost/nelibc"> "Spaceghost/nelibc"
 				" supports hybrid builds on Linux x86-64 and standalone builds on x86-64 and AArch64. The implementations are Nelua, with x86-64 assembly for memory primitives and C adapters at the runtime boundaries."
 			<p className="stats" innerHTML=stats>
+			<p><a href="/nelua/performance/#nelibc-memmem"> 'See the current nelibc comparison and function timings →'
 		<div className="page-details">
 			<section aria-labelledby="standalone-libuv">
 				<h2 className="section" id="standalone-libuv"> 'Standalone libuv on Linux x86-64'

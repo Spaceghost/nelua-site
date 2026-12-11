@@ -145,7 +145,7 @@ export def body
 							<a href=item.path> item.title
 						<p> item.description
 		<div className="core-guides">
-			<a id="performance" href="/nelua/performance/"> 'Core performance measurements'
+			<a id="performance" href="/nelua/performance/"> 'Performance map, shootouts and earlier runs'
 			<a id="libc-comparison" href="/nelua/performance/#libc-comparison"> 'Nelibc benchmark comparison'
 		<section className="overview-section" aria-labelledby="build">
 			<div className="build-panel">

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
-export const title = 'Nelua shootouts · Project comparisons'
-export const description = 'Explore verified head-to-head performance by Nelua project, workload, run and individual timing sample.'
+export const title = 'Nelua performance map · Shootouts'
+export const description = 'See every Nelua project ranked by slowdown, near parity or lead against outside tools, then inspect the full run.'
 
 const cases = JSON.parse(readFileSync('shootouts/catalog.json', 'utf8')).cases
 const results = JSON.parse(readFileSync('src/content/shootout-results.json', 'utf8'))
@@ -66,19 +66,43 @@ def overviewClass entry
 		return 'atlas-state parity'
 	own < other ? 'atlas-state nelua-win' : 'atlas-state outside-win'
 
+def relative entry
+	entry.run.summary.medians_ms[entry.run.nelua_id] / entry.run.summary.medians_ms[entry.run.outside_id]
+
+def category entry
+	const factor = relative(entry)
+	if factor > 1.05
+		return 'slow'
+	if factor < 1 / 1.05
+		return 'fast'
+	'equal'
+
+def mapOutcome entry
+	const factor = relative(entry)
+	if category(entry) == 'equal'
+		return 'Within 5%'
+	if factor > 1
+		return "{factor.toFixed(2)}× slower"
+	"{(1 / factor).toFixed(2)}× faster"
+
+def formattedMs value
+	value.toLocaleString('en-US', { maximumFractionDigits: value >= 100 ? 1 : 3 })
+
+const ranked = projects.filter(do(entry) entry.run).sort(do(a,b) relative(b) - relative(a))
+const slowerCount = ranked.filter(do(entry) category(entry) == 'slow').length
+const equalCount = ranked.filter(do(entry) category(entry) == 'equal').length
+const fasterCount = ranked.filter(do(entry) category(entry) == 'fast').length
+
 export def body
 	<div className="shootout-atlas">
 		<header className="atlas-hero">
 			<p className="eyebrow"> 'Nelua · measured against the outside world'
-			<h1> 'The performance atlas'
-			<p className="atlas-lead"> 'Explore the ecosystem one project at a time. Open a workload to see its contenders, measured rounds, conditions and evidence.'
+			<h1> 'Nelua vs the outside world'
+			<p className="atlas-lead"> 'Slow spots, near ties and wins across every measured project.'
 			<div className="atlas-hero-meta">
 				<span>
 					<strong> results.length
-					<small> " / {cases.length} verified"
-				<span>
-					<strong> groups.length
-					<small> 'areas'
+					<small> 'verified comparisons'
 				<span>
 					<strong> observationCount
 					<small> 'timed observations'
@@ -86,6 +110,41 @@ export def body
 					<span>
 						<strong> (cases.length - results.length)
 						<small> 'awaiting matched runs'
+		<section className="atlas-map" aria-labelledby="map-title">
+			<div className="atlas-map-head">
+				<div>
+					<p className="eyebrow"> 'Performance map'
+					<h2 id="map-title"> 'Slow spots → near ties → wins'
+					<p> 'Each bar compares Nelua’s median with the fastest outside contender on the same workload. Bar length shows the factor on a log scale. The center marks parity; within 5% is treated as near parity.'
+				<div className="atlas-map-tally" aria-label="Comparison counts">
+					<span className="slow"> "{slowerCount} slower"
+					<span className="equal"> "{equalCount} near parity"
+					<span className="fast"> "{fasterCount} faster"
+			<div className="atlas-map-controls" role="group" aria-label="Filter performance map">
+				<button type="button" data-map-filter="all" aria-pressed="true"> 'All'
+				<button type="button" data-map-filter="slow" aria-pressed="false"> 'Slower'
+				<button type="button" data-map-filter="equal" aria-pressed="false"> 'Near parity'
+				<button type="button" data-map-filter="fast" aria-pressed="false"> 'Faster'
+			<div className="atlas-map-axis" aria-hidden="true">
+				<span> '← Nelua slower'
+				<span> 'Same speed'
+				<span> 'Nelua faster →'
+			<div className="atlas-map-rows">
+				for entry in ranked
+					const factor = relative(entry)
+					const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+					const other = entry.run.summary.medians_ms[entry.run.outside_id]
+					const state = category(entry)
+					<a className=("atlas-map-row " + state) data-map-category=state href=('#' + entry.item.id) aria-label=(entry.item.project + ': ' + mapOutcome(entry) + '. Open full comparison.')>
+						<span className="atlas-map-project"> entry.item.project
+						<span className="atlas-map-task"> entry.item.title
+						<span className="atlas-map-plot" aria-hidden="true">
+							<progress className="slow" min=0 max=3.585 value=(state == 'slow' ? Math.log2(factor) : 0)>
+							<span className="atlas-map-zero">
+							<progress className="fast" min=0 max=3.585 value=(state == 'fast' ? Math.log2(1 / factor) : 0)>
+						<span className="atlas-map-factor"> mapOutcome(entry)
+						<span className="atlas-map-times"> "{formattedMs(own)} / {formattedMs(other)} ms"
+			<p className="atlas-map-key"> 'Times at right are Nelua / outside medians in milliseconds. A ratio ranks a specific workload; absolute times across different workloads are not interchangeable. Select a row to inspect its contract, contenders and samples.'
 		<div className="atlas-layout">
 			<nav className="atlas-index" aria-label="Shootout projects">
 				<p className="atlas-index-title"> 'Explore by project'

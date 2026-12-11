@@ -2,27 +2,27 @@ global css .shootout-atlas
 	raw-padding-bottom: 6rem
 
 global css .atlas-hero
-	raw-padding: 2rem 0 2.5rem
+	raw-padding: .9rem 0 1.2rem
 	raw-border-bottom: 2px solid var(--text)
 
 global css .atlas-hero h1
-	raw-font-size: clamp(3rem, 7vw, 5.8rem)
+	raw-font-size: clamp(2.35rem, 4vw, 3.6rem)
 	raw-letter-spacing: -.065em
-	raw-max-width: 14ch
+	raw-max-width: none
 
 global css .atlas-hero .eyebrow
 	raw-color: var(--accent)
 
 global css .atlas-lead
-	raw-max-width: 56ch
-	raw-font-size: clamp(1.16rem, 2.5vw, 1.5rem)
+	raw-max-width: 66ch
+	raw-font-size: clamp(1rem, 1.8vw, 1.18rem)
 	raw-color: var(--muted)
 
 global css .atlas-hero-meta
 	raw-display: flex
 	raw-flex-wrap: wrap
 	raw-gap: .8rem 2.2rem
-	raw-margin-top: 2rem
+	raw-margin-top: .7rem
 
 global css .atlas-hero-meta span
 	raw-display: inline-flex
@@ -35,6 +35,179 @@ global css .atlas-hero-meta strong
 
 global css .atlas-hero-meta small
 	raw-font-size: .88rem
+	raw-color: var(--muted)
+
+global css .atlas-map
+	raw-padding: 1.25rem 0 2.2rem
+	raw-border-bottom: 2px solid var(--text)
+
+global css .atlas-map-head
+	raw-display: flex
+	raw-justify-content: space-between
+	raw-align-items: end
+	raw-gap: 2rem
+
+global css .atlas-map-head h2
+	raw-font-size: clamp(1.75rem, 3vw, 2.55rem)
+	raw-letter-spacing: -.045em
+
+global css .atlas-map-head p
+	raw-max-width: 68ch
+	raw-color: var(--muted)
+	raw-margin-bottom: 0
+
+global css .atlas-map-head .eyebrow
+	raw-color: var(--accent)
+
+global css .atlas-map-tally
+	raw-display: flex
+	raw-gap: .4rem 1rem
+	raw-flex-wrap: wrap
+	raw-flex: none
+	raw-font-family: var(--mono)
+	raw-font-size: .78rem
+	raw-font-weight: 700
+
+global css .atlas-map-tally .slow
+	raw-color: #a64835
+
+global css .atlas-map-tally .equal
+	raw-color: #526178
+
+global css .atlas-map-tally .fast
+	raw-color: #137d54
+
+global css .atlas-map-controls
+	raw-display: flex
+	raw-gap: .3rem
+	raw-margin: .9rem 0 .65rem
+
+global css .atlas-map-controls button
+	raw-border: 1px solid var(--line)
+	raw-border-radius: 0
+	raw-background: transparent
+	raw-color: var(--muted)
+	raw-padding: .35rem .8rem
+	raw-font: inherit
+	raw-font-size: .8rem
+	raw-cursor: pointer
+
+global css .atlas-map-controls button[aria-pressed="true"]
+	raw-background: var(--text)
+	raw-border-color: var(--text)
+	raw-color: white
+
+global css .atlas-map-axis
+	raw-display: flex
+	raw-justify-content: space-between
+	raw-gap: 1rem
+	raw-margin: 0 0 .35rem
+	raw-color: var(--muted)
+	raw-font-family: var(--mono)
+	raw-font-size: .7rem
+	raw-text-transform: uppercase
+	raw-letter-spacing: .06em
+
+global css .atlas-map-rows
+	raw-border-top: 1px solid var(--line)
+
+global css .atlas-map-row
+	raw-display: grid
+	raw-grid-template-columns: 7rem minmax(10rem,1.25fr) minmax(12rem,1.5fr) 8.2rem 9.4rem
+	raw-align-items: center
+	raw-gap: 1rem
+	raw-padding: .75rem .25rem
+	raw-border-bottom: 1px solid var(--line)
+	raw-color: var(--text)
+	raw-text-decoration: none
+
+global css .atlas-map-row@hover
+	raw-background: var(--quiet)
+
+global css .atlas-map-row[hidden]
+	raw-display: none
+
+global css .atlas-map-project
+	raw-font-size: 1rem
+	raw-font-weight: 800
+	raw-text-transform: lowercase
+
+global css .atlas-map-task
+	raw-font-size: .8rem
+	raw-line-height: 1.3
+	raw-color: var(--muted)
+
+global css .atlas-map-plot
+	raw-display: grid
+	raw-grid-template-columns: minmax(0,1fr) 2px minmax(0,1fr)
+	raw-align-items: center
+	raw-gap: .2rem
+	raw-min-width: 0
+
+global css .atlas-map-zero
+	raw-width: 2px
+	raw-height: 1.4rem
+	raw-background: var(--text)
+
+global css .atlas-map-plot progress
+	raw-display: block
+	raw-width: 100%
+	raw-height: .85rem
+	raw-appearance: none
+	raw-border: 0
+	raw-background: #edf0f3
+
+global css .atlas-map-plot progress.slow
+	raw-transform: scaleX(-1)
+
+global css .atlas-map-plot progress::-webkit-progress-bar
+	raw-background: #edf0f3
+
+global css .atlas-map-plot progress.slow::-webkit-progress-value
+	raw-background: #d25b43
+
+global css .atlas-map-plot progress.fast::-webkit-progress-value
+	raw-background: #168c5e
+
+global css .atlas-map-plot progress.slow::-moz-progress-bar
+	raw-background: #d25b43
+
+global css .atlas-map-plot progress.fast::-moz-progress-bar
+	raw-background: #168c5e
+
+global css .atlas-map-row.equal .atlas-map-zero
+	raw-width: .7rem
+	raw-height: .7rem
+	raw-border-radius: 50%
+	raw-transform: translateX(-.3rem)
+	raw-background: #526178
+
+global css .atlas-map-factor
+	raw-font-family: var(--mono)
+	raw-font-size: .83rem
+	raw-font-weight: 750
+	raw-white-space: nowrap
+
+global css .atlas-map-row.slow .atlas-map-factor
+	raw-color: #a64835
+
+global css .atlas-map-row.fast .atlas-map-factor
+	raw-color: #137d54
+
+global css .atlas-map-row.equal .atlas-map-factor
+	raw-color: #526178
+
+global css .atlas-map-times
+	raw-font-family: var(--mono)
+	raw-font-size: .72rem
+	raw-color: var(--muted)
+	raw-white-space: nowrap
+	raw-text-align: right
+
+global css .atlas-map-key
+	raw-max-width: 90ch
+	raw-margin: .9rem 0 0
+	raw-font-size: .82rem
 	raw-color: var(--muted)
 
 global css .atlas-layout
@@ -311,6 +484,48 @@ global css .atlas-method li
 global css .atlas-layout@media(max-width:52rem)
 	raw-grid-template-columns: 1fr
 
+global css .atlas-map-head@media(max-width:68rem)
+	raw-display: block
+
+global css .atlas-map-tally@media(max-width:68rem)
+	raw-margin-top: .85rem
+
+global css .atlas-map-row@media(max-width:68rem)
+	raw-grid-template-columns: 7rem minmax(9rem,1fr) minmax(12rem,1.4fr) 8rem
+
+global css .atlas-map-times@media(max-width:68rem)
+	raw-display: none
+
+global css .atlas-map-row@media(max-width:52rem)
+	raw-grid-template-columns: 6.5rem minmax(0,1fr) 8rem
+	raw-gap: .4rem .7rem
+
+global css .atlas-map-project@media(max-width:52rem)
+	raw-grid-column: 1
+	raw-grid-row: 1
+
+global css .atlas-map-task@media(max-width:52rem)
+	raw-grid-column: 2
+	raw-grid-row: 1
+
+global css .atlas-map-factor@media(max-width:52rem)
+	raw-grid-column: 3
+	raw-grid-row: 1
+	raw-text-align: right
+
+global css .atlas-map-plot@media(max-width:52rem)
+	raw-grid-column: 1 / -1
+	raw-grid-row: 2
+
+global css .atlas-map-times@media(max-width:52rem)
+	raw-display: block
+	raw-grid-column: 1 / -1
+	raw-grid-row: 3
+	raw-text-align: left
+
+global css .atlas-map-axis@media(max-width:52rem)
+	raw-margin-top: .8rem
+
 global css .atlas-index@media(max-width:52rem)
 	raw-position: static
 	raw-display: grid
@@ -347,3 +562,25 @@ global css .atlas-group-head@media(max-width:38rem)
 global css .atlas-group-head > span@media(max-width:38rem)
 	raw-display: block
 	raw-margin-top: .5rem
+
+global css .atlas-map-row@media(max-width:38rem)
+	raw-grid-template-columns: minmax(0,1fr) auto
+	raw-gap: .3rem .4rem
+
+global css .atlas-map-project@media(max-width:38rem)
+	raw-grid-column: 1
+	raw-grid-row: 1
+
+global css .atlas-map-factor@media(max-width:38rem)
+	raw-grid-column: 2
+	raw-grid-row: 1
+
+global css .atlas-map-task@media(max-width:38rem)
+	raw-grid-column: 1 / -1
+	raw-grid-row: 2
+
+global css .atlas-map-plot@media(max-width:38rem)
+	raw-grid-row: 3
+
+global css .atlas-map-times@media(max-width:38rem)
+	raw-grid-row: 4

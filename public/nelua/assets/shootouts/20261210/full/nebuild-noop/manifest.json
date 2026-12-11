@@ -1,0 +1,37 @@
+{
+  "case": "nebuild-noop",
+  "recorded_utc": "2026-12-10T23:38:21.806393+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 786,
+    "sha256": "da879ca571bce638fa9266c60b2211f642f82ca7da392950dfb63bf5af1cd538"
+  },
+  "tools": {
+    "NEBUILD": {
+      "bytes": 4154272,
+      "sha256": "8f50082e134571035920e5d681e306b5992a1e1438b2e94eb54d08a195798d60"
+    },
+    "NINJA": {
+      "bytes": 310664,
+      "sha256": "cb1f22b33e58fc69c47728e751b6ff6f5a1d78d60f46d734c02076dc90a78b19"
+    }
+  },
+  "original_manifest_sha256": "d7869a6d2574ef2e952533327c1fafc2f1a6eb424d93e99dbfeaf5359d40ff4c",
+  "samples_sha256": "a593905856081bd23e12f8e5964ac09ebb110e04600405c3c13b9eec6c606cff"
+}

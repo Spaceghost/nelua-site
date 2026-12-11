@@ -1,0 +1,18 @@
+{
+  "case": "cascadia-dev",
+  "fastest_outside_ms": 6364.268038,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 5,
+    "stdout_sha256": "d90113533210a0207b6cc294c0010b268a2088182d80c0a2ffb3653473009aea"
+  },
+  "medians_ms": {
+    "cascadia": 5814.254961,
+    "reference": 6364.268038
+  },
+  "nelua_ms": 5814.254961,
+  "outside_over_nelua": 1.094597344060296,
+  "project": "cascadia",
+  "rounds": 11,
+  "status": "verified"
+}

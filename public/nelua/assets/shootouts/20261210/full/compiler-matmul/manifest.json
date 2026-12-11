@@ -1,0 +1,41 @@
+{
+  "case": "compiler-matmul",
+  "recorded_utc": "2026-12-10T23:37:42.142780+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 376,
+    "sha256": "90a01207a1f26b80f8f951c40c4a1a0cdd2eff089f8484b92e3c5c391d588b36"
+  },
+  "tools": {
+    "CC": {
+      "bytes": 1301496,
+      "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8"
+    },
+    "NELUA_FORK": {
+      "bytes": 610,
+      "sha256": "75254093ad78f5d4f83b1dcbbe4f9e30aeb01b9b5d113564dea56cd89784b11d"
+    },
+    "NELUA_UPSTREAM": {
+      "bytes": 610,
+      "sha256": "75254093ad78f5d4f83b1dcbbe4f9e30aeb01b9b5d113564dea56cd89784b11d"
+    }
+  },
+  "original_manifest_sha256": "2bc0706ac38e4e2fc5f331f77584c2de3e04808e0ffd40ff991293ed93d0ad29",
+  "samples_sha256": "b9818317a8e0b2debca1aec990dcfc55ade34adb16c6bb489c58f667f2c6c4e5"
+}

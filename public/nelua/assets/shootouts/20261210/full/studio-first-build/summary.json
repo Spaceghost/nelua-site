@@ -1,0 +1,18 @@
+{
+  "case": "studio-first-build",
+  "fastest_outside_ms": 5886.225848,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 5,
+    "stdout_sha256": "d90113533210a0207b6cc294c0010b268a2088182d80c0a2ffb3653473009aea"
+  },
+  "medians_ms": {
+    "reference": 5886.225848,
+    "studio": 5728.867515
+  },
+  "nelua_ms": 5728.867515,
+  "outside_over_nelua": 1.027467615997051,
+  "project": "studio",
+  "rounds": 11,
+  "status": "verified"
+}

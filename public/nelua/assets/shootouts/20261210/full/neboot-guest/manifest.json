@@ -1,0 +1,46 @@
+{
+  "case": "neboot-guest",
+  "recorded_utc": "2026-12-10T23:51:53.331489+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-musl1",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 372,
+    "sha256": "d24123e5af9bf15237092603f1b2eec9060ff97f4692969755f1d172aabc26a3"
+  },
+  "tools": {
+    "BOOT_FIXTURE": {
+      "bytes": 372,
+      "sha256": "d24123e5af9bf15237092603f1b2eec9060ff97f4692969755f1d172aabc26a3"
+    },
+    "NEBOOT_LAUNCH": {
+      "bytes": 3582,
+      "sha256": "5f9b65b3e002060c66c855120277fb828d5f9b5b090722124ff2f50f36754b88"
+    },
+    "REFERENCE_BOOT_LAUNCH": {
+      "bytes": 3582,
+      "sha256": "5f9b65b3e002060c66c855120277fb828d5f9b5b090722124ff2f50f36754b88"
+    }
+  },
+  "original_manifest_sha256": "37cef08ee1f2782b6436eb636e02fb1b8f1187219bef951a3b335391fa20cb91",
+  "samples_sha256": "49eb6c5f30c1370e6129d42291b588e13e94d281d18e0d958a82e38def508309",
+  "payloads": {
+    "OVMF.fd": "b6edc8b9eb00d3e5662329f858125d6e3d8f91da02ed88892b803bfe1353b55f",
+    "neboot.img": "b8655adee72979f0c7858820422cd5d89b586c02aabc6b1c21a09907d4f39010",
+    "grub.img": "5d567249eca6c621820ce4a7eb622085d4ac847774fba6793e0babeac3084728"
+  }
+}

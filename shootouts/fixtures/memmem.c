@@ -8,7 +8,7 @@ int main(void) {
     const char needle[] = "aa";
     void *(*volatile search)(const void *, size_t, const void *, size_t) = memmem;
     unsigned long found = 0;
-    for (unsigned long i = 0; i < 100000; ++i)
+    for (unsigned long i = 0; i < 10000; ++i)
         found += search(haystack, sizeof(haystack), needle, 2) != NULL;
     printf("%lu\n", found);
     return 0;

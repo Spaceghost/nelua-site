@@ -1,0 +1,18 @@
+{
+  "case": "nsh-catalog",
+  "fastest_outside_ms": 0.964103,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 4,
+    "stdout_sha256": "a4b3116b2c9879d49feca51c192ebaf0415d79d7b915f5e6db1e75153d63cda9"
+  },
+  "medians_ms": {
+    "dash": 0.964103,
+    "nsh": 1.604984
+  },
+  "nelua_ms": 1.604984,
+  "outside_over_nelua": 0.6006932156333024,
+  "project": "nsh",
+  "rounds": 11,
+  "status": "verified"
+}

@@ -1,0 +1,45 @@
+{
+  "case": "cascadia-dev",
+  "recorded_utc": "2026-12-11T00:07:46.927579+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-musl1",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 365,
+    "sha256": "45bfd4e8f2b172c2daff187b66a38cded4fd59255d31d60e4f1bf4341603f778"
+  },
+  "tools": {
+    "CASCADIA_WORKFLOW": {
+      "bytes": 3477,
+      "sha256": "30793baac5a791cc7c08f45c7015e2593087e68ec28456eb9280cf5cc369cb2a"
+    },
+    "GUEST_FIXTURE": {
+      "bytes": 365,
+      "sha256": "45bfd4e8f2b172c2daff187b66a38cded4fd59255d31d60e4f1bf4341603f778"
+    },
+    "REFERENCE_DEV_WORKFLOW": {
+      "bytes": 3477,
+      "sha256": "30793baac5a791cc7c08f45c7015e2593087e68ec28456eb9280cf5cc369cb2a"
+    }
+  },
+  "original_manifest_sha256": "9d0ceccf295d2d5c6c11142bbf9a4df8973b75091f8a857ee9313f3a1a66f2d6",
+  "samples_sha256": "629e717e9bdb1fe9c6f786a725032a5d138cad5343a123edc3209789bb95c155",
+  "payloads": {
+    "vmlinuz": "3c1bd0129e989a18c0a7d46301ea7254b45d6c8c6972efd084bc631465bc1501",
+    "cascadia-core.cpio.lz4": "78c76dae0e4a1ce7fdd458aae1fc56e1de73877718e43f8c0bf3682b2c090bb3"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "case": "studio-first-build",
+  "recorded_utc": "2026-12-10T23:56:07.603684+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-musl1",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 376,
+    "sha256": "90a01207a1f26b80f8f951c40c4a1a0cdd2eff089f8484b92e3c5c391d588b36"
+  },
+  "tools": {
+    "REFERENCE_BROWSER": {
+      "bytes": 2736,
+      "sha256": "45861ea9bd123b10a080b04122db9ef3df1c36b4d5ccd51e9734c549953e516e"
+    },
+    "STUDIO_BROWSER": {
+      "bytes": 2736,
+      "sha256": "45861ea9bd123b10a080b04122db9ef3df1c36b4d5ccd51e9734c549953e516e"
+    }
+  },
+  "original_manifest_sha256": "490b6f98e73c822603d50c7fb583e1758e03fee45fbd2a080801c94259bf146b",
+  "samples_sha256": "6fdd20ab7aa9d2a88c373401d26268cfdd209b9e4bc2e9e3520d4911cbb6382f",
+  "payloads": {
+    "fork/nelua-files.json.gz": "41f34e405cad4bf2c4e548cf09739b8b54c88efb02ab496feffbc4b0dd20bbb8",
+    "upstream/nelua-files.json.gz": "5f5fd4a1eb32f0567e127c90e0373d13ba274066ada6a14d9ab9c1a04054c477"
+  }
+}

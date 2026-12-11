@@ -1,0 +1,45 @@
+{
+  "case": "necc-object",
+  "recorded_utc": "2026-12-10T23:38:20.396611+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 128,
+    "sha256": "8f88e466ccfd9e9f2ef6162ef73819619b202b0017ebf2cf9c59dfdfbfeab747"
+  },
+  "tools": {
+    "CC": {
+      "bytes": 1301496,
+      "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8"
+    },
+    "GCC": {
+      "bytes": 1301496,
+      "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8"
+    },
+    "NECC": {
+      "bytes": 5298144,
+      "sha256": "12581568eaa54fcabe9576f3ae78534d2c6e13f159f026dec33adc37410f423f"
+    },
+    "TCC": {
+      "bytes": 1385255,
+      "sha256": "405fb03e7c2bc576af212111231b9ce6d27b231b3de623a93e6b8328f30c2ebe"
+    }
+  },
+  "original_manifest_sha256": "e2574fc1a503f9d2146322b1c3aa255787afa3a743250cb4762349d2739cf70e",
+  "samples_sha256": "96491810fdeecf22f2967f12ea2faa5c2f07059e6ef38fdbfeb423bc413ef17a"
+}

@@ -75,7 +75,7 @@
       "expected_stdout": "NELUA_SHOOTOUT_READY\n",
       "participants": [
         {"id": "neboot", "label": "neboot", "kind": "nelua", "command": ["{NEBOOT_LAUNCH}", "{FIXTURE}"]},
-        {"id": "reference", "label": "Reference EFI loader", "kind": "outside", "command": ["{REFERENCE_BOOT_LAUNCH}", "{FIXTURE}"]}
+        {"id": "reference", "label": "GNU GRUB", "kind": "outside", "command": ["{REFERENCE_BOOT_LAUNCH}", "{FIXTURE}"]}
       ]
     },
     {
@@ -93,16 +93,16 @@
       "expected_stdout": "7760\n",
       "participants": [
         {"id": "cascadia", "label": "Cascadia developer image", "kind": "nelua", "command": ["{CASCADIA_WORKFLOW}", "{FIXTURE}"]},
-        {"id": "reference", "label": "Reference Linux developer image", "kind": "outside", "command": ["{REFERENCE_DEV_WORKFLOW}", "{FIXTURE}"]}
+        {"id": "reference", "label": "Direct Linux shell (same image)", "kind": "outside", "command": ["{REFERENCE_DEV_WORKFLOW}", "{FIXTURE}"]}
       ]
     },
     {
-      "id": "studio-first-build", "project": "studio", "scope": "browser", "title": "Open an editor and build the same Nelua program to WebAssembly",
+      "id": "studio-first-build", "project": "studio", "scope": "browser", "title": "Build and run the same Nelua program in a fresh browser",
       "bindings": ["STUDIO_BROWSER", "REFERENCE_BROWSER"], "fixture": "{CASE_DIR}/fixtures/matmul.nelua", "timeout_s": 180,
       "expected_stdout": "7760\n",
       "participants": [
         {"id": "studio", "label": "Nelua Compiler Studio", "kind": "nelua", "command": ["{STUDIO_BROWSER}", "{FIXTURE}"]},
-        {"id": "reference", "label": "Upstream Nelua browser frontend", "kind": "outside", "command": ["{REFERENCE_BROWSER}", "{FIXTURE}"]}
+        {"id": "reference", "label": "Upstream Nelua in matched Studio", "kind": "outside", "command": ["{REFERENCE_BROWSER}", "{FIXTURE}"]}
       ]
     }
   ]

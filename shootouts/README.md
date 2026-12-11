@@ -6,7 +6,10 @@ defines end-to-end contracts for Theseus Init, Cascadia and Compiler Studio. The
 [shootouts page](https://nelua.tech/shootouts/) publishes verified runs, timing
 samples and a coverage tracker. The [performance page](https://nelua.tech/performance/) lists the tasks. The
 November 2026 numbers on that page are historical results, not output from this
-runner.
+runner. The complete 10–11 December UTC run contains 11 verified cases and 264 timed
+observations. Its evidence lives under
+`public/nelua/assets/shootouts/20261210/full/`; the earlier two-case snapshot
+under `20261210/` remains available separately.
 
 ## Run a case
 
@@ -51,9 +54,11 @@ not explain how a tool was built.
 ## Publish verified results
 
 Run `scripts/publish-shootouts.py` from the site repository, passing each case
-directory with `--run`. The script verifies sample count, matching output,
+directory with `--run`. Pass `--provenance shootouts/provenance-20261210.json`
+for this suite so guest image and browser compiler bundle hashes are included.
+The script verifies sample count, matching output,
 exit status, participant identities, medians and ratio, then copies the exact
-sample CSV and summary JSON into `public/nelua/assets/shootouts/<date>/`. It
+sample CSV and summary JSON into the chosen `--out` directory. It
 also writes a public manifest with CPU, fixture and tool hashes but without
 host-local paths, plus `src/content/shootout-results.json` for the visual page.
 Keep the original run directory in durable artifact storage. Review the build
@@ -95,18 +100,23 @@ exit successfully and print only `NELUA_SHOOTOUT_READY` followed by a newline.
 The fixture should record firmware, kernel and initramfs hashes, machine type,
 memory, CPU and accelerator. This case measures full launch to guest readiness;
 EFI handoff is a separate phase and must not be substituted for it. These
-launchers are deployment-specific and are not supplied by the site repository.
+launcher implementations are in `shootouts/launchers/`; fixture JSON and boot
+images remain host-local and are identified by hashes in the public manifests.
 
 The Theseus launchers use the same guest fixture as neboot but change only the
-init path. Cascadia launchers start matched VM settings with an image manifest
-in `GUEST_FIXTURE`, compile `fixtures/matmul.nelua` in each fresh guest, and
-print only its result. The reference image must have the same Nelua revision
-and C backend installed so the timing reflects the developer image workflow.
-The browser launchers use isolated cold browser profiles and the same browser,
-Nelua revision, Clang/Wasm assets, source and optimization setting. The
-upstream browser frontend and these guest/browser launchers still need to be
-built for the chosen benchmark host; the catalog will mark a run incomplete
-until their bindings are supplied and their outputs match.
+init path. Cascadia launchers use the same released Core developer kernel and
+initramfs, VM settings, Nelua compiler and C backend. One boots Theseus as
+PID 1; the control boots a direct Linux shell from that same image. Both
+transfer, compile and run `fixtures/matmul.nelua` in each fresh guest, and
+print only its result. This measures the cost of the Cascadia developer
+workflow, including startup; the control is a direct-shell baseline rather
+than a different Linux distribution.
+The browser launchers use isolated cold browser profiles, the same Chromium,
+Studio frontend and worker, Clang/Wasm assets, source and optimization setting.
+The compared compiler bundles are the Spaceghost fork and upstream Nelua.
+They require a local HTTP server and browser/toolchain assets on the benchmark
+host. The catalog marks a run incomplete until bindings are supplied and
+outputs match.
 
 ## Refresh cadence
 

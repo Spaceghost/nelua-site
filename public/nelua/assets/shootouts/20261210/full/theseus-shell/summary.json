@@ -1,0 +1,18 @@
+{
+  "case": "theseus-shell",
+  "fastest_outside_ms": 1964.355187,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 21,
+    "stdout_sha256": "a430b87a602961d8e746cb2e875b1440d1aaeff7d8971c04a003007df1be4ffe"
+  },
+  "medians_ms": {
+    "openrc": 1964.355187,
+    "theseus": 1980.20772
+  },
+  "nelua_ms": 1980.20772,
+  "outside_over_nelua": 0.991994510050693,
+  "project": "theseus",
+  "rounds": 11,
+  "status": "verified"
+}

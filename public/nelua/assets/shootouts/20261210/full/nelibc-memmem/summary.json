@@ -1,0 +1,19 @@
+{
+  "case": "nelibc-memmem",
+  "fastest_outside_ms": 357.604969,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 2,
+    "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "medians_ms": {
+    "glibc": 431.643461,
+    "musl": 357.604969,
+    "nelibc": 2172.09132
+  },
+  "nelua_ms": 2172.09132,
+  "outside_over_nelua": 0.16463624973189434,
+  "project": "nelibc",
+  "rounds": 11,
+  "status": "verified"
+}

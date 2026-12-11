@@ -1,0 +1,18 @@
+{
+  "case": "nelinker-static",
+  "fastest_outside_ms": 3.854706,
+  "matching_result": {
+    "exit": 42,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "medians_ms": {
+    "lld": 3.854706,
+    "nelinker": 0.357276
+  },
+  "nelua_ms": 0.357276,
+  "outside_over_nelua": 10.789154603163942,
+  "project": "nelinker",
+  "rounds": 11,
+  "status": "verified"
+}

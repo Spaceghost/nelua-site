@@ -1,0 +1,18 @@
+{
+  "case": "nebox-wc",
+  "fastest_outside_ms": 0.598528,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 61,
+    "stdout_sha256": "faf7263e72505ba20eca268e6e70034534cc055796c955a7c7f13b2a74c69264"
+  },
+  "medians_ms": {
+    "gnu": 0.598528,
+    "nebox": 0.582184
+  },
+  "nelua_ms": 0.582184,
+  "outside_over_nelua": 1.0280735987248015,
+  "project": "nebox",
+  "rounds": 11,
+  "status": "verified"
+}

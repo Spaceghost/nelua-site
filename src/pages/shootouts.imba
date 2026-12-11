@@ -1,85 +1,208 @@
 import { readFileSync } from 'node:fs'
 
-export const title = 'Live shootouts · Nelua'
-export const description = 'Verified Nelua ecosystem performance comparisons, visualized with the individual timing samples and public evidence.'
+export const title = 'Nelua shootouts · Project comparisons'
+export const description = 'Explore verified head-to-head performance by Nelua project, workload, run and individual timing sample.'
 
 const cases = JSON.parse(readFileSync('shootouts/catalog.json', 'utf8')).cases
-const runs = JSON.parse(readFileSync('src/content/shootout-results.json', 'utf8'))
-const pending = cases.filter(do(item) !runs.some(do(run) run.id == item.id))
-const root = '/nelua/assets/shootouts/20261210/'
+const results = JSON.parse(readFileSync('src/content/shootout-results.json', 'utf8'))
+let observationCount = 0
+for run in results
+	const item = cases.find(do(candidate) candidate.id == run.id)
+	observationCount += run.summary.rounds * item.participants.length
+const groups = [
+	{ id: 'core', title: 'Core', note: 'Compiler, runtime and command-line tools', items: cases.filter(do(item) !item.scope) }
+	{ id: 'workshop', title: 'Workshop', note: 'Complete guest workflows built on Core', items: cases.filter(do(item) item.scope == 'workshop') }
+	{ id: 'browser', title: 'Browser', note: 'The compiler as an interactive web tool', items: cases.filter(do(item) item.scope == 'browser') }
+]
 
-def label item, id
+const projects = cases.map(do(item)
+	const run = results.find(do(result) result.id == item.id)
+	const manifest = run ? JSON.parse(readFileSync('public' + run.asset + 'manifest.json', 'utf8')) : null
+	const csv = run ? readFileSync('public' + run.asset + 'samples.csv', 'utf8').trim().split(/\r?\n/).slice(1) : []
+	const samples = csv.map(do(line)
+		const row = line.split(',')
+		{ round: Number(row[0]) + 1, order: Number(row[1]) + 1, id: row[2], ms: Number(row[4]) })
+	{ item, run, manifest, samples })
+
+def name item, id
 	item.participants.find(do(participant) participant.id == id).label
 
+def inputLabel item
+	if item.fixture == '{BOOT_FIXTURE}'
+		return 'Shared boot fixture (see run manifest)'
+	if item.fixture == '{GUEST_FIXTURE}'
+		return 'Shared developer image (see run manifest)'
+	item.fixture.replace('{CASE_DIR}/', 'shootouts/').replace('{WORK}/', 'generated/')
+
+def project item
+	projects.find(do(entry) entry.item.id == item.id)
+
+def outcome entry
+	const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+	const other = entry.run.summary.medians_ms[entry.run.outside_id]
+	const gap = Math.abs(own - other) / Math.min(own, other)
+	if gap < .05
+		return "Near parity · {(gap * 100).toFixed(1)}% median gap"
+	const winner = own < other ? name(entry.item, entry.run.nelua_id) : name(entry.item, entry.run.outside_id)
+	"{winner} · {(Math.max(own, other) / Math.min(own, other)).toFixed(2)}× faster"
+
+def overview entry
+	if !entry.run
+		return 'Awaiting run'
+	const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+	const other = entry.run.summary.medians_ms[entry.run.outside_id]
+	const ratio = Math.max(own, other) / Math.min(own, other)
+	if ratio < 1.05
+		return 'Near parity'
+	const side = own < other ? 'Nelua' : 'Outside'
+	"{side} {ratio.toFixed(2)}× faster"
+
+def overviewClass entry
+	if !entry.run
+		return 'atlas-state'
+	const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+	const other = entry.run.summary.medians_ms[entry.run.outside_id]
+	if Math.max(own, other) / Math.min(own, other) < 1.05
+		return 'atlas-state parity'
+	own < other ? 'atlas-state nelua-win' : 'atlas-state outside-win'
+
 export def body
-	<div className="shootouts-page">
-		<section className="shootout-hero">
-			<p className="eyebrow"> 'Nelua ecosystem · measured against the outside world'
-			<h1> 'The shootouts'
-			<p className="shootout-lead"> 'Real workloads. Matching output. Every sample open for inspection.'
-			<div className="shootout-stats" aria-label="Publication status">
-				<div>
-					<strong> "{runs.length} / {cases.length}"
-					<small> 'verified runs'
-				<div>
-					<strong> '11 rounds'
-					<small> 'per published comparison'
-				<div>
-					<strong> '2026.12.10'
-					<small> 'latest run date'
-			<p className="shootout-hero-note"> 'Times are process wall time on one host, in milliseconds. Shorter bars are faster. Results describe these workloads and versions, not every use of a project.'
-		<section className="shootout-section" aria-labelledby="published-heading">
-			<div className="shootout-heading">
-				<div>
-					<p className="eyebrow"> 'Published evidence'
-					<h2 id="published-heading"> 'Measured head to head'
-				<p> 'Each card links to its complete timings, summary and sanitized run manifest.'
-			<div className="shootout-cards">
-				for run in runs
-					const item = cases.find(do(a) a.id == run.id)
-					const nelua = label(item, run.nelua_id)
-					const outside = label(item, run.outside_id)
-					const own = run.summary.medians_ms[run.nelua_id]
-					const other = run.summary.medians_ms[run.outside_id]
-					const winner = own < other ? nelua : outside
-					const factor = Math.max(own, other) / Math.min(own, other)
-					const scale = Math.max(own, other) * 1.1
-					<article className="shootout-card" id=run.id>
-						<div className="shootout-card-head">
+	<div className="shootout-atlas">
+		<header className="atlas-hero">
+			<p className="eyebrow"> 'Nelua · measured against the outside world'
+			<h1> 'The performance atlas'
+			<p className="atlas-lead"> 'Explore the ecosystem one project at a time. Open a workload to see its contenders, measured rounds, conditions and evidence.'
+			<div className="atlas-hero-meta">
+				<span>
+					<strong> results.length
+					<small> " / {cases.length} verified"
+				<span>
+					<strong> groups.length
+					<small> 'areas'
+				<span>
+					<strong> observationCount
+					<small> 'timed observations'
+				if cases.length > results.length
+					<span>
+						<strong> (cases.length - results.length)
+						<small> 'awaiting matched runs'
+		<div className="atlas-layout">
+			<nav className="atlas-index" aria-label="Shootout projects">
+				<p className="atlas-index-title"> 'Explore by project'
+				for group in groups
+					<div className="atlas-index-group">
+						<a className="atlas-index-group-link" href=('#' + group.id)> group.title
+						for item in group.items
+							const entry = project(item)
+							<a href=('#' + item.id)>
+								<span> item.project
+								<span className=(entry.run ? 'atlas-dot measured' : 'atlas-dot') aria-label=(entry.run ? 'measured' : 'awaiting run')>
+				<p className="atlas-index-note"> 'The dots mark verified measurements. Open the project for its full record.'
+			<div className="atlas-content">
+				<section className="atlas-reading" aria-labelledby="read-heading">
+					<p className="eyebrow"> 'Start here'
+					<h2 id="read-heading"> 'A result in context'
+					<p> 'Every comparison uses the same task and input for its contenders. The reported time is the median process wall time from 11 rounds after one warmup. Lower is faster. Small gaps are shown as near parity. Each result links to every timed observation and a manifest of the host, environment, input and tool hashes.'
+					<p>
+						'The earlier November results on the '
+						<a href="/nelua/performance/"> 'Performance overview'
+						' remain separate historical snapshots.'
+				for group in groups
+					<section className="atlas-group" id=group.id aria-label=group.title>
+						<header className="atlas-group-head">
 							<div>
-								<p className="eyebrow"> "{item.project} · {run.date}"
-								<h3> item.title
-							<p className="shootout-verdict">
-								<strong> "{winner} {factor.toFixed(2)}× faster"
-						<div className="shootout-bars" aria-label="Median process time in milliseconds">
-							for participant in [item.participants.find(do(p) p.id == run.nelua_id), item.participants.find(do(p) p.id == run.outside_id)]
-								<div className=(participant.kind == 'nelua' ? 'shootout-bar nelua' : 'shootout-bar outside')>
-									<div className="shootout-bar-label">
-										<span> participant.label
-										<strong> "{run.summary.medians_ms[participant.id].toFixed(3)} ms"
-									<meter min=0 max=scale value=run.summary.medians_ms[participant.id] aria-hidden="true">
-						<p className="shootout-range"> "Range across 11 rounds · {nelua}: {run.min_ms[run.nelua_id].toFixed(3)}–{run.max_ms[run.nelua_id].toFixed(3)} ms · {outside}: {run.min_ms[run.outside_id].toFixed(3)}–{run.max_ms[run.outside_id].toFixed(3)} ms"
-						<div className="shootout-files">
-							<a href=(root + run.id + '/samples.csv') download> 'All 22 timings ↓'
-							<a href=(root + run.id + '/summary.json') download> 'Summary JSON ↓'
-							<a href=(root + run.id + '/manifest.json') download> 'Run manifest ↓'
-		<section className="shootout-section" aria-labelledby="queue-heading">
-			<div className="shootout-heading">
-				<div>
-					<p className="eyebrow"> 'Coverage tracker'
-					<h2 id="queue-heading"> 'Next comparisons'
-				<p> "{pending.length} catalog cases await matched, verified measurements. No result is shown until its samples and output checks are available."
-			<div className="shootout-queue">
-				for item in pending
-					<article>
-						<div>
-							<span className="shootout-queue-project"> "{item.project} · {item.scope || 'core'}"
-						<h3> item.title
-						<p> "vs {item.participants.filter(do(p) p.kind == 'outside').map(do(p) p.label).join(', ')}"
-						<span className="shootout-pending"> 'Awaiting run'
-		<section className="shootout-method" aria-labelledby="method-heading">
-			<p className="eyebrow"> 'How to read this'
-			<h2 id="method-heading"> 'Method and evidence'
-			<p> 'Each measured case used the same fixture and host for both tools, one warmup and 11 alternating-order rounds. The runner checked exit status and matching output before computing medians. The public manifests record the CPU, environment, fixture and executable hashes; local paths were removed before publication.'
-			<p> 'Wall time includes process startup. The full sample CSV and summary JSON beside each chart let you recalculate the median. These results are snapshots; the catalog grows as more matching runners become available.'
-			<a href="https://github.com/Spaceghost/nelua-site/tree/main/shootouts"> 'Inspect the case definitions and fixtures ↗'
+								<p className="eyebrow"> 'Ecosystem area'
+								<h2> group.title
+							<p> group.note
+							<span> "{group.items.filter(do(item) project(item).run).length} / {group.items.length} measured"
+						<div className="atlas-projects">
+							for item in group.items
+								const entry = project(item)
+								const outside = item.participants.filter(do(p) p.kind == 'outside').map(do(p) p.label).join(', ')
+								<details className=(entry.run ? 'atlas-project measured' : 'atlas-project') id=item.id open=(!!entry.run)>
+									<summary>
+										<span className="atlas-project-name"> item.project
+										<span className="atlas-project-task"> item.title
+										<span className=(overviewClass(entry))> overview(entry)
+									<div className="atlas-project-body">
+										<div className="atlas-level">
+											<p className="eyebrow"> '01 / Workload'
+											<h3> item.title
+											<p> "Matched against {outside}. Both sides must produce the expected output and exit with the verified status."
+											<dl className="atlas-contract">
+												<div>
+													<dt> 'Input'
+													<dd><code> inputLabel(item)
+												<div>
+													<dt> 'Expected output'
+													<dd><code> (item.expected_stdout || '(empty output)')
+												<div>
+													<dt> 'Time limit'
+													<dd> "{item.timeout_s} seconds"
+											if entry.run
+												<div className="atlas-level">
+													<p className="eyebrow"> '02 / Comparison'
+													<h3> outcome(entry)
+													<p className="atlas-subnote"> "Run {entry.run.date} · {entry.run.summary.rounds} measured rounds · milliseconds per process · shorter is faster"
+													<div className="atlas-table-wrap" html:role="region" aria-label=(item.project + ' comparison') html:tabindex="0">
+														<table className="atlas-comparison">
+															<thead>
+																<tr>
+																	<th scope="col"> 'Contender'
+																	<th scope="col"> 'Role'
+																	<th scope="col"> 'Median'
+																	<th scope="col"> 'Range'
+																	<th scope="col"> 'Relative time'
+															<tbody>
+																for participant in item.participants
+																	const value = entry.run.summary.medians_ms[participant.id]
+																	<tr>
+																		<th scope="row"> participant.label
+																		<td> (participant.kind == 'nelua' ? 'Nelua' : 'Outside')
+																		<td className="atlas-number"> "{value.toFixed(3)} ms"
+																		<td className="atlas-number"> "{entry.run.min_ms[participant.id].toFixed(3)}–{entry.run.max_ms[participant.id].toFixed(3)}"
+																		<td>
+																			<meter className=(participant.kind == 'nelua' ? 'nelua' : 'outside') min=0 max=(Math.max(...Object.values(entry.run.summary.medians_ms)) * 1.08) value=value aria-label=(participant.label + ' median milliseconds')>
+												<div className="atlas-level">
+													<p className="eyebrow"> '03 / Evidence'
+													<h3> 'Inspect the run'
+													<p> "The {entry.manifest.host.cpu} host used one warmup and {entry.run.summary.rounds} alternating-order rounds with LC_ALL=C, TZ=UTC and ccache disabled. The public manifest contains tool and fixture SHA-256 hashes, with local paths removed."
+													<div className="atlas-downloads">
+														<a href=(entry.run.asset + 'samples.csv') download> 'Download all samples ↓'
+														<a href=(entry.run.asset + 'summary.json') download> 'Summary JSON ↓'
+														<a href=(entry.run.asset + 'manifest.json') download> 'Run manifest ↓'
+													<details className="atlas-samples">
+														<summary> "See all {entry.samples.length} observations"
+														<div className="atlas-table-wrap" html:role="region" aria-label=(item.project + ' individual timings') html:tabindex="0">
+															<table>
+																<thead>
+																	<tr>
+																		<th scope="col"> 'Round'
+																		<th scope="col"> 'Order'
+																		<th scope="col"> 'Contender'
+																		<th scope="col"> 'Wall time'
+																<tbody>
+																	for sample in entry.samples
+																		<tr>
+																			<td> sample.round
+																			<td> sample.order
+																			<td> name(item, sample.id)
+																			<td className="atlas-number"> "{sample.ms.toFixed(6)} ms"
+											else
+												<div className="atlas-level atlas-pending">
+													<p className="eyebrow"> '02 / Run readiness'
+													<h3> 'Measurement pending'
+													<p> 'This case will appear here after its binaries or launchers, matched input, output checks and individual rounds are verified.'
+													<p>
+														<strong> 'Required executable bindings: '
+														<code> item.bindings.join(', ')
+				<section className="atlas-method" aria-labelledby="method-heading">
+					<p className="eyebrow"> 'Protocol'
+					<h2 id="method-heading"> 'How the atlas stays honest'
+					<ol>
+						<li> 'Pin the same fixture and host for both contenders, and record executable hashes.'
+						<li> 'Warm up once, rotate execution order, and measure each process in 11 rounds.'
+						<li> 'Require matching output and expected exit status before calculating medians.'
+						<li> 'Publish the samples, summary and path-free manifest alongside the visual result.'
+					<p>
+						<a href="https://github.com/Spaceghost/nelua-site/tree/main/shootouts"> 'Browse the case definitions, fixtures and runner ↗'

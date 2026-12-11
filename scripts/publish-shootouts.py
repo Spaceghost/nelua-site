@@ -14,7 +14,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def publish(run, catalog, out):
+def publish(run, catalog, out, provenance):
     original = (run / 'manifest.json').read_bytes()
     manifest = json.loads(original)
     summary = json.loads((run / 'summary.json').read_bytes())
@@ -35,7 +35,8 @@ def publish(run, catalog, out):
         key = (int(row['round']), int(row['order']))
         assert key not in seen and 0 <= key[0] < summary['rounds'] and 0 <= key[1] < len(participants)
         seen.add(key)
-        assert int(row['exit']) == 0 and row['stdout_sha256'] == summary['matching_result']['stdout_sha256']
+        assert int(row['exit']) == summary['matching_result']['exit']
+        assert row['stdout_sha256'] == summary['matching_result']['stdout_sha256']
         assert row['stderr_sha256'] == sha(b'')
         value = float(row['wall_ms'])
         assert math.isfinite(value) and value > 0
@@ -57,12 +58,19 @@ def publish(run, catalog, out):
         'original_manifest_sha256': sha(original),
         'samples_sha256': sha(samples_bytes),
     }
+    extra = provenance.get(case_id)
+    if extra:
+        assert extra['fixture_sha256'] == public_manifest['fixture']['sha256']
+        assert all(len(digest) == 64 and all(ch in '0123456789abcdef' for ch in digest)
+                   for digest in extra['payloads'].values())
+        public_manifest['payloads'] = extra['payloads']
     dest = out / case_id
     dest.mkdir(parents=True, exist_ok=True)
     (dest / 'samples.csv').write_bytes(samples_bytes)
     (dest / 'summary.json').write_bytes((run / 'summary.json').read_bytes())
     (dest / 'manifest.json').write_text(json.dumps(public_manifest, indent=2) + '\n')
     return {'id': case_id, 'date': public_manifest['recorded_utc'][:10],
+            'asset': '/' + str(dest).removeprefix('public/').strip('/') + '/',
             'nelua_id': nelua, 'outside_id': outside,
             'min_ms': {pid: min(values) for pid, values in by_participant.items()},
             'max_ms': {pid: max(values) for pid, values in by_participant.items()},
@@ -72,10 +80,12 @@ def publish(run, catalog, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--run', type=Path, action='append', required=True)
-    parser.add_argument('--out', type=Path, default=Path('public/nelua/assets/shootouts/20261210'))
+    parser.add_argument('--out', type=Path, default=Path('public/nelua/assets/shootouts/20261210/full'))
+    parser.add_argument('--provenance', type=Path, help='optional case payload hashes, bound to fixture SHA-256')
     args = parser.parse_args()
     catalog = {case['id']: case for case in json.loads(Path('shootouts/catalog.json').read_text())['cases']}
-    results = [publish(run, catalog, args.out) for run in args.run]
+    provenance = json.loads(args.provenance.read_text()) if args.provenance else {}
+    results = [publish(run, catalog, args.out, provenance) for run in args.run]
     assert len({result['id'] for result in results}) == len(results)
     Path('src/content/shootout-results.json').write_text(json.dumps(results, indent=2) + '\n')
     print(f'Published {len(results)} verified shootouts to {args.out}')

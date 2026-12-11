@@ -1,0 +1,18 @@
+{
+  "case": "compiler-matmul",
+  "fastest_outside_ms": 71.489546,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 5,
+    "stdout_sha256": "d90113533210a0207b6cc294c0010b268a2088182d80c0a2ffb3653473009aea"
+  },
+  "medians_ms": {
+    "fork": 71.184567,
+    "upstream": 71.489546
+  },
+  "nelua_ms": 71.184567,
+  "outside_over_nelua": 1.0042843415764544,
+  "project": "compiler",
+  "rounds": 11,
+  "status": "verified"
+}

@@ -1,0 +1,21 @@
+{
+  "case": "nebuild-noop",
+  "fastest_outside_ms": 3.896835,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 7,
+    "stdout_sha256": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736"
+  },
+  "medians_ms": {
+    "make": 4.387404,
+    "nebuild": 1.465188,
+    "ninja": 4.011036,
+    "samurai": 3.896835,
+    "turtle": 9.667335
+  },
+  "nelua_ms": 1.465188,
+  "outside_over_nelua": 2.6596143293556866,
+  "project": "nebuild",
+  "rounds": 11,
+  "status": "verified"
+}

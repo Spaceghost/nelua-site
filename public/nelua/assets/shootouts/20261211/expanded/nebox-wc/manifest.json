@@ -1,0 +1,54 @@
+{
+  "case": "nebox-wc",
+  "recorded_utc": "2026-12-11T01:56:21.002377+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 1131240,
+    "sha256": "f72f6d9336cf063d79d16ab736485ac93b7581aa16fcea6bd2a86a46be7a2502"
+  },
+  "inputs": {},
+  "tools": {
+    "BUSYBOX": {
+      "bytes": 772880,
+      "sha256": "b01eaede758499526db8c8ccd159b0f773ef0ecb29c25952e5c1042f5168e4ec"
+    },
+    "GNU_WC": {
+      "bytes": 52280,
+      "sha256": "7480f7cb7110af0f45b6e04b50f8d1fb2c6392cf911cb3a28c516ef1b725823e"
+    },
+    "NEBOX": {
+      "bytes": 3352984,
+      "sha256": "f535a03c64615a1ada3991099e6635e0543daa4e13249f1570bc2533e055d7c1"
+    },
+    "RUSTBOX": {
+      "bytes": 2835296,
+      "sha256": "747032aa826aac0fa0bf233cd37c77330d834fb6606f8596ee3f5f28b4e12559"
+    },
+    "TOYBOX": {
+      "bytes": 467512,
+      "sha256": "8bf8fbbf9fd04111624a0579a27ca0d109e0e48e5222ca01591dce7cca8f28b4"
+    },
+    "UUTILS_WC": {
+      "bytes": 1661472,
+      "sha256": "42ec2077cf5ae3148cd86036cfa2b848fdb11686a25df0d74ec03c4cc1e38fb7"
+    }
+  },
+  "original_manifest_sha256": "9496246efa3d23413bd4b928ffdf5551bdb93fce313a56a8a9c529b478721b92",
+  "samples_sha256": "bc5edb17f83beedae7cfaf9999855301daed4cee31208557dab3570185b110ce"
+}

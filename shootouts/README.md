@@ -1,6 +1,6 @@
 # Nelua ecosystem shootouts
 
-`catalog.json` defines one repeatable outside comparison for every Core project:
+`catalog.json` defines repeatable outside comparisons for every Core project:
 the compiler, Nelibc, Nebox, nsh, necc, nelinker, nebuild and neboot. It also
 defines end-to-end contracts for Theseus Init, Cascadia and Compiler Studio. The
 [shootouts page](https://nelua.tech/shootouts/) publishes verified runs, timing
@@ -10,6 +10,11 @@ runner. The complete 10–11 December UTC run contains 11 verified cases and 264
 observations. Its evidence lives under
 `public/nelua/assets/shootouts/20261210/full/`; the earlier two-case snapshot
 under `20261210/` remains available separately.
+The 11 December expansion adds common C, Rust and Unix alternatives to six
+native cases. Each outside implementation runs the same case contract, and
+the page shows every contender's median and full samples. The fastest outside
+median determines the overview ratio. Cross-language process startup is part
+of the Nelibc/Rust search comparison.
 
 ## Run a case
 
@@ -76,23 +81,44 @@ medians and tool identities before drawing that conclusion.
 | Project | Bindings | Matched work and outside implementation |
 | --- | --- | --- |
 | Compiler | `NELUA_FORK`, `NELUA_UPSTREAM`, `CC` | Build the committed Nelua matrix program with the same C compiler and run both outputs. |
-| Nelibc | `NELIBC_BENCH`, `GLIBC_BENCH`, `MUSL_BENCH` | Run binaries built from `fixtures/memmem.c` with the same optimization and target settings. Record the build commands beside the run. |
-| Nebox | `NEBOX`, `GNU_WC` | Count the same generated 47,135-line file with `wc -l`. |
-| nsh | `NEBOX`, `DASH` | Run the committed POSIX shell script with Nebox `sh` and dash. |
-| necc | `NECC`, `TCC`, `GCC`, `CC` | Compile the same C source to an object; link each object with `CC` and run it outside the timed interval. |
-| nelinker | `NELINKER`, `LD_LLD`, `CC` | Link the same two static ELF objects and check their exit status. |
-| nebuild | `NEBUILD`, `NINJA` | Prime equivalent 2,048-rule graphs, then time an unchanged target and compare its contents. |
+| Nelibc | `NELIBC_BENCH`, `GLIBC_BENCH`, `MUSL_BENCH`, `RUST_MEMMEM` | Search the same alternating 65,536-byte haystack 10,000 times for an absent two-byte needle. C implementations use `memmem`; Rust uses `memchr::memmem::find` 2.8.4. |
+| Nebox | `NEBOX`, `GNU_WC`, `BUSYBOX`, `TOYBOX`, `RUSTBOX`, `UUTILS_WC` | Count the same generated 47,135-line file with `wc -l`; Rustbox's space-padded count is normalized after timing. |
+| nsh | `NEBOX`, `DASH`, `BASH`, `BUSYBOX`, `MKSH` | Run the committed POSIX shell script with all five shells. |
+| necc | `NECC`, `TCC`, `GCC`, `ZIG`, `CC` | Compile the same C source to an object; link each object with `CC` and run it outside the timed interval. |
+| nelinker | `NELINKER`, `LD_LLD`, `LD_BFD`, `LD_GOLD`, `MOLD`, `CC` | Link the same two static ELF objects and check their exit status. |
+| nebuild | `NEBUILD`, `NINJA`, `MAKE`, `TURTLE`, `SAMURAI` | Prime equivalent 2,048-rule graphs, then time an unchanged target and compare its contents. |
 | neboot | `NEBOOT_LAUNCH`, `REFERENCE_BOOT_LAUNCH`, `BOOT_FIXTURE` | Reach the same guest-ready marker using two EFI boot paths with the same firmware, kernel, initramfs and VM settings. |
 | Theseus Init | `THESEUS_LAUNCH`, `OPENRC_LAUNCH`, `BOOT_FIXTURE` | Boot the same guest to a working shell with Theseus or OpenRC as init. |
 | Cascadia | `CASCADIA_WORKFLOW`, `REFERENCE_DEV_WORKFLOW`, `GUEST_FIXTURE` | Boot a fresh developer guest, compile the same Nelua source and run it. |
 | Compiler Studio | `STUDIO_BROWSER`, `REFERENCE_BROWSER` | Build the committed Nelua source to Wasm in the same headless browser and browser C toolchain. |
 
-For Nelibc, compile all three executables from the committed C file. Keep the
-loop count and source identical. The volatile function pointer prevents the C
-compiler from hoisting the search out of the loop. `NELIBC_BENCH` must use the
-standalone Nelibc profile, while the two outside binaries use glibc and musl.
+For Nelibc, compile the three C executables from the committed C file. Keep
+the loop count and source identical. The volatile function pointer prevents the
+C compiler from hoisting the search out of the loop. The Rust fixture uses a
+volatile function-pointer read and `black_box` for the same purpose.
+`NELIBC_BENCH` must use the standalone Nelibc profile, while the other C
+binaries use glibc and musl.
 The standard runtime's startup is included in this process-level case; use the
 existing Nelibc microbenchmarks when isolating only the call itself.
+
+The added Rust binaries came from Rustbox `96246479e9756ef7dbe0a00557c6f9e731ca2582`,
+Rust Coreutils `b11abfd710028f71b078ecd5ae2a6221c368743f`, and
+`turtle-build` 0.5.19. The Rust memory search uses `memchr` 2.8.4 as pinned in
+`fixtures/rust-memmem/Cargo.lock`. Samurai came from
+`b37524dbb762adfd140e5c306fc4b1aa258971bf`. The refreshed necc and
+nebuild binaries use `e880398bf744ef32f54460740c364c60de3aed44` and
+`83f35eebf291dc98f6ee5b382cc3134b75f67d61`, respectively. The benchmark
+host used BusyBox 1.35.0, Toybox 0.8.9, mksh R59 and mold 1.10.1. Public
+manifests bind each run to the exact executable hashes; dated raw directories
+are retained in `/srv/ai/artifacts/nelua-shootouts/20261211/raw` on Bak.
+Nelibc revision `18d978a18faeb31b8cab1a6bfe424ca853559d13` uses an AVX2
+two-byte search for inputs with at least 4,096 candidate positions when both
+the CPU and operating system support YMM registers. Short inputs and SSE2-only
+builds retain the SSE2 path.
+The [matched pre-AVX2 run](../public/nelua/assets/shootouts/20261211/baseline/nelibc-memmem/samples.csv)
+and [final run](../public/nelua/assets/shootouts/20261211/expanded/nelibc-memmem/samples.csv)
+use the same catalog case and host. Their Nelibc medians are 29.885 ms and
+20.105 ms across 11 rounds, respectively; the latter is 1.49× faster.
 
 For neboot, the two launcher paths are executable scripts. Each must create a
 fresh guest from the same `BOOT_FIXTURE` file, wait for the guest-ready marker,

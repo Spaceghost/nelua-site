@@ -1,0 +1,22 @@
+{
+  "case": "nebox-wc",
+  "fastest_outside_ms": 0.673968,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 65,
+    "stdout_sha256": "ac64b488014e5294da166434f1d47f792abb170e003dd6db9432837c57998127"
+  },
+  "medians_ms": {
+    "busybox": 6.289471,
+    "gnu": 0.673968,
+    "nebox": 0.631808,
+    "rustbox": 3.010362,
+    "toybox": 7.698897,
+    "uutils": 0.71703
+  },
+  "nelua_ms": 0.631808,
+  "outside_over_nelua": 1.0667291329011346,
+  "project": "nebox",
+  "rounds": 11,
+  "status": "verified"
+}

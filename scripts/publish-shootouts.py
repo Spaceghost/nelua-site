@@ -38,7 +38,7 @@ def publish(run, catalog, out, provenance):
         seen.add(key)
         assert int(row['exit']) == summary['matching_result']['exit']
         assert row['stdout_sha256'] == summary['matching_result']['stdout_sha256']
-        assert row['stderr_sha256'] == sha(b'')
+        assert row['stderr_sha256'] == sha(participants[pid].get('expected_stderr', '').encode())
         value = float(row['wall_ms'])
         assert math.isfinite(value) and value > 0
         by_participant[pid].append(value)
@@ -55,6 +55,7 @@ def publish(run, catalog, out, provenance):
         'environment': manifest['controlled_environment'],
         'rounds': manifest['rounds'], 'warmups': manifest['warmups'], 'seed': manifest['seed'],
         'fixture': {k: manifest['fixture'][k] for k in ('bytes', 'sha256')},
+        'inputs': manifest.get('inputs', {}),
         'tools': {key: {k: value[k] for k in ('bytes', 'sha256')} for key, value in manifest['bindings'].items()},
         'original_manifest_sha256': sha(original),
         'samples_sha256': sha(samples_bytes),

@@ -1,0 +1,20 @@
+{
+  "case": "necc-object",
+  "fastest_outside_ms": 0.820233,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 7,
+    "stdout_sha256": "28328042c9602a4b71d4dd615bd19feaf47d567cfa0d64da41744539897b5118"
+  },
+  "medians_ms": {
+    "gcc": 14.543609,
+    "necc": 2.250316,
+    "tcc": 0.820233,
+    "zig": 11.809436
+  },
+  "nelua_ms": 2.250316,
+  "outside_over_nelua": 0.3644968084482357,
+  "project": "necc",
+  "rounds": 11,
+  "status": "verified"
+}

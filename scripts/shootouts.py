@@ -74,6 +74,10 @@ def catalog():
         for part in participants:
             if not isinstance(part.get("command"), list) or not part["command"]:
                 raise ValueError(f"{case_id}: each participant needs an argv command")
+            if part.get("normalize_stdout") not in (None, "lstrip_ascii_space"):
+                raise ValueError(f"{case_id}: unsupported stdout normalization")
+            if not isinstance(part.get("expected_stderr", ""), str):
+                raise ValueError(f"{case_id}: expected stderr must be a string")
         declared = set(case.get("bindings", []))
         unknown = tokens(case) - declared - BUILTINS
         if unknown:
@@ -211,6 +215,12 @@ def run_case(case, bindings, out, rounds, warmups, seed):
                 local = {**context, "ROUND": round_name, "ID": part["id"], "OUTPUT": str(output)}
                 result, elapsed = invoke(part["command"], local, timeout, part.get("cwd"), part.get("exit", 0))
                 checked = verify(part, local, timeout, result)
+                if result.stderr.decode("utf-8", "replace") != part.get("expected_stderr", ""):
+                    raise RuntimeError(f"{case['id']}: {part['id']} emitted unexpected stderr")
+                if part.get("normalize_stdout") == "lstrip_ascii_space":
+                    # Rustbox pads wc counts; normalize presentation after timing.
+                    checked = subprocess.CompletedProcess(checked.args, checked.returncode,
+                                                         checked.stdout.lstrip(b" "), checked.stderr)
                 observed = fingerprint(checked)
                 if reference is None:
                     reference = observed

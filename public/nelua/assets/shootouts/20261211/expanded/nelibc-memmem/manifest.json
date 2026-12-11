@@ -1,0 +1,54 @@
+{
+  "case": "nelibc-memmem",
+  "recorded_utc": "2026-12-11T02:58:51.665211+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 494,
+    "sha256": "82e77abdf35e181e0678a5aeac7dc2457ed3da127351f51039907944a8a86858"
+  },
+  "inputs": {
+    "{CASE_DIR}/fixtures/rust-memmem/Cargo.lock": "b307231a35ae2f890bbb2223a72c456fb0a6b961f200c8a1a55a5da9e1384038",
+    "{CASE_DIR}/fixtures/rust-memmem/Cargo.toml": "b30afd7e39ed9484ce4ba29a825b66da5d9f2aac81a9e085abdd2392136e7770",
+    "{CASE_DIR}/fixtures/rust-memmem/src/main.rs": "0e93618e95aec44744b188c2d9c240929970ce4213dc4a79cfd25efc8d59c21b"
+  },
+  "tools": {
+    "GLIBC_BENCH": {
+      "bytes": 16008,
+      "sha256": "9fcb6e346733c8990f8522831f377fdfc367f30052371fa4f206e183a4aac5b0"
+    },
+    "MUSL_BENCH": {
+      "bytes": 37944,
+      "sha256": "1a0912261422bc752b7400d7dfe45b4b3f5c768e59f74c9863fafed8a923dba6"
+    },
+    "NELIBC_BENCH": {
+      "bytes": 1021480,
+      "sha256": "bec88ddf3a702615c9a9e29134a727d98e574abb0251a66aee82c5ef8269eedf"
+    },
+    "RUST_MEMMEM": {
+      "bytes": 573144,
+      "sha256": "7e5f2042f59a7203b1f415ef09d6120f214cb25dbade8d51b5906b5a450fa8d3"
+    }
+  },
+  "original_manifest_sha256": "2f52cd2f64c5561dfbdf77ae61860c572df63c09a20ea03cade6cab02180f1a0",
+  "samples_sha256": "47e2f879d1a225138e49cceb84d4d96ed135825025ed8d8a3cbc18f6d5893e82",
+  "payloads": {
+    "libnelibc-standalone-gcc.a": "ab46de97062e2ac511706a0a5992fa01cb1bffb85ed9601f61b25cc2ec617d69"
+  },
+  "source_revision": "18d978a18faeb31b8cab1a6bfe424ca853559d13"
+}

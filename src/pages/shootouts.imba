@@ -5,6 +5,7 @@ export const description = 'See every Nelua project ranked by slowdown, near par
 
 const cases = JSON.parse(readFileSync('shootouts/catalog.json', 'utf8')).cases
 const results = JSON.parse(readFileSync('src/content/shootout-results.json', 'utf8'))
+const nelibcBaseline = JSON.parse(readFileSync('public/nelua/assets/shootouts/20261211/baseline/nelibc-memmem/summary.json', 'utf8'))
 let observationCount = 0
 for run in results
 	const item = cases.find(do(candidate) candidate.id == run.id)
@@ -87,6 +88,25 @@ def mapOutcome entry
 
 def formattedMs value
 	value.toLocaleString('en-US', { maximumFractionDigits: value >= 100 ? 1 : 3 })
+
+def versusOwn entry, participant
+	if participant.kind == 'nelua'
+		return 'Baseline'
+	const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+	const other = entry.run.summary.medians_ms[participant.id]
+	const factor = Math.max(own, other) / Math.min(own, other)
+	if factor < 1.05
+		return 'Near parity'
+	"{factor.toFixed(2)}× {own < other ? 'faster' : 'slower'}"
+
+def versusClass entry, participant
+	if participant.kind == 'nelua'
+		return 'atlas-state parity'
+	const own = entry.run.summary.medians_ms[entry.run.nelua_id]
+	const other = entry.run.summary.medians_ms[participant.id]
+	if Math.max(own, other) / Math.min(own, other) < 1.05
+		return 'atlas-state parity'
+	own < other ? 'atlas-state nelua-win' : 'atlas-state outside-win'
 
 const ranked = projects.filter(do(entry) entry.run).sort(do(a,b) relative(b) - relative(a))
 const slowerCount = ranked.filter(do(entry) category(entry) == 'slow').length
@@ -211,6 +231,7 @@ export def body
 																	<th scope="col"> 'Role'
 																	<th scope="col"> 'Median'
 																	<th scope="col"> 'Range'
+																	<th scope="col"> 'Nelua vs contender'
 																	<th scope="col"> 'Relative time'
 															<tbody>
 																for participant in item.participants
@@ -220,6 +241,7 @@ export def body
 																		<td> (participant.kind == 'nelua' ? 'Nelua' : 'Outside')
 																		<td className="atlas-number"> "{value.toFixed(3)} ms"
 																		<td className="atlas-number"> "{entry.run.min_ms[participant.id].toFixed(3)}–{entry.run.max_ms[participant.id].toFixed(3)}"
+																		<td className=(versusClass(entry, participant))> versusOwn(entry, participant)
 																		<td>
 																			<meter className=(participant.kind == 'nelua' ? 'nelua' : 'outside') min=0 max=(Math.max(...Object.values(entry.run.summary.medians_ms)) * 1.08) value=value aria-label=(participant.label + ' median milliseconds')>
 												<div className="atlas-level">
@@ -230,6 +252,11 @@ export def body
 														<a href=(entry.run.asset + 'samples.csv') download> 'Download all samples ↓'
 														<a href=(entry.run.asset + 'summary.json') download> 'Summary JSON ↓'
 														<a href=(entry.run.asset + 'manifest.json') download> 'Run manifest ↓'
+														<a href="https://github.com/Spaceghost/nelua-site/blob/main/shootouts/README.md"> 'Methods & tool versions ↗'
+														if item.id == 'nelibc-memmem'
+															<a href="/nelua/assets/shootouts/20261211/baseline/nelibc-memmem/samples.csv" download> 'Before AVX2 samples ↓'
+												if item.id == 'nelibc-memmem'
+													<p className="atlas-subnote"> "Before AVX2, the same Nelibc workload took {nelibcBaseline.medians_ms.nelibc.toFixed(3)} ms. This run took {entry.run.summary.medians_ms.nelibc.toFixed(3)} ms, a {(nelibcBaseline.medians_ms.nelibc / entry.run.summary.medians_ms.nelibc).toFixed(2)}× speedup."
 													<details className="atlas-samples">
 														<summary> "See all {entry.samples.length} observations"
 														<div className="atlas-table-wrap" html:role="region" aria-label=(item.project + ' individual timings') html:tabindex="0">

@@ -1,0 +1,61 @@
+{
+  "case": "nebuild-noop",
+  "recorded_utc": "2026-12-11T02:59:01.814391+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 1145,
+    "sha256": "600ad99301eb06a7b7c033f68c979dc685a8650271a3c5bcd5ad1e851fe98b83"
+  },
+  "inputs": {
+    "{WORK}/make/Makefile": "286fdc8097b551527fe37679517330c8a082fdc76a771a2d5f3a1e8a248c7e3c",
+    "{WORK}/make/source.txt": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736",
+    "{WORK}/nebuild/build.ne": "768bf000a30e6d13abc29f80db0e914e82a8ed99d57aa41fa99861dda7e0b8ff",
+    "{WORK}/nebuild/source.txt": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736",
+    "{WORK}/ninja/build.ninja": "9a2f0dfe2f5f89db24fcb4014bb185ee3a3196d066a28f868bc5461557545965",
+    "{WORK}/ninja/source.txt": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736",
+    "{WORK}/samurai/build.ninja": "9a2f0dfe2f5f89db24fcb4014bb185ee3a3196d066a28f868bc5461557545965",
+    "{WORK}/samurai/source.txt": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736",
+    "{WORK}/turtle/build.ninja": "9a2f0dfe2f5f89db24fcb4014bb185ee3a3196d066a28f868bc5461557545965",
+    "{WORK}/turtle/source.txt": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736"
+  },
+  "tools": {
+    "MAKE": {
+      "bytes": 240280,
+      "sha256": "00b2c2071bf57aa52559a91bf8a4ddcd0fcfd4718da2f83100593a45896c1fec"
+    },
+    "NEBUILD": {
+      "bytes": 932816,
+      "sha256": "3223fef480f7c697fac3f572950bb1983f8d12277c6e8686283c009248597ed2"
+    },
+    "NINJA": {
+      "bytes": 310664,
+      "sha256": "cb1f22b33e58fc69c47728e751b6ff6f5a1d78d60f46d734c02076dc90a78b19"
+    },
+    "SAMURAI": {
+      "bytes": 75608,
+      "sha256": "b4fb12a7fa99ec439d610fed221e31310856caf51fa7778aca6194a14f380c11"
+    },
+    "TURTLE": {
+      "bytes": 3427408,
+      "sha256": "1fae3ca5b6c70165899d23f0fc3d2ab65b47a5ccaaf86ca04a12539d7cd80dca"
+    }
+  },
+  "original_manifest_sha256": "da5bd307532bc98e1ce0b4b5941b5497bdf89a494acbde4e06893102b0e167f1",
+  "samples_sha256": "30d47be05956426af457c0c1036c98b6e00bacd4c2316a02d22cfbd49276a36c"
+}

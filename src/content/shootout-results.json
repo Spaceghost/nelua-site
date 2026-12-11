@@ -35,34 +35,37 @@
   {
     "id": "nelibc-memmem",
     "date": "2026-12-11",
-    "asset": "/nelua/assets/shootouts/20261211/current/nelibc-memmem/",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/nelibc-memmem/",
     "nelua_id": "nelibc",
-    "outside_id": "musl",
+    "outside_id": "rust-memchr",
     "min_ms": {
-      "nelibc": 29.337183,
-      "glibc": 429.699037,
-      "musl": 337.658279
+      "nelibc": 18.371618,
+      "glibc": 428.652659,
+      "musl": 336.689071,
+      "rust-memchr": 18.269314
     },
     "max_ms": {
-      "nelibc": 32.450891,
-      "glibc": 451.668793,
-      "musl": 370.912551
+      "nelibc": 33.516608,
+      "glibc": 458.312794,
+      "musl": 393.402266,
+      "rust-memchr": 31.935943
     },
     "summary": {
       "case": "nelibc-memmem",
-      "fastest_outside_ms": 356.469491,
+      "fastest_outside_ms": 19.461543,
       "matching_result": {
         "exit": 0,
         "stdout_bytes": 2,
         "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
       },
       "medians_ms": {
-        "glibc": 433.165969,
-        "musl": 356.469491,
-        "nelibc": 29.895996
+        "glibc": 432.181909,
+        "musl": 351.415897,
+        "nelibc": 20.105495,
+        "rust-memchr": 19.461543
       },
-      "nelua_ms": 29.895996,
-      "outside_over_nelua": 11.923653287885108,
+      "nelua_ms": 20.105495,
+      "outside_over_nelua": 0.967971343157679,
       "project": "nelibc",
       "rounds": 11,
       "status": "verified"
@@ -70,32 +73,44 @@
   },
   {
     "id": "nebox-wc",
-    "date": "2026-12-10",
-    "asset": "/nelua/assets/shootouts/20261210/full/nebox-wc/",
+    "date": "2026-12-11",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/nebox-wc/",
     "nelua_id": "nebox",
     "outside_id": "gnu",
     "min_ms": {
-      "nebox": 0.505736,
-      "gnu": 0.534279
+      "nebox": 0.501444,
+      "gnu": 0.540547,
+      "busybox": 5.62334,
+      "toybox": 5.922454,
+      "rustbox": 1.818782,
+      "uutils": 0.57968
     },
     "max_ms": {
-      "nebox": 1.885272,
-      "gnu": 1.681503
+      "nebox": 2.844445,
+      "gnu": 2.226489,
+      "busybox": 14.239999,
+      "toybox": 14.59918,
+      "rustbox": 6.940707,
+      "uutils": 3.659827
     },
     "summary": {
       "case": "nebox-wc",
-      "fastest_outside_ms": 0.598528,
+      "fastest_outside_ms": 0.673968,
       "matching_result": {
         "exit": 0,
-        "stdout_bytes": 61,
-        "stdout_sha256": "faf7263e72505ba20eca268e6e70034534cc055796c955a7c7f13b2a74c69264"
+        "stdout_bytes": 65,
+        "stdout_sha256": "ac64b488014e5294da166434f1d47f792abb170e003dd6db9432837c57998127"
       },
       "medians_ms": {
-        "gnu": 0.598528,
-        "nebox": 0.582184
+        "busybox": 6.289471,
+        "gnu": 0.673968,
+        "nebox": 0.631808,
+        "rustbox": 3.010362,
+        "toybox": 7.698897,
+        "uutils": 0.71703
       },
-      "nelua_ms": 0.582184,
-      "outside_over_nelua": 1.0280735987248015,
+      "nelua_ms": 0.631808,
+      "outside_over_nelua": 1.0667291329011346,
       "project": "nebox",
       "rounds": 11,
       "status": "verified"
@@ -103,32 +118,41 @@
   },
   {
     "id": "nsh-catalog",
-    "date": "2026-12-10",
-    "asset": "/nelua/assets/shootouts/20261210/full/nsh-catalog/",
+    "date": "2026-12-11",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/nsh-catalog/",
     "nelua_id": "nsh",
     "outside_id": "dash",
     "min_ms": {
-      "nsh": 1.078791,
-      "dash": 0.720178
+      "nsh": 0.840426,
+      "dash": 0.565763,
+      "bash": 1.127064,
+      "busybox": 0.762149,
+      "mksh": 2.414926
     },
     "max_ms": {
-      "nsh": 4.12572,
-      "dash": 3.918947
+      "nsh": 4.201073,
+      "dash": 3.571866,
+      "bash": 4.744057,
+      "busybox": 2.099034,
+      "mksh": 3.735752
     },
     "summary": {
       "case": "nsh-catalog",
-      "fastest_outside_ms": 0.964103,
+      "fastest_outside_ms": 0.639944,
       "matching_result": {
         "exit": 0,
         "stdout_bytes": 4,
         "stdout_sha256": "a4b3116b2c9879d49feca51c192ebaf0415d79d7b915f5e6db1e75153d63cda9"
       },
       "medians_ms": {
-        "dash": 0.964103,
-        "nsh": 1.604984
+        "bash": 1.520345,
+        "busybox": 0.990521,
+        "dash": 0.639944,
+        "mksh": 2.565283,
+        "nsh": 1.013772
       },
-      "nelua_ms": 1.604984,
-      "outside_over_nelua": 0.6006932156333024,
+      "nelua_ms": 1.013772,
+      "outside_over_nelua": 0.6312504192264139,
       "project": "nsh",
       "rounds": 11,
       "status": "verified"
@@ -136,35 +160,38 @@
   },
   {
     "id": "necc-object",
-    "date": "2026-12-10",
-    "asset": "/nelua/assets/shootouts/20261210/full/necc-object/",
+    "date": "2026-12-11",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/necc-object/",
     "nelua_id": "necc",
     "outside_id": "tcc",
     "min_ms": {
-      "necc": 1.878663,
-      "tcc": 0.769687,
-      "gcc": 13.754572
+      "necc": 2.166431,
+      "tcc": 0.769469,
+      "gcc": 14.041947,
+      "zig": 11.395803
     },
     "max_ms": {
-      "necc": 5.968338,
-      "tcc": 3.869579,
-      "gcc": 25.305554
+      "necc": 36.140661,
+      "tcc": 194.748105,
+      "gcc": 25.382772,
+      "zig": 67.734126
     },
     "summary": {
       "case": "necc-object",
-      "fastest_outside_ms": 0.796965,
+      "fastest_outside_ms": 0.820233,
       "matching_result": {
         "exit": 0,
         "stdout_bytes": 7,
         "stdout_sha256": "28328042c9602a4b71d4dd615bd19feaf47d567cfa0d64da41744539897b5118"
       },
       "medians_ms": {
-        "gcc": 14.162787,
-        "necc": 2.765546,
-        "tcc": 0.796965
+        "gcc": 14.543609,
+        "necc": 2.250316,
+        "tcc": 0.820233,
+        "zig": 11.809436
       },
-      "nelua_ms": 2.765546,
-      "outside_over_nelua": 0.28817636734301294,
+      "nelua_ms": 2.250316,
+      "outside_over_nelua": 0.3644968084482357,
       "project": "necc",
       "rounds": 11,
       "status": "verified"
@@ -172,32 +199,41 @@
   },
   {
     "id": "nelinker-static",
-    "date": "2026-12-10",
-    "asset": "/nelua/assets/shootouts/20261210/full/nelinker-static/",
+    "date": "2026-12-11",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/nelinker-static/",
     "nelua_id": "nelinker",
-    "outside_id": "lld",
+    "outside_id": "gold",
     "min_ms": {
-      "nelinker": 0.318797,
-      "lld": 3.742729
+      "nelinker": 0.340371,
+      "lld": 4.544333,
+      "bfd": 1.410427,
+      "gold": 1.211613,
+      "mold": 3.336752
     },
     "max_ms": {
-      "nelinker": 1.447912,
-      "lld": 7.849852
+      "nelinker": 0.41137,
+      "lld": 17.283225,
+      "bfd": 8.036766,
+      "gold": 5.476712,
+      "mold": 6.275764
     },
     "summary": {
       "case": "nelinker-static",
-      "fastest_outside_ms": 3.854706,
+      "fastest_outside_ms": 1.383913,
       "matching_result": {
         "exit": 42,
         "stdout_bytes": 0,
         "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "medians_ms": {
-        "lld": 3.854706,
-        "nelinker": 0.357276
+        "bfd": 1.624557,
+        "gold": 1.383913,
+        "lld": 5.107775,
+        "mold": 3.899015,
+        "nelinker": 0.362804
       },
-      "nelua_ms": 0.357276,
-      "outside_over_nelua": 10.789154603163942,
+      "nelua_ms": 0.362804,
+      "outside_over_nelua": 3.8144921224683297,
       "project": "nelinker",
       "rounds": 11,
       "status": "verified"
@@ -205,32 +241,41 @@
   },
   {
     "id": "nebuild-noop",
-    "date": "2026-12-10",
-    "asset": "/nelua/assets/shootouts/20261210/full/nebuild-noop/",
+    "date": "2026-12-11",
+    "asset": "/nelua/assets/shootouts/20261211/expanded/nebuild-noop/",
     "nelua_id": "nebuild",
-    "outside_id": "ninja",
+    "outside_id": "samurai",
     "min_ms": {
-      "nebuild": 9.13463,
-      "ninja": 2.759688
+      "nebuild": 1.384515,
+      "ninja": 3.796158,
+      "make": 4.267232,
+      "turtle": 9.347378,
+      "samurai": 3.837463
     },
     "max_ms": {
-      "nebuild": 19.947205,
-      "ninja": 9.068572
+      "nebuild": 5.795668,
+      "ninja": 9.085975,
+      "make": 10.287096,
+      "turtle": 20.151825,
+      "samurai": 4.232598
     },
     "summary": {
       "case": "nebuild-noop",
-      "fastest_outside_ms": 4.003203,
+      "fastest_outside_ms": 3.896835,
       "matching_result": {
         "exit": 0,
         "stdout_bytes": 7,
         "stdout_sha256": "6959b4fff6c9960b2ebbc289573e00e9c7097597e84b3c45759f36fef9778736"
       },
       "medians_ms": {
-        "nebuild": 9.878322,
-        "ninja": 4.003203
+        "make": 4.387404,
+        "nebuild": 1.465188,
+        "ninja": 4.011036,
+        "samurai": 3.896835,
+        "turtle": 9.667335
       },
-      "nelua_ms": 9.878322,
-      "outside_over_nelua": 0.40525131697468453,
+      "nelua_ms": 1.465188,
+      "outside_over_nelua": 2.6596143293556866,
       "project": "nebuild",
       "rounds": 11,
       "status": "verified"

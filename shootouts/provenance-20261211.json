@@ -1,9 +1,9 @@
 {
   "nelibc-memmem": {
     "fixture_sha256": "82e77abdf35e181e0678a5aeac7dc2457ed3da127351f51039907944a8a86858",
-    "source_revision": "167bab48cb62ebb7937912dd476ac716a86c3807",
+    "source_revision": "18d978a18faeb31b8cab1a6bfe424ca853559d13",
     "payloads": {
-      "libnelibc-standalone-gcc.a": "d59706e14cb3d25138f7e137fd8a8fe6b04026565e216d7f7e024d88d8072149"
+      "libnelibc-standalone-gcc.a": "ab46de97062e2ac511706a0a5992fa01cb1bffb85ed9601f61b25cc2ec617d69"
     }
   }
 }

@@ -1,0 +1,56 @@
+{
+  "case": "nelinker-static",
+  "recorded_utc": "2026-12-11T01:57:09.635724+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 79,
+    "sha256": "6b4d94c6136f17c0092bfae90ab8885758495ce7e5d218c5e68038eaf8e0de06"
+  },
+  "inputs": {
+    "{CASE_DIR}/fixtures/link-answer.s": "adefb861a36f3049996055cb94595f31147cedfe9dfa018af36bd4aae1ba8211"
+  },
+  "tools": {
+    "CC": {
+      "bytes": 1301496,
+      "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8"
+    },
+    "LD_BFD": {
+      "bytes": 1336592,
+      "sha256": "f6d71a1bcd45764550a42dfaa179bc43b63ee879ec6f875bfd39fca013515da7"
+    },
+    "LD_GOLD": {
+      "bytes": 3138240,
+      "sha256": "7eb4c269b2b58f8acc4e1ec302e1217926a48e3c8aa39ac9e91c90a1d23741c3"
+    },
+    "LD_LLD": {
+      "bytes": 40,
+      "sha256": "68040736b81253b3b68ada2fffbb303bc7ea4c01e72f63e031d96f353e1eb653"
+    },
+    "MOLD": {
+      "bytes": 18043048,
+      "sha256": "f85b0102cabeaee34b76ab195aacfa9ff9442d670948c88f6f353dd666ea5b64"
+    },
+    "NELINKER": {
+      "bytes": 1140199,
+      "sha256": "12c817c2f1a093b347cc6b47da6a96465741a8a199cc79b8eec35fd2a8859e8d"
+    }
+  },
+  "original_manifest_sha256": "7264603c9d63da8d0d26c4cd4d1cec86b7e84a123e9737c462793614f6c40b95",
+  "samples_sha256": "4cf439ac7f918bed48742640a91c79eaeda338d786be16d7f59a5821aa3178bf"
+}

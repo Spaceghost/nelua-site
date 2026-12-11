@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import statistics
 from pathlib import Path
 
@@ -64,6 +65,9 @@ def publish(run, catalog, out, provenance):
         assert all(len(digest) == 64 and all(ch in '0123456789abcdef' for ch in digest)
                    for digest in extra['payloads'].values())
         public_manifest['payloads'] = extra['payloads']
+        if 'source_revision' in extra:
+            assert re.fullmatch(r'[0-9a-f]{40}', extra['source_revision'])
+            public_manifest['source_revision'] = extra['source_revision']
     dest = out / case_id
     dest.mkdir(parents=True, exist_ok=True)
     (dest / 'samples.csv').write_bytes(samples_bytes)
@@ -82,10 +86,19 @@ def main():
     parser.add_argument('--run', type=Path, action='append', required=True)
     parser.add_argument('--out', type=Path, default=Path('public/nelua/assets/shootouts/20261210/full'))
     parser.add_argument('--provenance', type=Path, help='optional case payload hashes, bound to fixture SHA-256')
+    parser.add_argument('--merge-existing', action='store_true', help='replace only the supplied case results')
     args = parser.parse_args()
     catalog = {case['id']: case for case in json.loads(Path('shootouts/catalog.json').read_text())['cases']}
     provenance = json.loads(args.provenance.read_text()) if args.provenance else {}
-    results = [publish(run, catalog, args.out, provenance) for run in args.run]
+    fresh = [publish(run, catalog, args.out, provenance) for run in args.run]
+    assert len({result['id'] for result in fresh}) == len(fresh)
+    if args.merge_existing:
+        prior = json.loads(Path('src/content/shootout-results.json').read_text())
+        combined = {result['id']: result for result in prior}
+        combined.update({result['id']: result for result in fresh})
+        results = [combined[case_id] for case_id in catalog if case_id in combined]
+    else:
+        results = fresh
     assert len({result['id'] for result in results}) == len(results)
     Path('src/content/shootout-results.json').write_text(json.dumps(results, indent=2) + '\n')
     print(f'Published {len(results)} verified shootouts to {args.out}')

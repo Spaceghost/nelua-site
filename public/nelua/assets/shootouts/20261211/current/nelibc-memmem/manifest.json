@@ -1,0 +1,45 @@
+{
+  "case": "nelibc-memmem",
+  "recorded_utc": "2026-12-11T01:44:13.905517+00:00",
+  "host": {
+    "cpu": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "machine": "x86_64",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "affinity": [
+      5
+    ]
+  },
+  "environment": {
+    "CCACHE_DISABLE": "1",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "rounds": 11,
+  "warmups": 1,
+  "seed": 0,
+  "fixture": {
+    "bytes": 494,
+    "sha256": "82e77abdf35e181e0678a5aeac7dc2457ed3da127351f51039907944a8a86858"
+  },
+  "tools": {
+    "GLIBC_BENCH": {
+      "bytes": 16008,
+      "sha256": "9fcb6e346733c8990f8522831f377fdfc367f30052371fa4f206e183a4aac5b0"
+    },
+    "MUSL_BENCH": {
+      "bytes": 37944,
+      "sha256": "1a0912261422bc752b7400d7dfe45b4b3f5c768e59f74c9863fafed8a923dba6"
+    },
+    "NELIBC_BENCH": {
+      "bytes": 1021432,
+      "sha256": "f574df88f4264db98a560a3eba8098721f07ac43f6e1de588e3ea9840de88155"
+    }
+  },
+  "original_manifest_sha256": "4a81c78e7b246bb97629d5f144af7c78bd15df9c487a964ff382c64b934fb2c1",
+  "samples_sha256": "3e685d9f2a69229216d0f15204e0eb039cc6d47fbc42f1ab480aeba9252b8d45",
+  "payloads": {
+    "libnelibc-standalone-gcc.a": "d59706e14cb3d25138f7e137fd8a8fe6b04026565e216d7f7e024d88d8072149"
+  },
+  "source_revision": "167bab48cb62ebb7937912dd476ac716a86c3807"
+}

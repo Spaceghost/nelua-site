@@ -10,10 +10,18 @@ const ptySamples = readFileSync('public/nelua/assets/nelibc-pty-helper-20261211.
 	const [profile, name, sample, ns] = line.split(',')
 	{ profile, name, ns: Number(ns) })
 const ptyFunctions = ['posix_openpt', 'grantpt', 'unlockpt', 'ptsname_r', 'ptsname']
+const ptyBridgeSamples = readFileSync('public/nelua/assets/nelibc-pty-bridge-20261211.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(do(line)
+	const [profile, name, sample, ns] = line.split(',')
+	{ profile, name, ns: Number(ns) })
 def ptyMedian profile, name
 	const values = ptySamples.filter(do(row) row.profile == profile && row.name == name).map(do(row) row.ns).sort(do(a,b) a - b)
 	if values.length != 5 || values.some(do(value) !Number.isFinite(value))
 		throw new Error("Incomplete pseudo-terminal shootout: {profile}/{name}")
+	values[2]
+def ptyBridgeMedian profile, name
+	const values = ptyBridgeSamples.filter(do(row) row.profile == profile && row.name == name).map(do(row) row.ns).sort(do(a,b) a - b)
+	if values.length != 5 || values.some(do(value) !Number.isFinite(value))
+		throw new Error("Incomplete pseudo-terminal bridge shootout: {profile}/{name}")
 	values[2]
 let observationCount = 0
 for run in results
@@ -291,6 +299,33 @@ export def body
 															<a href="/nelua/assets/nelibc-pty-helper-20261211.csv" download> 'All six profiles and raw samples ↓'
 															<a href="/nelua/assets/nelibc-pty-helper-20261211.md" download> 'Method and summary ↓'
 															<a href="https://github.com/Spaceghost/nelibc/commit/8752e751828e5d05263a28191626fc5a3bd8502b"> 'Source and probe ↗'
+													<details className="atlas-samples" id="nelibc-pty-bridge">
+														<summary> 'Pseudo-terminal bridge · openpty and ttyname_r'
+														<p> 'Separate 11 December 2026 timings on Bak, pinned to CPU 0. Each of five samples calls ttyname_r 20,000 times on a live slave, or calls openpty and closes both returned descriptors 3,000 times. Relative time is Nelibc ÷ host libc; below 1× is faster. These timings cannot be compared with the process wall times above or with the helper table because the workloads differ.'
+														<div className="atlas-table-wrap" html:role="region" aria-label="Nelibc pseudo-terminal bridge timings" html:tabindex="0">
+															<table className="atlas-comparison">
+																<thead>
+																	<tr>
+																			<th scope="col"> 'Function'
+																			<th scope="col"> 'Libc'
+																			<th scope="col"> 'Host ns'
+																			<th scope="col"> 'Nelibc ns'
+																			<th scope="col"> 'Relative time'
+																<tbody>
+																	for fn in ['ttyname_r', 'openpty']
+																		for pair in [['glibc', 'host-gcc', 'nelibc-gcc'], ['musl', 'host-musl', 'nelibc-musl']]
+																			const host = ptyBridgeMedian(pair[1], fn)
+																			const own = ptyBridgeMedian(pair[2], fn)
+																			<tr>
+																				<th scope="row"><code> fn
+																				<td> pair[0]
+																				<td className="atlas-number"> host.toFixed(2)
+																				<td className="atlas-number"> own.toFixed(2)
+																				<td className="atlas-number"> "{(own / host).toFixed(2)}×"
+														<div className="atlas-downloads">
+															<a href="/nelua/assets/nelibc-pty-bridge-20261211.csv" download> 'All six profiles and raw samples ↓'
+															<a href="/nelua/assets/nelibc-pty-bridge-20261211.md" download> 'Method and summary ↓'
+															<a href="https://github.com/Spaceghost/nelibc/commit/5acca781fd922c831c82d1d3e66fca882a0ad912"> 'Source and probe ↗'
 													<details className="atlas-samples">
 														<summary> "See all {entry.samples.length} observations"
 														<div className="atlas-table-wrap" html:role="region" aria-label=(item.project + ' individual timings') html:tabindex="0">

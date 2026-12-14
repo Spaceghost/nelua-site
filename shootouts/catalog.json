@@ -216,7 +216,12 @@
         "DASH",
         "BASH",
         "BUSYBOX",
-        "MKSH"
+        "MKSH",
+        "TOYBOX",
+        "KSH93",
+        "ZSH",
+        "YASH",
+        "POSH"
       ],
       "fixture": "{CASE_DIR}/fixtures/shell-catalog.sh",
       "timeout_s": 15,
@@ -228,7 +233,7 @@
           "kind": "nelua",
           "command": [
             "{NEBOX}",
-            "sh",
+            "nsh",
             "{FIXTURE}"
           ]
         },
@@ -247,6 +252,7 @@
           "kind": "outside",
           "command": [
             "{BASH}",
+            "--posix",
             "{FIXTURE}"
           ]
         },
@@ -268,7 +274,34 @@
             "{MKSH}",
             "{FIXTURE}"
           ]
-        }
+        },
+        { "id": "toybox", "label": "Toybox sh", "kind": "outside", "command": ["{TOYBOX}", "sh", "{FIXTURE}"] },
+        { "id": "ksh93", "label": "ksh93", "kind": "outside", "command": ["{KSH93}", "{FIXTURE}"] },
+        { "id": "zsh", "label": "zsh (sh mode)", "kind": "outside", "command": ["{ZSH}", "--emulate", "sh", "{FIXTURE}"] },
+        { "id": "yash", "label": "Yash (POSIX mode)", "kind": "outside", "command": ["{YASH}", "--posix", "{FIXTURE}"] },
+        { "id": "posh", "label": "posh", "kind": "outside", "command": ["{POSH}", "{FIXTURE}"] }
+      ]
+    },
+    {
+      "id": "nsh-counter",
+      "project": "nsh",
+      "title": "Count to 2,000 with a POSIX while loop",
+      "bindings": ["NEBOX", "DASH", "BASH", "BUSYBOX", "MKSH", "TOYBOX", "KSH93", "ZSH", "YASH", "POSH", "RUSTBOX"],
+      "fixture": "{CASE_DIR}/fixtures/shell-counter.sh",
+      "timeout_s": 15,
+      "expected_stdout": "2000\n",
+      "participants": [
+        { "id": "nsh", "label": "Nebox nsh", "kind": "nelua", "command": ["{NEBOX}", "nsh", "{FIXTURE}"] },
+        { "id": "dash", "label": "Debian dash", "kind": "outside", "command": ["{DASH}", "{FIXTURE}"] },
+        { "id": "bash", "label": "GNU Bash", "kind": "outside", "command": ["{BASH}", "--posix", "{FIXTURE}"] },
+        { "id": "busybox", "label": "BusyBox ash", "kind": "outside", "command": ["{BUSYBOX}", "ash", "{FIXTURE}"] },
+        { "id": "mksh", "label": "mksh", "kind": "outside", "command": ["{MKSH}", "{FIXTURE}"] },
+        { "id": "toybox", "label": "Toybox sh", "kind": "outside", "command": ["{TOYBOX}", "sh", "{FIXTURE}"] },
+        { "id": "ksh93", "label": "ksh93", "kind": "outside", "command": ["{KSH93}", "{FIXTURE}"] },
+        { "id": "zsh", "label": "zsh (sh mode)", "kind": "outside", "command": ["{ZSH}", "--emulate", "sh", "{FIXTURE}"] },
+        { "id": "yash", "label": "Yash (POSIX mode)", "kind": "outside", "command": ["{YASH}", "--posix", "{FIXTURE}"] },
+        { "id": "posh", "label": "posh", "kind": "outside", "command": ["{POSH}", "{FIXTURE}"] },
+        { "id": "rustbox", "label": "RustBox sh", "kind": "outside", "command": ["{RUSTBOX}", "sh", "{FIXTURE}"] }
       ]
     },
     {

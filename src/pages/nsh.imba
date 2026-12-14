@@ -36,8 +36,8 @@ export def body
 				<span> "recorded 2026-11-07"
 		<div className="page-details">
 			<h2 className="section" id="shell-loops"> "A 2,000-iteration shell loop"
-			<p> "On 14 December 2026, nsh counted to 2,000 in 2.35 ms, down from 9.31 ms on the previous build. It had the lowest median of eleven shells. Dash took 3.22 ms, BusyBox ash 3.38 ms, GNU Bash 7.40 ms, Toybox sh 22.82 ms and RustBox sh 41.10 ms. Each process started fresh, ran the script and printed its answer."
-			<p> "The shorter catalog also exercises case patterns, variable lengths and arithmetic. Ten shells printed the expected total of 336. The nsh median was 0.766 ms, BusyBox ash 0.835 ms and GNU Bash 1.681 ms. RustBox exited on the catalog script."
+			<p> "On 14 December 2026, nsh counted to 2,000 in 2.344 ms, down from 9.31 ms on the previous build. It had the lowest median of eleven shells. Dash took 3.239 ms, BusyBox ash 3.352 ms, GNU Bash 7.388 ms, Toybox sh 22.798 ms and RustBox sh 43.316 ms. Each process started fresh, ran the script and printed its answer."
+			<p> "The shorter catalog also exercises case patterns, variable lengths and arithmetic. Ten shells printed the expected total of 336. The nsh median was 0.790 ms, BusyBox ash 0.847 ms and GNU Bash 1.708 ms. RustBox exited on the catalog script."
 			<p> "Both builds used the same compiler and libc on one pinned i7-9700K core. The shell now reuses parsed assignment boundaries and expands common quoted variables and arithmetic assignments without building temporary field buffers."
 			<p className="upstream-links">
 				<a href="/nelua/shootouts/#nsh-counter"> "All eleven counter timings"

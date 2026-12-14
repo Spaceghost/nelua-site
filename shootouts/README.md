@@ -26,7 +26,7 @@ The Debian shell packages were bash 5.2.15-2+b13, dash 0.5.12-2, ksh93u+m 1.0.4-
 
 On one i7-9700K core in a Debian bookworm x86-64 container, each case used two warmups per contender and a whole number of order rotations. The counter used 22 rounds, the catalog 20 and `wc` 24. The shell fixtures were executed from files in fresh processes with a temporary home directory, `HISTFILE=/dev/null` and a shared C locale. Linux pidfds report process exit as it occurs. Earlier runs used Python's timed wait, which can add a polling interval. The runner records the method and the comparison script checks it before reporting trends.
 
-Raw samples and manifests for the baseline and candidate are in `public/nelua/assets/shootouts/20261214/`. To replay, bind the executables listed for each case in `catalog.json`, pin the runner to one CPU with `taskset`, and pass `--warmups 2` and the corresponding `--rounds` value. [Dated runner and fixtures](https://github.com/Spaceghost/nelua-site/tree/0c5860bc6cdfa966c9af29fc81ebf73fae9fd48e/shootouts)
+The final 6b5535b build includes mountpoint. Its rerun is in the 6b5535b directory. The current directory preserves the earlier 2598c06 measurements. Raw samples and manifests for the baseline and both candidates are in `public/nelua/assets/shootouts/20261214/`. To replay, bind the executables listed for each case in `catalog.json`, pin the runner to one CPU with `taskset`, and pass `--warmups 2` and the corresponding `--rounds` value. [Dated runner and fixtures](https://github.com/Spaceghost/nelua-site/tree/0c5860bc6cdfa966c9af29fc81ebf73fae9fd48e/shootouts)
 
 ## Run a case
 

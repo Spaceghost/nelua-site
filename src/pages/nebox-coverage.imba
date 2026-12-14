@@ -20,7 +20,7 @@ export def body source
 						<dd> item.count
 			<p className="coverage-evidence">
 				'Verified 14 December 2026 · '
-				<a href="https://github.com/Spaceghost/nebox/commit/2598c0624ab2a70d04a32cd3f553f75b22008557"> 'Nebox 2598c06'
+				<a href="https://github.com/Spaceghost/nebox/commit/6b5535b2a56b55cf0c103784ec1e09599a260622"> 'Nebox 6b5535b'
 				' · '
 				<a href="/nelua/nebox/applet-coverage.txt"> 'Plain text'
 		<section aria-labelledby="commands">

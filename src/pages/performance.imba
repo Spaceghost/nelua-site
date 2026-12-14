@@ -19,7 +19,7 @@ export def body comparison
 	<div className="overview">
 		<section className="overview-section" aria-labelledby="shell-loop-comparison">
 			<h2 id="shell-loop-comparison"> 'Shell loops and line counting'
-			<p className="bench-intro"> 'On 14 December 2026, nsh finished a 2,000-iteration counter in 2.35 ms, ahead of all ten other shells tested. The same Nebox binary counted 47,135 lines in 0.741 ms. GNU wc took 0.765 ms, a 3.3% gap between medians.'
+			<p className="bench-intro"> 'On 14 December 2026, nsh finished a 2,000-iteration counter in 2.344 ms, ahead of all ten other shells tested. The same Nebox binary counted 47,135 lines in 0.770 ms. GNU wc took 0.747 ms. An earlier build had a narrow lead on the same input, so the order changed between runs.'
 			<div className="bench-sources">
 				<a href="/nelua/nebox/nsh/#shell-loops"> 'What changed in nsh'
 				<a href="/nelua/shootouts/#nsh-counter"> 'Compare the shells'

@@ -73,88 +73,163 @@
   },
   {
     "id": "nebox-wc",
-    "date": "2026-12-11",
-    "asset": "/nelua/assets/shootouts/20261211/expanded/nebox-wc/",
+    "date": "2026-12-14",
+    "asset": "/nelua/assets/shootouts/20261214/current/nebox-wc/",
     "nelua_id": "nebox",
     "outside_id": "gnu",
     "min_ms": {
-      "nebox": 0.501444,
-      "gnu": 0.540547,
-      "busybox": 5.62334,
-      "toybox": 5.922454,
-      "rustbox": 1.818782,
-      "uutils": 0.57968
+      "nebox": 0.708636,
+      "gnu": 0.713581,
+      "busybox": 3.727881,
+      "toybox": 4.203169,
+      "rustbox": 2.242087,
+      "uutils": 1.894089
     },
     "max_ms": {
-      "nebox": 2.844445,
-      "gnu": 2.226489,
-      "busybox": 14.239999,
-      "toybox": 14.59918,
-      "rustbox": 6.940707,
-      "uutils": 3.659827
+      "nebox": 0.839906,
+      "gnu": 0.862116,
+      "busybox": 3.951459,
+      "toybox": 4.460137,
+      "rustbox": 2.803301,
+      "uutils": 2.281083
     },
     "summary": {
       "case": "nebox-wc",
-      "fastest_outside_ms": 0.673968,
+      "fastest_outside_ms": 0.7651465,
       "matching_result": {
         "exit": 0,
-        "stdout_bytes": 65,
-        "stdout_sha256": "ac64b488014e5294da166434f1d47f792abb170e003dd6db9432837c57998127"
+        "stdout_bytes": 70,
+        "stdout_sha256": "ddce80eac9fd031e5b6ee7297c7d55cd4b94f5cd892e042c870ab0dc2a014e6f"
       },
       "medians_ms": {
-        "busybox": 6.289471,
-        "gnu": 0.673968,
-        "nebox": 0.631808,
-        "rustbox": 3.010362,
-        "toybox": 7.698897,
-        "uutils": 0.71703
+        "busybox": 3.7747580000000003,
+        "gnu": 0.7651465,
+        "nebox": 0.7407645,
+        "rustbox": 2.307635,
+        "toybox": 4.297279,
+        "uutils": 1.9859680000000002
       },
-      "nelua_ms": 0.631808,
-      "outside_over_nelua": 1.0667291329011346,
+      "nelua_ms": 0.7407645,
+      "outside_over_nelua": 1.0329146442627852,
       "project": "nebox",
-      "rounds": 11,
+      "rounds": 24,
       "status": "verified"
     }
   },
   {
     "id": "nsh-catalog",
-    "date": "2026-12-11",
-    "asset": "/nelua/assets/shootouts/20261211/expanded/nsh-catalog/",
+    "date": "2026-12-14",
+    "asset": "/nelua/assets/shootouts/20261214/current/nsh-catalog/",
     "nelua_id": "nsh",
-    "outside_id": "dash",
+    "outside_id": "busybox",
     "min_ms": {
-      "nsh": 0.840426,
-      "dash": 0.565763,
-      "bash": 1.127064,
-      "busybox": 0.762149,
-      "mksh": 2.414926
+      "nsh": 0.744982,
+      "dash": 0.820232,
+      "bash": 1.63196,
+      "busybox": 0.80174,
+      "mksh": 1.869198,
+      "toybox": 2.499221,
+      "ksh93": 1.435564,
+      "zsh": 1.70361,
+      "yash": 1.93388,
+      "posh": 1.717405
     },
     "max_ms": {
-      "nsh": 4.201073,
-      "dash": 3.571866,
-      "bash": 4.744057,
-      "busybox": 2.099034,
-      "mksh": 3.735752
+      "nsh": 0.931248,
+      "dash": 1.293084,
+      "bash": 1.911451,
+      "busybox": 0.934408,
+      "mksh": 2.240332,
+      "toybox": 2.806937,
+      "ksh93": 1.808157,
+      "zsh": 2.122245,
+      "yash": 2.11967,
+      "posh": 1.939405
     },
     "summary": {
       "case": "nsh-catalog",
-      "fastest_outside_ms": 0.639944,
+      "fastest_outside_ms": 0.8352809999999999,
       "matching_result": {
         "exit": 0,
         "stdout_bytes": 4,
         "stdout_sha256": "a4b3116b2c9879d49feca51c192ebaf0415d79d7b915f5e6db1e75153d63cda9"
       },
       "medians_ms": {
-        "bash": 1.520345,
-        "busybox": 0.990521,
-        "dash": 0.639944,
-        "mksh": 2.565283,
-        "nsh": 1.013772
+        "bash": 1.681144,
+        "busybox": 0.8352809999999999,
+        "dash": 0.8507305000000001,
+        "ksh93": 1.525232,
+        "mksh": 1.929094,
+        "nsh": 0.765817,
+        "posh": 1.7685825,
+        "toybox": 2.5722905000000003,
+        "yash": 1.98634,
+        "zsh": 1.772576
       },
-      "nelua_ms": 1.013772,
-      "outside_over_nelua": 0.6312504192264139,
+      "nelua_ms": 0.765817,
+      "outside_over_nelua": 1.090705743016935,
       "project": "nsh",
-      "rounds": 11,
+      "rounds": 20,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "nsh-counter",
+    "date": "2026-12-14",
+    "asset": "/nelua/assets/shootouts/20261214/current/nsh-counter/",
+    "nelua_id": "nsh",
+    "outside_id": "dash",
+    "min_ms": {
+      "nsh": 2.301898,
+      "dash": 3.165847,
+      "bash": 7.121927,
+      "busybox": 3.305488,
+      "mksh": 6.863614,
+      "toybox": 22.60452,
+      "ksh93": 3.576743,
+      "zsh": 7.354008,
+      "yash": 15.703444,
+      "posh": 6.581539,
+      "rustbox": 40.385966
+    },
+    "max_ms": {
+      "nsh": 2.534068,
+      "dash": 3.516612,
+      "bash": 10.33804,
+      "busybox": 3.83265,
+      "mksh": 7.435518,
+      "toybox": 24.457046,
+      "ksh93": 3.863972,
+      "zsh": 9.094469,
+      "yash": 17.797045,
+      "posh": 7.032773,
+      "rustbox": 46.497572
+    },
+    "summary": {
+      "case": "nsh-counter",
+      "fastest_outside_ms": 3.2244405,
+      "matching_result": {
+        "exit": 0,
+        "stdout_bytes": 5,
+        "stdout_sha256": "1d8fa3c8ab49d50b30fccbbd901735d5896a5d7959a5ad7ccecb79c1c849cc66"
+      },
+      "medians_ms": {
+        "bash": 7.39563,
+        "busybox": 3.375927,
+        "dash": 3.2244405,
+        "ksh93": 3.6759165,
+        "mksh": 7.099803,
+        "nsh": 2.352145,
+        "posh": 6.7356750000000005,
+        "rustbox": 41.096369499999994,
+        "toybox": 22.817576,
+        "yash": 16.056362,
+        "zsh": 7.534509
+      },
+      "nelua_ms": 2.352145,
+      "outside_over_nelua": 1.3708510742322433,
+      "project": "nsh",
+      "rounds": 22,
       "status": "verified"
     }
   },

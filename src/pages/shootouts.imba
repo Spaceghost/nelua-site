@@ -199,7 +199,7 @@ export def body
 				<section className="atlas-reading" aria-labelledby="read-heading">
 					<p className="eyebrow"> 'Start here'
 					<h2 id="read-heading"> 'A result in context'
-					<p> 'Every comparison uses the same task and input for its contenders. The reported time is the median process wall time from 11 rounds after one warmup. Lower is faster. Small gaps are shown as near parity. Each result links to every timed observation and a manifest of the host, environment, input and tool hashes.'
+					<p> 'Each contender runs the same task and input. Times are median process wall times. Lower is faster. The round count, individual timings and run manifest are available with each result.'
 					<p> 'Earlier November measurements appear below the current shootouts on the combined performance page. Their dates, hosts and workloads remain attached to each result.'
 				for group in groups
 					<section className="atlas-group" id=group.id aria-label=group.title>
@@ -262,7 +262,7 @@ export def body
 												<div className="atlas-level">
 													<p className="eyebrow"> '03 / Evidence'
 													<h3> 'Inspect the run'
-													<p> "The {entry.manifest.host.cpu} host used one warmup and {entry.run.summary.rounds} alternating-order rounds with LC_ALL=C, TZ=UTC and ccache disabled. The public manifest contains tool and fixture SHA-256 hashes, with local paths removed."
+													<p> "The {entry.manifest.host.cpu} host used {entry.manifest.warmups} warmup {entry.manifest.warmups == 1 ? 'round' : 'rounds'} and {entry.run.summary.rounds} alternating-order rounds with LC_ALL=C, TZ=UTC and ccache disabled. The public manifest contains tool and fixture SHA-256 hashes, with local paths removed."
 													<div className="atlas-downloads">
 														<a href=(entry.run.asset + 'samples.csv') download> 'Download all samples ↓'
 														<a href=(entry.run.asset + 'summary.json') download> 'Summary JSON ↓'
@@ -356,7 +356,7 @@ export def body
 					<h2 id="method-heading"> 'How the atlas stays honest'
 					<ol>
 						<li> 'Pin the same fixture and host for both contenders, and record executable hashes.'
-						<li> 'Warm up once, rotate execution order, and measure each process in 11 rounds.'
+						<li> 'Warm up each contender, then rotate execution order across the measured rounds.'
 						<li> 'Require matching output and expected exit status before calculating medians.'
 						<li> 'Publish the samples, summary and path-free manifest alongside the visual result.'
 					<p>

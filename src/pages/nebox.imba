@@ -1,13 +1,19 @@
+import { readFileSync } from 'node:fs'
+
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
-export const description = 'Nebox is a native Nelua userland. Browse its 138 standalone applets, try its shell, and check command coverage against BusyBox and Toybox.'
+export const description = 'Nebox is a native Nelua userland. Browse its 145 standalone applets, try its shell, and check command coverage against BusyBox and Toybox.'
+
+const multicallAsset = '/nelua/assets/shootouts/20261214/multicall.json'
+const multicall = JSON.parse(readFileSync('public' + multicallAsset, 'utf8'))
+const contenders = ['nebox', 'gnu', 'busybox', 'toybox', 'rustbox']
 
 const groups = [
-	{ range: '[ – C', names: '[ arch awk b2sum base32 base64 basenc basename cat chgrp chmod chown chroot cksum clear cmp comm cp csplit cut' }
-	{ range: 'D – G', names: 'date dd df diff dir dircolors dirname dnsdomainname domainname du echo egrep env expand expr factor false fgrep find fmt fold free fsync grep groups gunzip gzip' }
+	{ range: '[ – C', names: '[ arch awk b2sum base32 base64 basenc basename cat chgrp chmod chown chroot cksum clear cmp comm cp crc32 crond csplit cut' }
+	{ range: 'D – G', names: 'date dd df diff dir dircolors dirname dnsdomainname domainname dos2unix du echo egrep env expand expr factor false fgrep find fmt fold free fsync getty grep groups gunzip gzip' }
 	{ range: 'H – M', names: 'hd head hexdump hostid hostname id install join kill link ln logname ls lsmod mcookie md5sum mkdir mkfifo mknod mktemp mount mv' }
-	{ range: 'N – R', names: 'nice nisdomainname nl nohup nproc nsh od paste patch pathchk pidof pinky printenv printf pwd pwdx readlink realpath rev rm rmdir' }
-	{ range: 'S – T', names: 'sed seq setsid sh sha1sum sha224sum sha256sum sha384sum sha512sum shuf sleep sort split stat strings sum sync tac tail tar tee test timeout touch tr true truncate tsort tty ttysize' }
-	{ range: 'U – Z', names: 'umount uname unexpand uniq unlink uptime users usleep uuidgen vdir wc which who whoami xargs yes ypdomainname zcat' }
+	{ range: 'N – R', names: 'nice nisdomainname nl nohup nproc nsh od paste patch pathchk pidof pinky printenv printf pwd pwdx readlink realpath rev rm rmdir run-parts' }
+	{ range: 'S – T', names: 'sed seq setsid sh sha1sum sha224sum sha256sum sha384sum sha512sum shuf sleep sort split stat strings sum sync syslogd tac tail tar tee test timeout touch tr true truncate tsort tty ttysize' }
+	{ range: 'U – Z', names: 'umount uname unexpand uniq unix2dos unlink uptime users usleep uuidgen vdir wc which who whoami xargs yes ypdomainname zcat' }
 ]
 
 export def body
@@ -21,7 +27,7 @@ export def body
 				<h1> 'nebox'
 				<p className="ng-intro"> 'A Unix toolbox written in Nelua.'
 				<p className="ng-deck">
-					'One static x86-64 binary carries 138 executable applets, including a POSIX shell. Pass a command to '
+					'One static x86-64 binary carries 145 executable applets, including a POSIX shell. Pass a command to '
 					<code> 'nebox'
 					' or run it through a link named after the applet.'
 				<nav className="ng-actions" aria-label="Explore Nebox">
@@ -34,34 +40,34 @@ export def body
 				<pre>
 					<code>
 						<span className="ng-command"> "$ nebox --list | nebox wc -l\n"
-						<span className="ng-output"> "138\n\n"
+						<span className="ng-output"> "145\n\n"
 						<span className="ng-command"> "$ nebox sh -c 'command -v cd'\n"
 						<span className="ng-output"> "cd"
 		<section className="ng-section ng-coverage" aria-labelledby="applet-coverage">
 			<div className="ng-section-head">
 				<h2 id="applet-coverage"> 'BusyBox and Toybox coverage'
 				<p className="ng-revision">
-					<time datetime="2026-11-21"> 'Verified 2026-11-21'
+					<time datetime="2026-12-14"> 'Verified 2026-12-14'
 					' · '
-					<code> 'b948bce'
+					<code> '2598c06'
 			<div className="ng-meter-panel">
 				<div className="ng-reading">
 					<div className="ng-number">
-						<strong> '148'
+						<strong> '155'
 						<span> ' / 524'
 					<p> 'upstream command names covered'
 				<div className="ng-breakdown">
-					<meter min="0" max="524" value="148" aria-label="Upstream command names covered"> '148 of 524'
+					<meter min="0" max="524" value="155" aria-label="Upstream command names covered"> '155 of 524'
 					<dl>
 						<div>
 							<dt> 'Executables'
-							<dd> '126'
+							<dd> '133'
 						<div>
 							<dt> 'Shell builtins'
 							<dd> '22'
 						<div>
 							<dt> 'Still missing'
-							<dd> '376'
+							<dd> '369'
 			<div className="ng-coverage-note">
 				<p>
 					'The catalog combines BusyBox 1.38.0 and Toybox 0.8.15. A name counts when Nebox supports each way upstream invokes it. The check reads '
@@ -77,7 +83,7 @@ export def body
 				<h2 id="applets"> 'Standalone applets'
 				<code className="ng-invocation"> 'nebox --list'
 			<p className="ng-copy">
-				'The standalone build lists 138 commands, including 12 outside the two upstream catalogs. Use '
+				'The standalone build lists 145 commands, including 12 outside the two upstream catalogs. Use '
 				<code> 'nebox --install [-s] DIR'
 				' to create a link for each applet.'
 			<div className="ng-directory">
@@ -89,15 +95,37 @@ export def body
 								<li> name
 			<div className="ng-footnotes">
 				<p>
-					<strong> 'Added in this build. '
-					'clear, egrep, fgrep, fsync, lsmod, mcookie, pidof, pwdx, ttysize, usleep and uuidgen.'
+					<strong> 'Since the November count. '
+					'crc32, crond, dos2unix, getty, run-parts, syslogd and unix2dos.'
 				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
 					' build adds '
 					<code> 'init'
-					' for a total of 139. '
+					'. '
 					<a href="https://spacegho.st/cascadia/#system"> 'See what ships in Cascadia.'
+		<section className="ng-section" aria-labelledby="multicall">
+			<h2 id="multicall"> 'Nebox, GNU, BusyBox, Toybox and RustBox'
+			<p> '14 December 2026 · median milliseconds per process over 20 measured rounds on one i7-9700K core. Each tool received the same input. A time appears only when its output and exit status matched the reference. Lower is faster.'
+			<p> 'Nebox led 16 of the 19 workloads. GNU had the lowest median for line counting and sorting. Toybox decoded gzip fastest. GNU and RustBox provided 16 matching commands each.'
+			<div className="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col"> 'Workload'
+							for label in ['Nebox', 'GNU', 'BusyBox', 'Toybox', 'RustBox']
+								<th scope="col"> label
+					<tbody>
+						for name in Object.keys(multicall.cases)
+							<tr>
+								<th scope="row"> name
+								for id in contenders
+									<td> multicall.cases[name].median_ms[id]?.toFixed(3) or '—'
+			<p> 'The shell rows use each toolbox’s sh applet and GNU Bash in POSIX mode. The dedicated shell comparison also includes dash, ksh93, mksh, posh, yash and zsh. Its catalog workload exercises parameter expansion.'
+			<div className="ng-links">
+				<a href=multicallAsset> 'Samples, fixtures, binary hashes and missing commands (JSON)'
+				<a href="https://github.com/Spaceghost/nebox/blob/8c47b995fcf51b2f1b0496ea7e00353a2810ae12/tools/compare_multicall.py"> 'Reproduce the comparison'
+				<a href="/nelua/shootouts/#nsh-counter"> 'Compare all eleven shells'
 		<section className="ng-section" aria-labelledby="compatibility">
 			<h2 id="compatibility"> 'Using the toolbox'
 			<div className="ng-features">

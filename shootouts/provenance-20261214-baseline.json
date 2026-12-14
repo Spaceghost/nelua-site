@@ -1,0 +1,12 @@
+{
+  "nsh-counter": {
+    "fixture_sha256": "092598c46fe9d1352b23862a10515b8683a391c48f3ac2572c2fa81f928ae276",
+    "source_revision": "f8e04065372d937609aff638acd8a2a011ad99be",
+    "payloads": {"libnelibc-standalone-zig.a": "b2c0d9b4cb22d7944098b547edf798aedfbb01a3cfdd4d7143112c49f18c3adb"}
+  },
+  "nsh-catalog": {
+    "fixture_sha256": "c6b350f0ae433040749411eb9a65e603baf22509fa1a132263ead053c3bbd8d7",
+    "source_revision": "f8e04065372d937609aff638acd8a2a011ad99be",
+    "payloads": {"libnelibc-standalone-zig.a": "b2c0d9b4cb22d7944098b547edf798aedfbb01a3cfdd4d7143112c49f18c3adb"}
+  }
+}

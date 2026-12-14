@@ -16,6 +16,18 @@ the page shows every contender's median and full samples. The fastest outside
 median determines the overview ratio. Cross-language process startup is part
 of the Nelibc/Rust search comparison.
 
+## Shell loops and line counting on 14 December 2026
+
+The `nsh-counter` fixture increments a variable 2,000 times and prints `2000`. The existing `nsh-catalog` fixture combines case patterns, variable lengths and arithmetic and prints `336`. Both invoke the actual `nebox nsh` entry point. RustBox completed the counter and exited with status 2 on the catalog. [RustBox report and two-line example](https://github.com/evaitl/rustbox/issues/4)
+
+The baseline was Nebox `f8e0406` and the candidate was `2598c06`. Both used the standalone x86-64 build, Nelua `4707e21`, Nelibc `167bab4` and Zig 0.17.0. BusyBox 1.38.0 used its static default configuration. Toybox 0.8.15 included its shell. RustBox `9624647` used its default release build for static x86-64 musl. [Multicall build settings](https://github.com/Spaceghost/nebox/blob/bcaf42c1b72707eb959f231e9b738365efef37a4/docs/MULTICALL-BENCHMARK.md)
+
+The Debian shell packages were bash 5.2.15-2+b13, dash 0.5.12-2, ksh93u+m 1.0.4-3, mksh 59c-28+deb12u1, posh 0.14.1, yash 2.52-2 and zsh 5.9-4+b15. Zsh used sh emulation. Bash and Yash used POSIX mode. The line-count case used GNU coreutils 9.1-1 and rust-coreutils 0.0.17-2 alongside the four multicall binaries.
+
+On one i7-9700K core in a Debian bookworm x86-64 container, each case used two warmups per contender and a whole number of order rotations. The counter used 22 rounds, the catalog 20 and `wc` 24. The shell fixtures were executed from files in fresh processes with a temporary home directory, `HISTFILE=/dev/null` and a shared C locale. Linux pidfds report process exit as it occurs. Earlier runs used Python's timed wait, which can add a polling interval. The runner records the method and the comparison script checks it before reporting trends.
+
+Raw samples and manifests for the baseline and candidate are in `public/nelua/assets/shootouts/20261214/`. To replay, bind the executables listed for each case in `catalog.json`, pin the runner to one CPU with `taskset`, and pass `--warmups 2` and the corresponding `--rounds` value. [Dated runner and fixtures](https://github.com/Spaceghost/nelua-site/tree/0c5860bc6cdfa966c9af29fc81ebf73fae9fd48e/shootouts)
+
 ## Run a case
 
 Run on one otherwise idle Linux host. Build or install the candidate and its

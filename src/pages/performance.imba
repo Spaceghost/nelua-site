@@ -17,6 +17,14 @@ const timings = [
 
 export def body comparison
 	<div className="overview">
+		<section className="overview-section" aria-labelledby="shell-loop-comparison">
+			<h2 id="shell-loop-comparison"> 'Shell loops and line counting'
+			<p className="bench-intro"> 'On 14 December 2026, nsh finished a 2,000-iteration counter in 2.35 ms, ahead of all ten other shells tested. The same Nebox binary counted 47,135 lines in 0.741 ms. GNU wc took 0.765 ms, a 3.3% gap between medians.'
+			<div className="bench-sources">
+				<a href="/nelua/nebox/nsh/#shell-loops"> 'What changed in nsh'
+				<a href="/nelua/shootouts/#nsh-counter"> 'Compare the shells'
+				<a href="/nelua/shootouts/#nebox-wc"> 'Compare the six wc implementations'
+				<a href="/nelua/nebox/#multicall"> 'Compare GNU and the four toolboxes across 19 workloads'
 		<section className="overview-section" aria-labelledby="historical-performance">
 			<h2 id="historical-performance"> 'Earlier performance runs'
 			<p className="bench-intro"> 'The results below are dated historical snapshots from November 2026. They use different workloads and hosts from the current project shootouts above. Follow each sample link for its own method and inputs; shorter times are better.'

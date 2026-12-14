@@ -35,6 +35,8 @@ def compare(before, after):
             reasons.append("recorded inputs changed")
         if old_manifest["host"]["cpu"] != new_manifest["host"]["cpu"]:
             reasons.append("CPU model changed")
+        if old_manifest["host"].get("exit_wait", "timed-wait") != new_manifest["host"].get("exit_wait", "timed-wait"):
+            reasons.append("process exit timing method changed")
         if old_manifest["host"]["platform"] != new_manifest["host"]["platform"]:
             reasons.append("platform changed")
         if old_manifest["host"].get("affinity") != new_manifest["host"].get("affinity"):

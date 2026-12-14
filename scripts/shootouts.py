@@ -26,6 +26,18 @@ BUILTINS = {"WORK", "OUTPUT", "FIXTURE", "PYTHON", "CASE_DIR", "ROUND", "ID"}
 MAX_OUTPUT = 1024 * 1024
 
 
+def supports_pidfd():
+    try:
+        fd = os.pidfd_open(os.getpid())
+    except (AttributeError, OSError):
+        return False
+    os.close(fd)
+    return True
+
+
+USE_PIDFD = supports_pidfd()
+
+
 def digest(path):
     value = hashlib.sha256()
     with open(path, "rb") as stream:
@@ -114,12 +126,19 @@ def invoke(command, context, timeout, cwd=None, expected_exit=0):
     selector = selectors.DefaultSelector()
     selector.register(process.stdout, selectors.EVENT_READ, "stdout")
     selector.register(process.stderr, selectors.EVENT_READ, "stderr")
+    exit_fd = None
     try:
+        if USE_PIDFD:
+            exit_fd = os.pidfd_open(process.pid)
+            selector.register(exit_fd, selectors.EVENT_READ, "exit")
         while selector.get_map():
             remaining = timeout - (time.perf_counter_ns() - started) / 1_000_000_000
             if remaining <= 0:
                 raise TimeoutError(f"{argv[0]} exceeded {timeout}s")
             for key, _ in selector.select(remaining):
+                if key.data == "exit":
+                    selector.unregister(key.fileobj)
+                    continue
                 block = os.read(key.fileobj.fileno(), 65536)
                 if not block:
                     selector.unregister(key.fileobj)
@@ -127,7 +146,11 @@ def invoke(command, context, timeout, cwd=None, expected_exit=0):
                 streams[key.data].extend(block)
                 if sum(map(len, streams.values())) > MAX_OUTPUT:
                     raise RuntimeError(f"{argv[0]} produced more than {MAX_OUTPUT} bytes of output")
-        code = process.wait(timeout=max(0.01, timeout - (time.perf_counter_ns() - started) / 1_000_000_000))
+        if exit_fd is not None:
+            # The pidfd is readable only after exit. A timed wait here would poll.
+            code = process.wait()
+        else:
+            code = process.wait(timeout=max(0, timeout - (time.perf_counter_ns() - started) / 1_000_000_000))
     except BaseException:
         try:
             os.killpg(process.pid, signal.SIGKILL)
@@ -137,6 +160,8 @@ def invoke(command, context, timeout, cwd=None, expected_exit=0):
         raise
     finally:
         selector.close()
+        if exit_fd is not None:
+            os.close(exit_fd)
         process.stdout.close()
         process.stderr.close()
     result = subprocess.CompletedProcess(argv, code, bytes(streams["stdout"]), bytes(streams["stderr"]))
@@ -164,6 +189,7 @@ def host_record():
     return {"utc": datetime.now(timezone.utc).isoformat(), "platform": platform.platform(),
             "machine": platform.machine(), "cpu": cpu, "python": platform.python_version(),
             "site_revision": revision.stdout.strip() if revision.returncode == 0 else None,
+            "exit_wait": "pidfd" if USE_PIDFD else "timed-wait",
             "affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None}
 
 

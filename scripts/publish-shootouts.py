@@ -60,6 +60,8 @@ def publish(run, catalog, out, provenance):
         'original_manifest_sha256': sha(original),
         'samples_sha256': sha(samples_bytes),
     }
+    if 'exit_wait' in manifest['host']:
+        public_manifest['exit_wait'] = manifest['host']['exit_wait']
     extra = provenance.get(case_id)
     if extra:
         assert extra['fixture_sha256'] == public_manifest['fixture']['sha256']

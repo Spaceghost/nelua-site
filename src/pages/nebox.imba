@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
 export const description = 'Nebox is a native Nelua userland. Browse its 146 standalone applets, try its shell, and check command coverage against BusyBox and Toybox.'
 
-const multicallAsset = '/nelua/assets/shootouts/20261214/multicall.json'
+const multicallAsset = '/nelua/assets/shootouts/20261214/6b5535b/multicall.json'
 const multicall = JSON.parse(readFileSync('public' + multicallAsset, 'utf8'))
 const contenders = ['nebox', 'gnu', 'busybox', 'toybox', 'rustbox']
 
@@ -107,7 +107,7 @@ export def body
 		<section className="ng-section" aria-labelledby="multicall">
 			<h2 id="multicall"> 'Nebox, GNU, BusyBox, Toybox and RustBox'
 			<p> '14 December 2026 · median milliseconds per process over 20 measured rounds on one i7-9700K core. Each tool received the same input. A time appears only when its output and exit status matched the reference. Lower is faster.'
-			<p> 'Nebox led 16 of the 19 workloads. GNU had the lowest median for line counting and sorting. Toybox decoded gzip fastest. GNU and RustBox provided 16 matching commands each.'
+			<p> 'Nebox led 16 of the 19 workloads. GNU led line counting and sorting, and Toybox decoded gzip fastest. In head-to-head comparisons, Nebox finished ahead of RustBox on 16 of 16 matching workloads, BusyBox on 19 of 19, Toybox on 18 of 19, and GNU on 13 of 16.'
 			<div className="table-wrap">
 				<table>
 					<thead>

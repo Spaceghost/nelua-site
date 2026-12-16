@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120c11">
+  <title>Neruby — Ruby, built in Nelua</title>
+  <meta name="description" content="Explore Neruby, a Ruby implementation in Nelua. Compare measured ActiveSupport and standalone performance with CRuby, YJIT, mruby, TruffleRuby and ZRuby.">
+  <link rel="canonical" href="https://spacegho.st/neruby/">
+  <meta property="og:title" content="Neruby — Ruby, built in Nelua">
+  <meta property="og:description" content="One Ruby implementation, two ways to run it. Explore measured performance and RubySpec compatibility.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://spacegho.st/neruby/">
+  <meta property="og:image" content="https://spacegho.st/neruby/ruby.webp">
+  <link rel="icon" href="/neruby/icon.png" type="image/png">
+  <link rel="preload" href="/neruby/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/neruby/style.css">
+  <script defer src="/neruby/explorer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="/neruby/" aria-label="Neruby home"><span class="brand-gem" aria-hidden="true"></span>neruby</a>
+      <nav aria-label="Main navigation">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#compatibility">Compatibility</a>
+        <a class="nav-start" href="#start">Get started <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="release"><span class="signal" aria-hidden="true"></span>Neruby 0.1.0 <span class="divider" aria-hidden="true">/</span> Prism 1.9.0</p>
+          <h1 id="hero-title">Ruby, built<br><em>in Nelua.</em></h1>
+          <p class="hero-description">Run Ruby on a standalone virtual machine, or speed up the Ruby methods your application already calls.</p>
+          <div class="hero-links"><a class="primary" href="#benchmarks">Explore benchmarks <span aria-hidden="true">↓</span></a><a class="text-link" href="#start">Get started <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <figure class="hero-art">
+          <img src="/neruby/ruby.webp" width="1000" height="1000" fetchpriority="high" alt="">
+          <figcaption><span class="hero-stat">@@RATIO@@<small>×</small></span><span>Throughput on long-path<br><b>ActiveSupport dasherize</b><br><span class="hero-baseline">Full gem vs stock CRuby</span></span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="benchmarks" class="bench-section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div><p class="eyebrow"><span class="chart-icon" aria-hidden="true"></span>Benchmarks</p><h2>Compare performance.</h2></div>
+          <p class="dateline">Measured <time datetime="@@DATE_ISO@@">@@DATE@@</time></p>
+        </div>
+        <p class="section-deck">Explore the same workload across implementations. Shorter bars mean less elapsed time.</p>
+        <div class="explorer" id="explorer">
+          <div class="explorer-tools" id="controls" hidden>
+            <div class="switch" role="group" aria-label="Benchmark suite">
+              <button type="button" data-suite="hosted" aria-pressed="true">Hosted gems</button>
+              <button type="button" data-suite="standalone" aria-pressed="false">Standalone VM</button>
+            </div>
+            <div class="pickers">
+              <label>Workload<select id="workload">@@OPTIONS@@</select></label>
+              <label id="jit-label">Ruby engine<select id="jit"><option value="plain">CRuby</option><option value="yjit">CRuby + YJIT</option></select></label>
+            </div>
+          </div>
+          <p id="chart-status" class="sr-only" role="status"></p>
+          @@CHARTS@@
+        </div>
+        <div class="bench-foot"><a class="download" href="/neruby/measurements-2026-12-15.json" download>Download benchmark data <span aria-hidden="true">↓</span></a>
+          <details class="method"><summary>How we measured</summary><div>
+            <p>All timings are medians from one Linux machine with an Intel Core i7-9700K at 3.60 GHz. Every participant ran on the same pinned logical CPU. Timing changes with the machine and workload.</p>
+            <p><b>Hosted gems.</b> ActiveSupport 8.1.4.1 ran on CRuby 3.4.13 with the full gem, the relevant component, or stock methods. The harness checked return values and timed warmed calls in process. Each participant ran one untimed round and 21 measured samples in rotating order.</p>
+            <p><b>Standalone VM.</b> Each sample starts a fresh process and runs the same Ruby source. Two warmups preceded three full rotations of the engine order. A successful exit, exact standard output and empty standard error qualified a timing. These results include startup and do not measure a warmed server.</p>
+            <p>The standalone comparisons use Neruby 0.1.0, CRuby 3.4.13 with and without YJIT, mruby 4.1.0, TruffleRuby 40.1.1 and Tenderlove’s Zig implementation, ZRuby at revision <code>8813687</code>.</p>
+            <p>mruby led four of the five common workloads. CRuby with YJIT led the repeated sum. On the three reflection workloads, Neruby led the method visibility check and mruby led the other two.</p>
+            <p>The download contains individual samples, iteration counts, medians, engine versions, the tested runtime revision and the RubySpec pins.</p>
+          </div></details>
+        </div>
+      </div>
+    </section>
+    <section class="compat" id="compatibility" aria-labelledby="compat-title">
+      <div class="wrap">
+        <p class="eyebrow"><span class="status-icon" aria-hidden="true">✓</span>RubySpec</p>
+        <h2 id="compat-title">How much Ruby runs?</h2>
+        <p class="section-deck">The two modes exercise different parts of Ruby. Both were tested against the same pinned core and language suite.</p>
+        <div class="spec-grid">
+          <article><h3>Hosted on CRuby</h3><p class="spec-number">@@HOSTED_EXAMPLES@@</p><p>examples ran with the full gem installed. Both stock CRuby and the hosted gem finished with zero failures and errors. The runners recorded different expectation totals.</p></article>
+          <article><h3>Standalone VM</h3><p class="spec-number">@@POSITIVE@@ <span>/ @@TOTAL@@</span></p><p>files matched the reference in both Prism source and annotated bytecode modes. The reference selected zero examples in @@ZERO@@ files, and @@INCOMPLETE@@ files remain incomplete. Plain upstream bytecode matched @@PLAIN@@ files.</p></article>
+        </div>
+        <a class="subtle-link" href="https://github.com/ruby/spec/tree/@@SPEC_REV@@">See the pinned RubySpec suite <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="getting-started" id="start" aria-labelledby="start-title">
+      <div class="wrap start-grid">
+        <div><p class="eyebrow"><span class="code-icon" aria-hidden="true">&gt;_</span>Get started</p><h2 id="start-title">Use Neruby.</h2>
+          <p class="section-deck">For a CRuby application, add the full gem to your Gemfile and run <code>bundle install</code>. To replace just one component, use a gem such as <code>neruby-string-tr</code>.</p>
+          <p class="availability">Git installation requires repository access, Nelua, CRuby development headers, a C compiler and Make. The public RubyGems release is pending.</p>
+          <details class="build-help"><summary>Standalone and mruby builds</summary>
+            <p><b>Standalone.</b> From the Neruby checkout, run <code>make MRUBY_ROOT=/path/to/mruby NELUA=nelua</code> with the pinned mruby 4.1.0 checkout. Run a Ruby file with <code>./build/neruby hello.rb</code>.</p>
+            <p><b>mruby.</b> Add <code>conf.gem github: "Spaceghost/neruby", branch: "main", path: "mrbgems/neruby"</code> inside your native build configuration and run <code>rake</code>.</p>
+          </details>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span><i aria-hidden="true"></i>Gemfile</span><button type="button" id="copy" hidden>Copy</button></div>
+          <pre><code id="install-code"><span class="keyword">gem</span> <span class="literal">"neruby"</span>,&#10;  <span class="symbol">git:</span> <span class="literal">"https://github.com/Spaceghost/neruby.git"</span></code></pre>
+          <p><span aria-hidden="true">$</span> bundle install</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand" href="/neruby/"><span class="brand-gem" aria-hidden="true"></span>neruby</a><div><a href="https://nelua.tech/">Nelua</a><a href="https://github.com/Spaceghost/nelua-site/tree/main/neruby">Site source <span aria-hidden="true">↗</span></a></div></div></footer>
+</body>
+</html>

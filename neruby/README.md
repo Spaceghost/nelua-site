@@ -2,6 +2,8 @@
 
 The [public page](https://spacegho.st/neruby/) uses a dedicated Cloudflare static-assets Worker. The two routes in `wrangler.toml` cover the project path and its descendants.
 
+The zone's Single Redirect in `bare-path-redirect.json` handles query strings on the bare path before Worker route matching. For example, `/neruby?workload=startup` redirects to `/neruby/?workload=startup`. It is installed once in the existing `http_request_dynamic_redirect` ruleset.
+
 Build and check from this directory with Python 3.
 
 ```sh

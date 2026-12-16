@@ -1,0 +1,14 @@
+{
+  "ref": "neruby_bare_path_query",
+  "description": "Preserve query strings on the Neruby project URL",
+  "enabled": true,
+  "expression": "(http.host eq \"spacegho.st\" and http.request.uri.path eq \"/neruby\" and http.request.uri.query ne \"\")",
+  "action": "redirect",
+  "action_parameters": {
+    "from_value": {
+      "status_code": 308,
+      "target_url": {"value": "https://spacegho.st/neruby/"},
+      "preserve_query_string": true
+    }
+  }
+}

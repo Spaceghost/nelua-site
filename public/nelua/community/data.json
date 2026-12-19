@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:28:37.901064Z",
+  "generatedAt": "2026-12-19T15:23:22.307823Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -13,11 +13,11 @@
   ],
   "coverage": {
     "candidateRepositories": 141,
-    "scannedRepositories": 139,
+    "scannedRepositories": 138,
     "qualifyingRepositories": 90,
-    "failedRepositories": 1,
+    "failedRepositories": 2,
     "excludedRepositories": 1,
-    "measuredRepositories": 139,
+    "measuredRepositories": 138,
     "owners": 43,
     "people": 40,
     "organizations": 3,
@@ -8838,6 +8838,10 @@
   "failures": [
     {
       "repository": "Rahyulty/TempName",
+      "reason": "GitHub API 404"
+    },
+    {
+      "repository": "voxaloo/limine.nelua",
       "reason": "GitHub API 404"
     }
   ],
@@ -17871,21 +17875,6 @@
           "bytes": 72375
         }
       ]
-    },
-    {
-      "name": "voxaloo/limine.nelua",
-      "url": "https://github.com/voxaloo/limine.nelua",
-      "branch": "main",
-      "sha": "b3a332e7e6450e8ae8d1349cce577807ecd21a36",
-      "public": true,
-      "fork": false,
-      "lines": 0,
-      "bytes": 0,
-      "files": 0,
-      "excludedPathFiles": 0,
-      "excludedGeneratedFiles": 0,
-      "excludedDuplicateFiles": 0,
-      "status": "measured"
     },
     {
       "name": "wess/nenv",

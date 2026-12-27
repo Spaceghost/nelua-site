@@ -4,6 +4,62 @@
 
 .performance-summary .eyebrow {	margin-block: .6rem 1rem;}
 
+.standalone-timings tbody th {	text-transform: none;
+	letter-spacing: normal;
+	font-weight: 500;
+	font-size: .875rem;
+	color: var(--text);
+	overflow-wrap: anywhere;}
+
+.performance-summary td {	font-variant-numeric: tabular-nums;}
+
+@media (max-width:40rem){
+	.hero .stats {
+		display: grid;
+		gap: 4px;
+	}
+}
+
+@media (max-width:40rem){
+	.standalone-timings table {
+		min-width: 0;
+		font-size: 13px;
+	}
+}
+
+@media (max-width:40rem){
+	.standalone-timings tr > * {
+		padding: 9px 5px;
+	}
+}
+
+@media (max-width:40rem){
+	.standalone-timings tbody th {
+		font-size: 12px;
+	}
+}
+
+@media (max-width:40rem){
+	.performance-summary table {
+		min-width: 0;
+		font-size: 12px;
+	}
+}
+
+@media (max-width:40rem){
+	.performance-summary tr > * {
+		letter-spacing: normal;
+		padding: 9px 4px;
+		overflow-wrap: anywhere;
+	}
+}
+
+@media (max-width:40rem){
+	.performance-summary th {
+		font-size: 11px;
+	}
+}
+
 #benchmark-filters {	align-items: end;
 	gap: .75rem 1rem;
 	margin: 1.25rem 0;}

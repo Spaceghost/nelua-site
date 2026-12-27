@@ -7,7 +7,7 @@ export const description = 'Nelua is a statically typed systems programming lang
 
 export const core = [
 	{ title: 'Compiler', path: '/nelua/compiler/', kind: 'Language', description: 'A Nelua compiler fork with exhaustive matching, ownership, compile-time evaluation and file-local syntax extensions.' }
-	{ title: 'nelibc', path: '/nelua/nelibc/', kind: 'C library', description: 'A C library written in Nelua, with hybrid builds over glibc, musl and Cosmopolitan and a standalone Linux runtime.' }
+	{ title: 'nelibc', path: '/nelua/nelibc/', kind: 'C library', description: 'A C library in Nelua. Link it with Cosmopolitan, glibc or musl, or build standalone Linux programs for x86-64, AArch64 and a smaller ARMv7-A target.' }
 	{ title: 'nebox', path: '/nelua/nebox/', kind: 'Userland', description: 'Unix applets in a single static executable linked against standalone nelibc.' }
 	{ title: 'neboot', path: '/nelua/neboot/', kind: 'Boot manager', description: 'A UEFI boot menu written in Nelua. Start Cascadia with Theseus Init or OpenRC recovery, or chainload another EFI application.' }
 	{ title: 'nsh', path: '/nelua/nebox/nsh/', kind: 'Shell', description: 'The interactive POSIX shell included in nebox, with command completion, searchable history and job control.' }

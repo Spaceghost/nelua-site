@@ -22,15 +22,22 @@ followup=load('optimization.json') if (data/'optimization.json').exists() else {
 source_commit=meta.get('source_commit')
 if source_commit:
  assert re.fullmatch('[0-9a-f]{40}',source_commit) and source_commit==meta['source_base']
- assert re.fullmatch('[0-9a-f]{40}',meta['previous_commit'])
+ if any('previous_ns' in row for row in rows):
+  assert re.fullmatch('[0-9a-f]{40}',meta['previous_commit'])
 gate_path=ROOT/'public/nelua/assets/integration-20261117/gate.json'
 gate=json.loads(gate_path.read_text()) if gate_path.exists() else None
 if gate and gate['comparison_directory']!=data.name:gate=None
 gate_url='/nelua/assets/integration-20261117'
 date=meta['date_utc'][:10]+' UTC';labels={'glibc':'glibc','musl':'musl / Zig','cosmopolitan':'Cosmopolitan'}
 def esc(s):return html.escape(str(s))
+cpu=meta['cpu_model'].replace('(R)','').replace('(TM)','').split(' CPU @')[0]
+machine=esc(' · '.join(filter(None,[meta.get('host_label'),cpu])))
 def table(caption,headers,body):
- return '<div class="table-wrap"><table><caption>'+esc(caption)+'</caption><thead><tr>'+''.join('<th scope="col">'+esc(h)+'</th>' for h in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+str(c)+'</td>' for c in row)+'</tr>' for row in body)+'</tbody></table></div>'
+ title=esc(caption)
+ head=''.join(f'<th scope="col">{esc(h)}</th>' for h in headers)
+ rows_html=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in row)+'</tr>' for row in body)
+ return (f'<div class="table-wrap" role="region" tabindex="0" aria-label="{title}">'
+         f'<table><caption>{title}</caption><thead><tr>{head}</tr></thead><tbody>{rows_html}</tbody></table></div>')
 def speed(x):return f'{x:.2f}' if x>=0.1 else f'{x:.3g}'
 def ratio(row):
  label='delegated' if row['ownership']=='delegated' else ('mixed workload' if row['ownership']=='mixed workload' else '')
@@ -50,23 +57,60 @@ if gate:
  assert gate['passed'] and len(gate['results'])==14 and all(r['exit']==0 for r in gate['results'])
  commit=gate['source_commit'];assert re.fullmatch('[0-9a-f]{40}',commit)
  gate_note='<p><strong>Builds verified.</strong> The glibc, musl and Cosmopolitan builds pass integration checks. Standalone builds and Bend’s worker pool pass too. <a href="/nelua/nelibc/#integration-gate">Test results and known gaps</a>.</p>'
+census_labels={'standalone':'Standalone',**labels} if 'standalone' in coverage else labels
+totals={c['inventory_total'] for c in coverage.values()}
+if len(totals)!=1 or set(coverage)!=set(census_labels):
+ raise ValueError('Coverage profiles must use one header inventory')
+inventory=totals.pop()
 completion=[]
-for profile in labels:
- c=coverage[profile];completion.append([labels[profile],f'{c["baseline_runtime_exports"]:,} / {c["inventory_total"]:,}',f'{c["combined_runtime_exports"]:,} / {c["inventory_total"]:,}',f'{c["nelibc_exports"]:,} ({100*c["nelibc_exports"]/c["inventory_total"]:.1f}%)'])
-block=f'''<h2 class="section" id="completion">Completion: whose implementation is it?</h2>
-<p class="lead">Fresh archive-symbol census, {date}. The denominator is the same pinned musl 1.2.5 inventory for every profile. Runtime-alone and combined columns count defined names in the libc and its math/runtime companion archives: glibc libc/libm, musl plus Zig libzigc/compiler_rt, and Cosmopolitan libcosmo. Owned counts name the implementations Nelibc exports. This is symbol presence, not a test of every individual link or standards conformance. A name absent from Nelibc may still be supplied by the fallback libc.</p>
-'''+table('Symbol census against the same 1,471-name inventory', ['Profile','Runtime alone','Runtime + Nelibc','Owned by Nelibc'],completion)+f'''
-<p class="note">Cosmopolitan is the default hybrid build in the captured source snapshot and intentionally owns more of its runtime. The snapshot includes the new profile; it is not a claim that these changes have landed on upstream main. Its narrower Nelibc count does not mean the executable cannot call the delegated APIs. The combined count is a union, so replacing an existing function does not add another API name. The <a href="#coverage">coverage explorer</a> lists individual symbols for each profile and lets you switch inventories.</p>
-<h2 class="section" id="conformance">Conformance: the same tests, with and without Nelibc</h2>
-<p class="lead">musl libc-test <code>{esc(conf['libc_test_commit'][:12])}</code>, functional, regression and math corpus, run {date}. Both halves of each pair use the same libc-owned headers. Every result is shown; no expected-failure list turns a failing test into a pass.</p>
+supplied={}
+for profile,label in census_labels.items():
+ c=coverage[profile]
+ direct=set(c['exports'])
+ wrapped=set(c.get('wrappers',[]))
+ if len(direct)!=c['nelibc_exports'] or direct&wrapped:
+  raise ValueError(f'Inconsistent exports and wrappers in {profile}')
+ supplied[profile]=len(direct|wrapped)
+ base=c['baseline_runtime_exports']
+ combined=c['combined_runtime_exports']
+ if not max(base,supplied[profile])<=combined<=min(base+supplied[profile],inventory):
+  raise ValueError(f'Inconsistent combined census in {profile}')
+ completion.append([label,f'{len(direct):,}',f'{len(wrapped):,}',f'<strong>{supplied[profile]:,}</strong> ({100*supplied[profile]/inventory:.1f}%)',
+                    f'{base:,}' if profile!='standalone' else 'None',f'{combined:,}',f'{inventory-combined:,}'])
+block=f'''<h2 class="section" id="completion">What Nelibc supplies</h2>
+<p class="lead">Each row uses the same {inventory:,} names from the musl 1.2.5 headers. The last two columns show how many names the application gets from either library and how many are absent from both.</p>
+'''+table(f'Linux x86-64 · {date} · {inventory:,} reference names',
+ ['Profile','Direct exports','Wrappers','Nelibc total','Runtime alone','Combined','Missing'],completion)
+if 'standalone' in coverage:
+ block+=f'''<p>Standalone GCC, Zig and TinyCC define the same {supplied['standalone']:,} reference names without a fallback libc. The Zig/musl build redirects {len(coverage['musl']['wrappers'])} additional calls at link time. For example, <code>--wrap=fread</code> routes a call to <code>__wrap_fread</code>. The <a href="#coverage">explorer</a> can list just those wrappers.</p>'''
+block+='''<p class="note">The runtime counts include glibc with libm, musl with Zig’s libzigc and compiler_rt, or Cosmopolitan’s libcosmo. A name present in both archives counts once in the combined column. Symbol presence alone cannot establish linkability or correct behavior.</p>'''
+block+=f'''<h2 class="section" id="conformance">The same tests with and without Nelibc</h2>
+<p class="lead">On {date} each pair ran the functional, regression and math tests from musl libc-test <code>{esc(conf['libc_test_commit'][:12])}</code>. Both builds used the runtime’s own headers. Every failure counts, including known failures.</p>
 '''
 conform_rows=[]
 for profile in labels:
+ passes=[]
  for implementation in ['baseline','nelibc']:
-  c=conf['profiles'][profile+'-'+implementation];n=c['counts']
-  conform_rows.append([labels[profile]+(' + Nelibc' if implementation=='nelibc' else ' alone'),str(c['planned']),str(n['pass']),str(n['build_failure']),str(n['link_failure']),str(n['runtime_failure']),str(n['timeout']),str(n['not_run'])])
-block+=table('Independent libc-test outcomes; counts are tests, not assertions', ['Build','Planned','Pass','Build fail','Link fail','Runtime fail','Timeout','Not run'],conform_rows)
-block+='<p>Changes relative to each baseline: '+ '; '.join(f'{labels[p]}: <strong>{len(deltas[p]["improvements"])} newly passing</strong>, <strong>{len(deltas[p]["regressions"])} new non-passes</strong>' for p in labels)+'. Build and link failures count as non-passes in these deltas.</p>'
+  key=profile+'-'+implementation
+  c=conf['profiles'][key]
+  tests=conf['tests'][key]
+  n=c['counts']
+  if (len(tests)!=c['planned'] or sum(n.values())!=c['planned'] or
+      any(sum(t['status']==status for t in tests.values())!=count for status,count in n.items())):
+   raise ValueError(f'Per-test results disagree with totals for {key}')
+  passes.append({case for case,test in tests.items() if test['status']=='pass'})
+  conform_rows.append([labels[profile]+(' + Nelibc' if implementation=='nelibc' else ' alone'),str(c['planned']),f'<strong>{n["pass"]}</strong>',str(n['build_failure']),str(n['link_failure']),str(n['runtime_failure']),str(n['timeout']),str(n['not_run'])])
+ if (conf['tests'][profile+'-baseline'].keys()!=conf['tests'][profile+'-nelibc'].keys() or
+     set(deltas[profile]['regressions'])!=passes[0]-passes[1] or
+     set(deltas[profile]['improvements'])!=passes[1]-passes[0]):
+  raise ValueError(f'Conformance pairs disagree with deltas for {profile}')
+block+=table('Independent libc-test outcomes by build', ['Build','Planned','Pass','Build fail','Link fail','Runtime fail','Timeout','Not run'],conform_rows)
+gains=[f'<strong>{len(deltas[p]["improvements"])}</strong> on {labels[p]}' for p in labels]
+block+='<p>New passes with Nelibc totaled '+', '.join(gains[:-1])+' and '+gains[-1]+'.</p>'
+for p in labels:
+ for case in deltas[p]['regressions']:
+  status=conf['tests'][p+'-nelibc'][case]['status'].replace('_',' ')
+  block+=f'<p class="note"><code>{esc(case)}</code> passed on {labels[p]} alone and had a {esc(status)} with Nelibc. <a href="{url}/conformance.json">See the recorded outcome</a>.</p>'
 if (data/'initial-conformance.json').is_file():
  initial=load('initial-conformance.json')
  first_counts=[initial['profiles']['cosmopolitan-'+v]['counts']['pass'] for v in ('baseline','nelibc')]
@@ -98,12 +142,12 @@ if (data/'validation.json').is_file():
           f'<a href="{url}/validation.json">Test executable identities and individual failed trials</a>.</p>')
 check_counts=sorted(set(v['result']['checks'] for v in checks.values()))
 assert all(v['exit']==0 and v['result']['failures']==0 for v in checks.values())
-block+=f'''<p class="note">All {len(checks)} benchmark consumers also passed {", ".join(str(n) for n in check_counts)} targeted assertions each before timing. Those assertions cover the benchmarked operations and are separate from libc-test. The independent corpus uses libc-test's native supervisor, a 100 KiB stack limit and five-second per-test timeout. Cosmopolitan executables use its native APE loader in both halves of the pair. The corpus includes musl-specific, platform and extension expectations; a non-pass is not by itself proof of a standards violation. This is measured test coverage, not certification of all C or POSIX behavior. Historical Nelibc-header and standalone gates are listed separately below.</p>
-<details><summary>Tests newly failing or newly passing in each pair</summary>'''
+block+=f'''<p>The supervisor allowed 100 KiB of stack and five seconds per test. Both Cosmopolitan builds used the APE loader. Some tests check musl-specific behavior. The <a href="#integration-gate">project checks</a> use separate headers and expected-failure lists.</p>
+<details><summary>Which tests changed?</summary>'''
 for profile in labels:
  block+='<h3>'+labels[profile]+'</h3>'
- for field,title in [('regressions','New non-passes'),('improvements','New passes')]:
-  block+='<p><strong>'+title+':</strong> '+(', '.join('<code>'+esc(x)+'</code>' for x in deltas[profile][field]) or 'none')+'</p>'
+ for field,title in [('regressions','New failures'),('improvements','New passes')]:
+  block+='<p><strong>'+title+'</strong> · '+(', '.join('<code>'+esc(x)+'</code>' for x in deltas[profile][field]) or 'none')+'</p>'
 block+='</details>'
 if gate:
  block+='<h3 id="integration-gate">Build status</h3><p>The glibc, musl and Cosmopolitan builds pass integration checks. Standalone builds and Bend’s worker pool pass too. Remaining conformance failures are shown in the results above.</p>'
@@ -127,7 +171,7 @@ if repeat_name:
  manifest=json.loads((repeat_dir/'strstr-repeat-manifest.json').read_text())
  assert manifest['source_commit']=={'previous':meta['previous_commit'],'candidate':source_commit}
  repeat_summary=json.loads((repeat_dir/'strstr-repeat-summary.json').read_text())
-block+=f'<div class="performance-summary"><h2 class="section" id="performance">Performance</h2><p class="eyebrow">{date} · Linux x86-64</p>'
+block+=f'<div class="performance-summary"><h2 class="section" id="performance">Hybrid performance</h2><p class="eyebrow">{date} · {machine} · Linux x86-64</p>'
 if followup.get('headline_case')=='first-sparse-then-dense':
  measured=repeat_summary['first-sparse-then-dense']
  times=measured['median_ns']
@@ -174,9 +218,19 @@ elif followup.get('headline_case')=='memchr-absent-8':
           f'with previous and current Nelibc. Near the page end, the same pair took '
           f'{float(near["previous_ns"]):.2f} and {float(near["nelibc_ns"]):.2f} ns. '
           f'<a href="{url}/musl-placement.csv">Compare both placements for copy, move, search and length.</a></p>')
+elif not any('previous_ns' in row for row in rows):
+ block+='<p class="lead">A synthetic parser reads the same record with and without each hybrid archive. A ratio above 1× means the program took less time with Nelibc.</p>'
+ parser_rows=[]
+ for profile,label in labels.items():
+  sample=find(profile,'parse-record')
+  parser_rows.append([label,f'{sample["baseline_ns"]:.2f}',f'{sample["nelibc_ns"]:.2f}',
+                      f'<strong>{sample["speedup"]:.2f}×</strong>',f'{sample["ratio_min"]:.2f}–{sample["ratio_max"]:.2f}×'])
+ block+=table(f'Median ns per record · {meta["pairs"]} paired rounds',
+              ['Runtime','Alone','+ Nelibc','Ratio','Range'],parser_rows)
+ block+=f'<p>All {len(checks)} benchmark programs passed {", ".join(f"{n:,}" for n in check_counts)} checks apiece before timing. The parser combines several functions. Calls marked <em>delegated</em> still run in the underlying libc.</p>'
 else:
  block+=phase_headline(data, rows)
-block+=f'<p>Each profile compares the same consumer with and without Nelibc. Speedups above 1× favor Nelibc. <a href="#all-results">Browse {len(rows)} results across {len(labels)} profiles.</a></p></div>'
+block+=f'<p><a href="#all-results">Browse {len(rows)} results across {len(labels)} profiles.</a></p></div>'
 block+=render_results(rows, labels, url)
 if repeat_name:
  distro_inputs={'first-dense-then-sparse':'16 a bytes, then b bytes', 'first-sparse-then-dense':'16 b bytes, then a bytes','equal-frequency':'Alternating a and b bytes'}
@@ -249,8 +303,10 @@ if any('previous_ns' in r for r in rows):
           f'<a href="{controls_url}">Memchr length, alignment and hit-position controls</a>{raw_controls} · '
           f'<a href="{url}/reproduce.md">Reproduce this comparison</a> · '
           '<a href="/nelua/assets/comparison-20261121-gap-fixes/reproduce.md">Reproduce the previous immutable comparison</a>.</p>')
-block+=table('Representative cases, median of seven paired speedups', ['Case','glibc → +Nelibc','musl/Zig → +Nelibc','Cosmopolitan → +Nelibc'],performance)
-block+=f'''<p class="small muted">{meta['pairs']} comparison rounds ({'rotating triplets with the previous candidate' if 'previous_archive_sha256' in meta else 'alternating pairs'}), rotating profile order. Each timed loop runs for at least 5 ms after calibration. Consumer flags include <code>-O2 -fno-builtin</code>; volatile pointers to noinline direct-call wrappers stop pure-function calls being hoisted out of the loop. The same wrappers are used in every profile. Taking the address of Cosmopolitan 4.0.2’s strstr IFUNC failed in this toolchain; direct calls passed, so this measures the direct-call path and does not establish function-pointer ABI conformance. Loop, pointer-call and checksum overhead is included equally, not subtracted. Buffers are hot and aligned; this is not a DRAM bandwidth, cold-cache, multicore or application throughput result. The record parser is a synthetic combined workload; qsort includes initializing its input, and malloc/free includes writing the first and last byte.</p>
+block+=table(f'Representative cases · median of {meta["pairs"]} paired ratios', ['Case','glibc → +Nelibc','musl/Zig → +Nelibc','Cosmopolitan → +Nelibc'],performance)
+block+=f'''<details><summary>How the timings were collected</summary>
+<p>On CPU {meta['cpu']}, the driver ran {meta['pairs']} rounds of {'rotating triplets with a previous revision' if 'previous_archive_sha256' in meta else 'alternating pairs'} and rotated profile order. Each loop calibrated to at least 5 ms. The machine was shared. The range covers observed ratios.</p>
+<p>The harness uses <code>-O2 -fno-builtin</code> and volatile pointers to direct-call wrappers. This keeps calls in the loop and avoids taking the address of Cosmopolitan’s <code>strstr</code> IFUNC. The timings include the loop, wrapper and checksum costs. Buffers are hot and aligned. The sort includes input setup, and the allocation case writes the first and last byte.</p></details>
 '''
 # Rank implemented losses on the broadly used operations before choosing new
 # optimization work. Keep all results above, including gains and regressions.
@@ -260,9 +316,10 @@ for case in ['memcpy','memmove-overlap','memset','memcmp-equal','memchr-absent',
  if candidates:
   worst=min(candidates,key=lambda r:r['speedup']);priorities.append(worst)
 priorities.sort(key=lambda r:r['speedup'])
-block+='<h2 class="section" id="priorities">What to optimize next</h2><p>Start with measured losses in frequently used operations, retain the winning cases, and require correctness before promoting a faster path. This ordering reflects this corpus; it is not a claim about every application\'s CPU profile.</p><ol>'
+block+='<h2 class="section" id="priorities">Where Nelibc still trails</h2><p>These cases called a Nelibc export and took longer than the native libc in every round. Each operation appears once, at its lowest observed median speedup.</p><ol>'
 for r in priorities[:3]:
- block+=f'<li><strong>{esc(r["case"])}</strong>: {labels[r["profile"]]} + Nelibc measured {r["speedup"]:.2f}× baseline speed'+(f' at {r["bytes"]:,} bytes' if r['bytes'] else '')+'. Keep this case in the comparison while testing short, long, aligned and unaligned inputs.</li>'
+ size=f' at {r["bytes"]:,} bytes' if r['bytes'] else ''
+ block+=f'<li><strong>{esc(r["case"])}</strong>{size} on {labels[r["profile"]]} took {r["nelibc_ns"]:.2f} ns with Nelibc and {r["baseline_ns"]:.2f} ns without it.</li>'
 block+='</ol>'
 if (data/'strtod-controls.csv').is_file() and source_commit:
  decimals={r['case']:r for r in load_csv('strtod-controls.csv') if r['offset']=='0'}
@@ -273,12 +330,16 @@ if (data/'strtod-controls.csv').is_file() and source_commit:
          f'in {float(underflow[current_ns])/1000:.2f} µs. Native glibc took {float(overflow["glibc_median_ns"]):.2f} '
          f'and {float(underflow["glibc_median_ns"]):.2f} ns respectively. Both produced the expected binary64 '
          f'result, end pointer and <code>ERANGE</code>. <a href="{url}/strtod-controls.csv">Compare decimal inputs at all five offsets.</a></p>')
-regressions=[labels[p]+': '+', '.join(deltas[p]['regressions']) for p in labels if deltas[p]['regressions']]
-if regressions:block+='<p class="note"><strong>Correctness first:</strong> investigate or document the newly failing corpus cases before promoting optimizations: '+esc('; '.join(regressions))+'.</p>'
-block+='<p>Next evidence: application profiles to weight the cases; more CPUs and working-set sizes; allocator contention and I/O workloads. A single-host microbenchmark cannot establish a globally fastest libc.</p>'
-block+='<h2 class="section" id="evidence">Download and reproduce</h2><p>Run recorded '+date+'. Compiler versions: '+ '; '.join(labels[p]+': <code>'+esc(meta['compiler_versions'][p])+'</code>' for p in labels)+'. The musl pair uses Zig\'s bundled musl; the Cosmopolitan toolchain is 4.0.2. glibc version: '+esc(meta['profiles']['glibc']['version'])+'.</p>'
+block+='<h2 class="section" id="evidence">Download and reproduce</h2>'
+block+=f'<p>Run recorded {date} with {esc(meta["profiles"]["glibc"]["version"])}, Zig’s bundled musl and Cosmopolitan {esc(meta["profiles"]["cosmopolitan"]["version"])}.</p>'
+block+='<ul>'+''.join(f'<li>{labels[p]} · <code>{esc(meta["compiler_versions"][p])}</code></li>' for p in labels)+'</ul>'
 if source_commit:
- block+=f'<p>Tested Nelibc commit <code>{esc(source_commit)}</code> on {esc(meta["cpu_model"])} with CPU {meta["cpu"]} affinity. The public data include raw samples, linked archive hashes and reproduction commands.</p>'
+ block+=f'<p><a href="https://github.com/Spaceghost/nelibc/tree/{source_commit}/benchmarks/comparison">Nelibc {source_commit[:8]} and comparison source</a>'
+ if meta.get('nelua_commit'):
+  compiler=meta['nelua_commit']
+  assert re.fullmatch('[0-9a-f]{40}',compiler)
+  block+=f' · <a href="https://github.com/Spaceghost/nelua/commit/{compiler}">Nelua fork {compiler[:8]}</a>'
+ block+=f' · {esc(meta["cpu_model"])} · CPU {meta["cpu"]}. The manifest records the compiler commands and archive hashes.</p>'
 else:
  block+=f'<p>Nelibc base <code>{esc(meta["source_base"][:12])}</code> plus the captured Cosmopolitan, optimization and comparison changes. The source archive and manifest preserve the exact inputs, compiler commands and archive hashes; these results do not claim to be from unchanged upstream main.</p>'
 block+='<p>The conformance data record every planned public corpus test for both halves of each pair. Cosmopolitan executables use the APE loader. <a href="https://repo.or.cz/libc-test.git/tree/'+esc(conf['libc_test_commit'])+'">Pinned upstream test source</a>.</p>'
@@ -286,24 +347,26 @@ block+='<div class="actions">'+''.join(f'<a class="button button-ghost" href="{u
 size_rows=[]
 for profile in labels:
  size_rows.append([labels[profile],f'{meta["binary_bytes"][profile]["baseline"]:,}',f'{meta["binary_bytes"][profile]["nelibc"]:,}','Dynamic system libc' if profile=='glibc' else 'Static'])
-block+='<details><summary>Built consumer file sizes</summary>'+table('Unnormalized executable file bytes, as built',['Profile','Alone bytes','+Nelibc bytes','Link mode'],size_rows)+'<p>These are not normalized release sizes. The dynamic glibc executable excludes its shared libraries; symbols, debug information, archive granularity and static runtimes affect these files. No footprint winner is claimed.</p></details>\n'
-if gate:block=block.replace('The snapshot includes the new profile; it is not a claim that these changes have landed on upstream main.', 'The new profile and measured optimizations are now integrated on main; the dated source archive below preserves the exact comparison snapshot.')
-if source_commit:
- block=block.replace("Cosmopolitan is the default hybrid build in the captured source snapshot and intentionally owns more of its runtime. The snapshot includes the new profile; it is not a claim that these changes have landed on upstream main. Its narrower Nelibc count does not mean the executable cannot call the delegated APIs.", "Cosmopolitan is the default hybrid build at the measured revision. Its archive supplies many APIs directly. The table shows which symbols Nelibc supplies when added to each runtime.")
+block+='<details><summary>Built consumer file sizes</summary>'+table('Unnormalized executable file bytes, as built',['Profile','Alone bytes','+Nelibc bytes','Link mode'],size_rows)+'<p>The dynamic glibc executable excludes its shared libraries. Symbols, debug information, archive granularity and static runtimes affect these file sizes.</p></details>\n'
 content = ROOT / 'src/content'
 (content / 'nelibc-comparison.html').write_text(block.rstrip() + '\n')
-stats = ''.join(f'<span><strong>{coverage[p]["nelibc_exports"]:,} / {coverage[p]["inventory_total"]:,}</strong> exports · {labels[p]}</span>' for p in labels)
-(content / 'nelibc-stats.html').write_text(stats + f'<span>comparison {date}</span>\n')
-parser='; '.join(labels[p]+f' {find(p,"parse-record")["speedup"]:.2f}×' for p in labels)
+stats = ''.join(f'<span><strong>{supplied[p]:,} / {inventory:,}</strong> {label}</span>' for p,label in census_labels.items())
+(content / 'nelibc-stats.html').write_text(stats + f'<span>API names · {date}</span>\n')
+counts=''.join(f'<li>{label} · <strong>{supplied[p]:,}</strong></li>' for p,label in census_labels.items())
+corpus_size={test['planned'] for test in conf['profiles'].values()}
+if len(corpus_size)!=1:
+ raise ValueError('Test counts vary across runtime pairs')
+passes=''.join(f'<li>{labels[p]} · <strong>{conf["profiles"][p+"-baseline"]["counts"]["pass"]} → {conf["profiles"][p+"-nelibc"]["counts"]["pass"]}</strong></li>' for p in labels)
+parser=''.join(f'<li>{labels[p]} · <strong>{find(p,"parse-record")["speedup"]:.2f}×</strong></li>' for p in labels)
 overview=f'''<h2 class="section" id="libc-comparison">Nelibc benchmarks</h2>
-<p class="lead">The goal is the fastest correct implementation of the libc operations programs use most. The current evidence compares glibc, musl and Cosmopolitan, each alone and with Nelibc, on the same host and consumer.</p>
+<p class="lead">Each pair runs the same program with and without the Nelibc archive. Standalone builds have their own runtime and a separate set of measurements.</p>
 <div class="grid grid-3">
-<article class="card card-core"><h3>Completion</h3><p>{'; '.join(labels[p]+': <strong>'+str(coverage[p]['nelibc_exports'])+'</strong>' for p in labels)} of {next(iter(coverage.values()))['inventory_total']:,} tracked names exported by Nelibc. These count owned implementations, not standards compliance. Cosmopolitan deliberately delegates more stateful services.</p></article>
-<article class="card card-core"><h3>Conformance</h3><p>{'; '.join(labels[p]+': <strong>'+str(conf['profiles'][p+'-baseline']['counts']['pass'])+' → '+str(conf['profiles'][p+'-nelibc']['counts']['pass'])+'</strong> passes' for p in labels)} in the matched functional, regression and math corpus. Build failures, runtime failures and newly failing tests are all reported.</p></article>
-<article class="card card-core"><h3>Performance</h3><p>Synthetic record parser, baseline time ÷ Nelibc time: {parser}. Above 1× is faster. The detailed results include memory, strings, conversion, math, allocation, formatting and sorting, including slower cases and delegated calls.</p></article>
+<article class="card card-core"><h3>API coverage</h3><p>Names supplied out of {inventory:,} in the musl 1.2.5 headers.</p><ul>{counts}</ul><a href="/nelua/nelibc/#completion">Direct exports and wrappers</a></article>
+<article class="card card-core"><h3>Passing tests</h3><p>Native → with Nelibc, out of {corpus_size.pop()} tests per build.</p><ul>{passes}</ul><a href="/nelua/nelibc/#conformance">Failures and timeouts</a></article>
+<article class="card card-core"><h3>Record parser</h3><p>Median native time divided by time with Nelibc. Above 1× is faster.</p><ul>{parser}</ul><a href="/nelua/nelibc/#performance">Timings and ranges</a></article>
 </div>
-<p class="small muted">Measured {date} over {meta['pairs']} comparison rounds. Consumer correctness checks passed before timing.</p>
-<div class="actions"><a class="button" href="/nelua/nelibc/#performance">Inspect the matched results</a><a class="button button-ghost" href="/nelua/nelibc/#profiles">See the five runtime arrangements</a></div>
+<p class="small muted">{date} · {machine} · {meta['pairs']} paired rounds per case</p>
+<div class="actions"><a class="button" href="/nelua/nelibc/#all-results">Browse {len(rows)} results</a><a class="button button-ghost" href="/nelua/nelibc/#standalone-results">Standalone timings</a></div>
 '''
 if followup.get('headline_case')=='memchr-absent-8':
  measured=find('cosmopolitan','memchr-absent',8)

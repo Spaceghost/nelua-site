@@ -1,7 +1,9 @@
-# Coverage explorer for spacegho.st/nelua/nelibc/. Loads the generated JSON
-# once and filters its shared symbol rows in the page.
+# Use the page's versioned download link in both URL layouts. A cached older
+# page may lack the link ID while the new bundle is already available.
+const dataLink = document.getElementById('coverage-data')
+const coverageURL = dataLink ? dataLink.href : '../assets/nelibc-coverage-profiles.json'
 
-const PAGE = 120
+const PAGE = 30
 const STATUS_LABELS = {
 	'nelibc': 'Nelibc',
 	'runtime-only': 'Runtime only',
@@ -28,7 +30,7 @@ tag coverage-explorer
 
 	def mount
 		try
-			const res = await window.fetch('../assets/nelibc-coverage-profiles.json')
+			const res = await window.fetch(coverageURL)
 			if !res.ok
 				throw new Error('coverage data unavailable')
 			const data = await res.json!
@@ -36,7 +38,8 @@ tag coverage-explorer
 			inventories = data.inventories
 			profiles = data.profiles
 			for item in profiles
-				members[item.id] = {owned: new Set(item.owned), runtime: new Set(item.runtime)}
+				const wrappers = item.wrapped or []
+				members[item.id] = {owned: new Set(item.owned.concat(wrappers)), wrapped: new Set(wrappers), runtime: new Set(item.runtime)}
 			generated = data.generated
 			sourceCommit = data.source_commit
 			comparisonHref = data.comparison
@@ -84,6 +87,13 @@ tag coverage-explorer
 	get runtime
 		members[profileId].runtime
 
+	get wrapped
+		members[profileId].wrapped
+
+	def resetProfileFilters
+		status = '' if status == 'wrapped'
+		limit = PAGE
+
 	def resetInventoryFilters
 		header = ''
 		limit = PAGE
@@ -97,11 +107,12 @@ tag coverage-explorer
 		'missing'
 
 	get counts
-		const result = {'nelibc': 0, 'runtime-only': 0, 'missing': 0}
+		const result = {'nelibc': 0, 'runtime-only': 0, 'missing': 0, 'wrapped': 0}
 		const inventory = selectedInventory
 		if inventory
 			for i in inventory.indices
 				result[category(i)] += 1
+				result.wrapped += 1 if wrapped.has(i)
 		result
 
 	get filtered
@@ -111,7 +122,10 @@ tag coverage-explorer
 		inventory.indices.filter do(i)
 			const row = rows[i]
 			const rowStatus = category(i)
-			return no if status and rowStatus != status
+			if status == 'wrapped'
+				return no unless wrapped.has(i)
+			elif status and rowStatus != status
+				return no
 			return no if header and !(row[1] or '').split(';').includes(header)
 			return no if q and !row[0].toLowerCase!.includes(q)
 			yes
@@ -120,7 +134,7 @@ tag coverage-explorer
 		if failed
 			<p className="muted" role="alert">
 				"The coverage data could not be loaded. You can still download the "
-				<a html:href="../assets/nelibc-coverage-profiles.json"> "profile coverage data"
+				<a html:href=coverageURL> "profile coverage data"
 				" or view the "
 				<a html:href="../assets/nelibc-coverage.json"> "historical coverage snapshot"
 				"."
@@ -147,7 +161,7 @@ tag coverage-explorer
 							<option value=item.id> item.label
 				<label className="field">
 					<span> "Runtime profile"
-					<select aria-label="Runtime profile" bind=profileId @change=resetLimit>
+					<select aria-label="Runtime profile" bind=profileId @change=resetProfileFilters>
 						for item in profiles
 							<option value=item.id> item.label
 				<label className="field search-field">
@@ -164,12 +178,14 @@ tag coverage-explorer
 					<select aria-label="Filter by coverage" bind=status @change=resetLimit>
 						<option value=""> "Every status"
 						<option value="nelibc"> "Nelibc"
+						if wrapped.size
+							<option value="wrapped"> "Linker wrappers only"
 						<option value="runtime-only"> "Runtime only"
 						<option value="missing"> "Missing"
 			<p className="inventory-description"> inventory.description
 			<dl className="explorer-summary" aria-label="Coverage counts for selected inventory and runtime">
 				<div>
-					<dt> "Nelibc"
+					<dt> (totals.wrapped ? "Nelibc (incl. {totals.wrapped} wrappers)" : 'Nelibc')
 					<dd> totals['nelibc']
 				<div>
 					<dt> "Runtime only"
@@ -196,6 +212,8 @@ tag coverage-explorer
 								<td> (row[1] or '').split(';').join(' ') or '—'
 								<td>
 									<span className=('st-' + rowStatus)> STATUS_LABELS[rowStatus]
+									if wrapped.has(i)
+										<span className="also-runtime"> "Linker wrapper"
 									if owned.has(i) and runtime.has(i)
 										<span className="also-runtime"> "Also in runtime"
 			if list.length > limit

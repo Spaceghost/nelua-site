@@ -428,9 +428,13 @@ export def body
 			<pre>
 				<code> "git clone https://github.com/Spaceghost/nelua\ncd nelua\nmake\nsudo make install   # or: make install PREFIX=$HOME/.local\nnelua --version"
 			<p className="note">
-				"Pinning: the nelibc gate and nebox's container builds run the fork at "
+				"Nelibc CI and the Nebox container builds pin the fork at "
 				<code> "dabbd9ef"
-				". nelibc and nebox compile with upstream-compatible syntax plus const pointers; the newer additions are available to them but not yet required."
+				". The "
+				<a href="/nelua/nelibc/#integration-gate"> "27 December 2026 Nelibc integration run"
+				" also used "
+				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> "3c6ac095"
+				" and ran the compiler on a Lua interpreter linked against standalone Nelibc."
 			<h2 className="section" id="linux-arm64"> 'Linux ARM64'
 			<p>
 				'Download the prebuilt compiler for 64-bit ARM Linux (AArch64). Extract the archive, open the extracted directory, and run '

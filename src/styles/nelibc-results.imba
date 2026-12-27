@@ -7,6 +7,43 @@ global css .performance-summary,#benchmark-results > p
 global css .performance-summary .eyebrow
 	raw-margin-block: .6rem 1rem
 
+global css .standalone-timings tbody th
+	raw-text-transform: none
+	raw-letter-spacing: normal
+	raw-font-weight: 500
+	raw-font-size: .875rem
+	raw-color: var(--text)
+	raw-overflow-wrap: anywhere
+
+global css .performance-summary td
+	raw-font-variant-numeric: tabular-nums
+
+global css .hero .stats@media(max-width:40rem)
+	raw-display: grid
+	raw-gap: 4px
+
+global css .standalone-timings table@media(max-width:40rem)
+	raw-min-width: 0
+	raw-font-size: 13px
+
+global css .standalone-timings tr > *@media(max-width:40rem)
+	raw-padding: 9px 5px
+
+global css .standalone-timings tbody th@media(max-width:40rem)
+	raw-font-size: 12px
+
+global css .performance-summary table@media(max-width:40rem)
+	raw-min-width: 0
+	raw-font-size: 12px
+
+global css .performance-summary tr > *@media(max-width:40rem)
+	raw-letter-spacing: normal
+	raw-padding: 9px 4px
+	raw-overflow-wrap: anywhere
+
+global css .performance-summary th@media(max-width:40rem)
+	raw-font-size: 11px
+
 global css #benchmark-filters
 	raw-align-items: end
 	raw-gap: .75rem 1rem

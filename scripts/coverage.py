@@ -37,6 +37,9 @@ def measured_data(root, comparison, public_census, reference):
               for name, item in manifest['runtime_census_libraries'].items()}
     for profile, info in manifest['profiles'].items():
         hashes[(root / info['archive']).resolve()] = manifest['archive_sha256'][profile]
+    standalone = manifest.get('standalone_archives', {})
+    for info in standalone.values():
+        hashes[(root / info['archive']).resolve()] = info['sha256']
 
     @lru_cache(maxsize=None)
     def read_archive(path):
@@ -53,6 +56,10 @@ def measured_data(root, comparison, public_census, reference):
         output = subprocess.check_output(['readelf', '--wide', '--syms', path], text=True)
         defined, functions = set(), set()
         for line in output.splitlines():
+            # GNU readelf prints an extra st_other annotation between
+            # visibility and section for TinyCC's weak allocator symbols.
+            if '[<other>:' in line:
+                line = re.sub(r'\[<other>:[^]]+\]', '', line)
             fields = line.split()
             if len(fields) != 8 or not fields[0][:-1].isdigit():
                 continue
@@ -77,21 +84,38 @@ def measured_data(root, comparison, public_census, reference):
     inventories = [('musl-1.2.5', 'musl 1.2.5 headers',
                     'Function names from the pinned musl 1.2.5 header inventory.', set(musl_headers))]
     profiles = []
-    for profile, config in manifest['profiles'].items():
+    configurations = dict(manifest['profiles'])
+    if standalone:
+        # The three compilers must agree on the reference inventory. Use GCC
+        # for other inventories, where compiler-specific helpers can differ.
+        for cc, info in standalone.items():
+            defined, _ = read_archive((root / info['archive']).resolve())
+            if defined & musl_headers.keys() != set(census['standalone']['exports']):
+                raise ValueError(f'{cc} standalone exports disagree with the census')
+        configurations['standalone'] = dict(standalone['gcc'], label='Standalone / GCC')
+    for profile, config in configurations.items():
         label = config.get('label', PROFILE_LABELS.get(profile, profile))
         info = census[profile]
         archive = root / config['archive']
         owned, _ = read_archive(archive.resolve())
+        wrapped = set(info.get('wrappers', []))
+        linked = {flag.split('=', 1)[1] for flag in config.get('link', [])
+                  if flag.startswith('-Wl,--wrap=')}
+        if ('wrappers' in info and (wrapped != linked & musl_headers.keys()
+                or wrapped & owned or any('__wrap_' + name not in owned for name in wrapped))):
+            raise ValueError(f'{profile} wrappers disagree with the archive or link flags')
         runtime, functions = union(read_archive(Path(p).resolve()) for p in info['runtime_archives'])
         if (owned & musl_headers.keys() != set(info['exports'])
                 or len(musl_headers.keys() & runtime) != info['baseline_runtime_exports']
-                or len(musl_headers.keys() & (runtime | owned)) != info['combined_runtime_exports']):
+                or len(musl_headers.keys() & (runtime | owned | wrapped)) != info['combined_runtime_exports']):
             raise ValueError(f'{profile} symbol names disagree with the published census')
+        profiles.append((profile, label, owned, wrapped, runtime))
+        if profile == 'standalone':
+            continue
         version = config['version']
         version_label = {'glibc': version, 'musl': 'Zig musl'}.get(profile, f'{label} {version}')
         inventories.append((profile, f'{version_label} archive functions',
                             'Visible global and weak ELF function symbols with C identifier names in the measured runtime archives. Includes aliases and internal runtime functions.', functions))
-        profiles.append((profile, label, owned, runtime))
         symbols.update(functions)
 
     names = sorted(symbols)
@@ -107,8 +131,9 @@ def measured_data(root, comparison, public_census, reference):
         'rows': [[name, musl_headers.get(name, '')] for name in names],
         'inventories': [dict(id=k, label=label, description=description, indices=indices(group))
                         for k, label, description, group in inventories],
-        'profiles': [dict(id=k, label=label, owned=indices(owned), runtime=indices(runtime))
-                     for k, label, owned, runtime in profiles],
+        'profiles': [dict(id=k, label=label, owned=indices(owned), wrapped=indices(wrapped),
+                          runtime=indices(runtime))
+                     for k, label, owned, wrapped, runtime in profiles],
     }
 
 

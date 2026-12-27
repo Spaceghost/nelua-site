@@ -14,7 +14,7 @@ def filter
 	const active = Boolean(term || profile.value || outcome.value)
 	previousOpen = groups.map(do(group) group.element.open) if active && !previousOpen
 	let visible = 0
-	for [index, group] in groups.entries()
+	for group, index in groups
 		const {element, rows} = group
 		const inProfile = !profile.value || profile.value == element.dataset.benchmarkProfile
 		let matches = 0

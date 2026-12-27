@@ -84,8 +84,7 @@ and search on `/nelua/learn/` in a local preview.
 
 ## Refresh the numbers
 
-- The coverage explorer reads `public/nelua/assets/nelibc-coverage-profiles.json`. After running the runtime census on the build host, run `python3 scripts/coverage.py /path/to/nelibc --comparison /path/to/raw/run --public-census /nelua/assets/comparison-DATE/coverage.json --out /path/to/nelibc-coverage-profiles.json` and copy the result to the assets directory. Use the raw manifest with accessible archive paths. The generator verifies archive hashes and reconciles all three musl-reference counts with the recorded census. The original CSV-based view remains downloadable as `nelibc-coverage.json`.
-  Update the pinned summary in `src/pages/nelibc.imba` if its source run changes.
+- The coverage explorer reads `public/nelua/assets/nelibc-coverage-profiles.json`. After running the runtime census on the build host, run `python3 scripts/coverage.py /path/to/nelibc --comparison /path/to/raw/run --public-census /nelua/assets/comparison-DATE/coverage.json`. Use the raw manifest with accessible archive paths. The generator verifies archive hashes, wrapper flags and symbol counts. The original CSV-based view remains downloadable as `nelibc-coverage.json`.
 - nebox: applet list, case count and binary size come from the last recorded
   container run in the nebox repository's commit messages.
 - Compiler: the additions list mirrors "Fork additions" in the fork's README.
@@ -143,7 +142,7 @@ npm run deploy
 ```
 
 The comparison script refreshes the evidence fragments in `src/content/`.
-The Imba build incorporates them into the overview and Nelibc pages. Historical coverage and standalone gates
+The Imba build incorporates them into the performance and Nelibc pages. Historical coverage and standalone gates
 remain labelled with their original dates. `summary.json` is the per-case
 performance summary; `raw.csv` retains alternating pairs. `conformance.json`
 retains every planned test, including build/link failures, runtime failures,
@@ -154,9 +153,20 @@ Before copying the result files, run `scripts/nelibc-runtime-census.py` on the
 build host with `--root` pointing to Nelibc, `--results` to the comparison
 output, `--zig-cache` to that run's Zig cache and `--cosmo-library` to its
 x86-64 `libcosmo.a`. It adds the baseline/combined runtime name census and
-records library hashes. Include Zig's `libzigc.a` and `libcompiler_rt.a`;
+records library hashes. Include Zig's `libzigc.a` and `libcompiler_rt.a`, as
 counting only its musl `libc.a` would falsely report math APIs as missing.
-The table counts symbol presence, not independent linkability or conformance.
+Pass `--standalone` with the GCC, Zig and TinyCC standalone archives built in
+the same checkout. Their reference names must match. The explorer uses GCC
+for standalone comparisons against other inventories. A linker wrapper counts
+only if the archive defines it and the measured consumer enables it.
+
+Keep the full manifest on the build host until the explorer is generated.
+For public runs, use the clean commit as `source_commit`, omit the working
+tree file list and replace local paths with variables. Only set
+`previous_commit` for runs that actually measured a previous archive.
+The [December comparison](public/nelua/assets/comparison-20261227/reproduce.md)
+documents the inputs. The standalone before/after CSV is a separate run.
+Update its date, revisions and evidence links together in `src/pages/nelibc.imba`.
 
 
 ## Community source index

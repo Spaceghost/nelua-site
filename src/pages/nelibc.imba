@@ -1,6 +1,30 @@
 import { readFileSync } from 'node:fs'
-export const title = "nelibc · a C library written in Nelua · spacegho.st/nelua"
-export const description = "nelibc replaces C library functions with Nelua implementations: hybrid archives over glibc, musl or Cosmopolitan, standalone runtimes for Linux x86-64 and AArch64, and a host profile for kernels. Compare symbol coverage for glibc, musl and Cosmopolitan."
+export const title = "nelibc · A C library written in Nelua"
+export const description = "Build Linux programs with Nelibc for x86-64, AArch64 or ARMv7-A. Explore C API coverage, libc-test outcomes and measurements against glibc, musl and Cosmopolitan."
+
+const tested = 'https://github.com/Spaceghost/nelibc/blob/bd50cd8ea92f3a560065ea6f0fc795bfb7307ff9'
+const gate = tested + '/docs/integration-gate-20261227.md'
+const quickstart = tested + '/docs/quickstart.md'
+const standaloneReport = tested + '/benchmarks/results/2026-12-27-bak/README.md'
+const standaloneCsv = '/nelua/assets/comparison-20261227/standalone-15.csv'
+const standaloneSamples = readFileSync('public' + standaloneCsv, 'utf8').trim().split(/\r?\n/).slice(1).map(do(line)
+	const [name, profile, cpu, sample, calls, elapsed] = line.split(',')
+	{ name, profile, cpu, sample, ns: Number(elapsed) / Number(calls) })
+
+def standaloneMedian name, profile
+	const rows = standaloneSamples.filter(do(row) row.name == name and row.profile == profile)
+	const values = rows.map(do(row) row.ns).sort(do(a,b) a - b)
+	if rows.length != 15 or new Set(rows.map(do(row) row.sample)).size != 15 or rows.some(do(row) row.cpu != '0' or !Number.isFinite(row.ns))
+		throw new Error("Incomplete standalone timings for {name} / {profile}")
+	values[7].toFixed(2)
+
+const standaloneCases = [
+	['dn_expand_long', 'dn_expand · 255-byte name']
+	['getauxval_execfn', 'getauxval(AT_EXECFN)']
+	['strtol_decimal', 'strtol · decimal']
+	['pthread_getspecific', 'pthread_getspecific']
+	['fgetc', 'fgetc']
+]
 
 const nelibcPassRows = [
 	["strstr · ab / aa", "39.00", "3.58", "2.39"]
@@ -17,28 +41,262 @@ const udpBatchRows = [
 	["32", "1,179.85", "1,220.01", "1,190.36", "1,227.59", "1,187.63"]
 ]
 
-export def body comparison, stats
+export def body comparison, stats, coveragePath
 	<div className="page-content">
 		<section className="hero">
-			<p className="eyebrow"> "Core"
+			<p className="eyebrow"> "Core · Experimental"
 			<h1> "nelibc"
 			<p className="tagline"> "A C library, rebuilt piece by piece in Nelua."
 			<p className="blurb">
-				"Replace selected libc functions with Nelua implementations, using glibc, musl or Cosmopolitan for the rest; or use the standalone runtime with no external libc. "
-				<a html:href="https://github.com/Spaceghost/nelibc"> "Spaceghost/nelibc"
-				" supports hybrid builds on Linux x86-64 and standalone builds on x86-64 and AArch64. The implementations are Nelua, with x86-64 assembly for memory primitives and C adapters at the runtime boundaries."
+				"Use Nelibc for selected C functions and let Cosmopolitan, glibc or musl handle the rest. For a static Linux program, the standalone runtime starts at "
+				<code> "_start"
+				" and runs without another libc. Linux x86-64 has the broadest support, with smaller builds for AArch64 and ARMv7-A."
+			<div className="actions">
+				<a className="button" href="#build"> "Build Nelibc"
+				<a className="button button-ghost" href="#coverage"> "Find a function"
+				<a className="button button-ghost" href="#performance"> "Compare runtimes"
 			<p className="stats" innerHTML=stats>
-			<p><a href="/nelua/performance/#nelibc-memmem"> 'See the current nelibc comparison and function timings →'
+			<nav className="upstream-links" aria-label="On this page">
+				<a href="#profiles"> 'Profiles'
+				<a href="#linux-armv7"> 'ARMv7-A'
+				<a href="#linux-arm64"> 'AArch64'
+				<a href="#integration-gate"> 'Build checks'
+				<a href="#standalone-results"> 'Standalone timings'
+				<a href="#conformance"> 'libc-test'
+				<a href="#evidence"> 'Raw results'
 		<div className="page-details">
+			<h2 className="section" id="build"> "Build a C program"
+			<p className="lead">
+				'Install '
+				<a href="https://github.com/Spaceghost/nelua"> 'the Nelua compiler fork'
+				' and the '
+				<a href=(tested + '/docs/cosmopolitan.md#build')> 'Cosmopolitan toolchain'
+				'. On Linux x86-64, this builds the default archive, links a C program, runs it and checks which symbols came from Nelibc.'
+			<pre><code> 'git clone https://github.com/Spaceghost/nelibc.git\ncd nelibc\nmake dogfood-cosmo'
+			<p> 'For your own program, use the Cosmopolitan headers. Disable compiler builtins so calls reach the library.'
+			<pre><code> 'x86_64-unknown-cosmo-cc -fno-builtin app.c build/libnelibc-cosmo.a -o app'
+			<p className="upstream-links">
+				<a href="https://github.com/Spaceghost/nelibc"> 'Source on GitHub'
+				<a href=quickstart> 'Build and link guide'
+				<a href=(tested + '/docs/api-coverage.md')> 'API coverage notes'
+				<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/core-roadmap.md"> 'Roadmap'
+			<h2 className="section" html:id="profiles"> "Choose a runtime"
+			<p className="lead"> "A hybrid program keeps the underlying libc for the functions Nelibc leaves to it. Standalone programs use Nelibc headers and startup code. The host profile lets an embedding program provide system services."
+			<div className="table-wrap">
+				<table>
+					<caption> "Profiles and runtime dependencies"
+					<thead>
+						<tr>
+							<th scope="col"> "Profile"
+							<th scope="col"> "Nelibc owns"
+							<th scope="col"> "Underlying runtime"
+					<tbody>
+						<tr>
+							<td> "glibc hybrid"
+							<td> "The selected Nelua implementations and adapters"
+							<td> "GNU libc supplies uncovered APIs and runtime support"
+						<tr>
+							<td> "musl hybrid"
+							<td> "The selected Nelua implementations, with musl-specific adapters"
+							<td> "musl supplies uncovered APIs and runtime support"
+						<tr>
+							<td> "Cosmopolitan hybrid (default)"
+							<td> "Memory, strings, nine narrow integer parsers, floating and IP conversions, real and complex math"
+							<td> "Cosmopolitan provides startup, allocation, streams, threads, file access and name resolution"
+						<tr>
+							<td> "Standalone"
+							<td> "Startup, allocation, stdio, pthreads, C11 threads and a resolver on x86-64"
+							<td> "Linux kernel services. The AArch64 and ARMv7-A subsets have separate build targets."
+						<tr>
+							<td> "Host"
+							<td> "The standalone implementations over a callback dispatcher"
+							<td> "A kernel or embedding host supplies console, memory, clocks, TLS and exit. Host pthreads are cooperative lanes on one hardware thread"
+			<p className="note">
+				'The default archive now includes '
+				<code> 'strtol'
+				', '
+				<code> 'strtoumax'
+				' and seven related conversions. Use the '
+				<a href=(tested + '/docs/cosmopolitan.md#ownership')> 'Cosmopolitan ownership guide'
+				' to check which runtime manages streams, allocations and thread state.'
+			<h2 className="section" id="standalone"> 'What standalone programs can use'
+			<p className="lead">
+				'The '
+				<a href=(gate + '#coverage-with-a-common-scanner')> '27 December 2026 comparison'
+				' found 99 additional names in each x86-64 standalone build, 12 in each glibc and musl hybrid and nine in the default Cosmopolitan build. Both revisions used the same header scanner.'
+			<dl className="kv">
+				<dt> <a href=(quickstart + '#use-c11-threads')> 'C11 threads'
+				<dd>
+					'On x86-64 and AArch64, the 25 functions in '
+					<code> 'threads.h'
+					' share the pthread implementation. They cover thread creation and joining, mutexes, condition variables, one-time initialization and thread-specific storage.'
+				<dt> <a href=(quickstart + '#read-an-existing-dns-reply')> 'DNS names and records'
+				<dd>
+					'Compress and expand names or inspect a reply with '
+					<code> 'ns_initparse'
+					' and '
+					<code> 'ns_parserr'
+					'. The records refer to the original packet. Keep that buffer alive until you finish reading them.'
+				<dt> <a href=(quickstart + '#run-a-child-on-a-pseudo-terminal')> 'Terminal sessions'
+				<dd>
+					<code> 'forkpty'
+					' starts a child with a controlling terminal. The parent waits for setup and receives the error if it fails. '
+					<code> 'login_tty'
+					' attaches an existing terminal to a session.'
+				<dt> <a href=(quickstart + '#convert-utf-8-in-standalone-programs')> 'Character conversion'
+				<dd> 'Convert UTF-8 to UTF-16 code units or UTF-32 scalar values with the restartable functions in uchar.h.'
+				<dt> <a href=(quickstart + '#flush-output-and-finish-a-process')> 'Streams and exit'
+				<dd>
+					'Inspect buffering and pending output with '
+					<code> 'stdio_ext.h'
+					'. Normal exit flushes streams. '
+					<code> 'quick_exit'
+					' runs only the registered quick-exit callbacks.'
+			<section aria-labelledby="linux-armv7">
+				<h2 className="section" id="linux-armv7"> 'Linux ARMv7-A'
+				<p className="lead">
+					'The new hard-float archive targets small, single-threaded Linux programs with 32-bit pointers. It builds on '
+					<a href="https://github.com/Spaceghost/nelibc/pull/1"> 'knewter’s auxiliary vector work'
+					' and '
+					<a href="https://github.com/Spaceghost/nelibc/pull/2"> 'ARMv7 port'
+					'.'
+				<pre><code> "make smoke-standalone-armv7-gcc \\\n  ARMV7_CC=arm-linux-gnueabihf-gcc \\\n  AR=arm-linux-gnueabihf-ar NM=arm-linux-gnueabihf-nm \\\n  ARMV7_RUN='qemu-arm-static -cpu cortex-a7'"
+				<p> 'On 27 December 2026 five static programs passed under QEMU’s Cortex-A7 model. They exercised startup, thread-local storage and getauxval, integer conversion, DNS names, packet parsing and sockets.'
+				<p className="note"> 'The caller supplies storage. This subset has no general allocator, stdio, network resolver or dynamic loader. Its time32 clock needs a time64 port for dates beyond January 2038.'
+				<p className="upstream-links">
+					<a href=(tested + '/docs/linux-armv7.md')> 'Build and link an armhf program'
+					<a href=(gate + '#arm-under-qemu-user-emulation')> 'ARM test records'
+			<section className="arm64-results" aria-labelledby="linux-arm64">
+				<h2 className="section" id="linux-arm64"> 'Linux AArch64'
+				<p className="lead"> 'The native GCC build produces a static archive with AArch64 startup code and Linux system calls. Nebox and nebuild both link against it.'
+				<pre><code> 'make lib-standalone-aarch64-gcc'
+				<p>
+					'The '
+					<a href=(gate + '#arm-under-qemu-user-emulation')> '27 December 2026 QEMU run'
+					' passed 19 targets, including startup, C11 threads, DNS packet handling, sockets, Unicode conversion, memory comparisons and binary128 I/O. This run used user-mode emulation on x86-64.'
+				<dl className="arm64-measurements">
+					<div>
+						<dt> 'Binary64 remainder operations'
+						<dd className="arm64-count"> '50,283'
+						<dd> 'Input pairs matched the system math library across '
+							<code> 'fmod'
+							', '
+							<code> 'remainder'
+							', and '
+							<code> 'remquo'
+							'.'
+					<div>
+						<dt> 'Binary128 input and output'
+						<dd className="arm64-count"> '128'
+						<dd> 'Decimal round trips matched glibc. Hexadecimal conversions and narrow and wide scanning matched too.'
+				<div className="actions arm64-actions">
+					<a className="button" href="https://github.com/Spaceghost/nelibc/blob/9af5d79/docs/quickstart.md#aarch64-standalone-archive"> 'Earlier AArch64 checks at 9af5d79'
+					<a className="text-link" href="/nelua/compiler/#linux-arm64"> 'Build the AArch64 compiler'
+				<details>
+					<summary> 'Earlier AArch64 runtime checks'
+					<dl className="kv">
+						<dt> 'Startup and threads'
+						<dd> 'Static startup, constructor and exit order, and pthread creation, join, detach, cancellation, and thread-local storage. The pthread test also passed on a Fedora AArch64 kernel booted through Neboot.'
+						<dt> 'Linux interfaces'
+						<dd> 'Directory traversal, file metadata, signals, descriptor waits, select timeout writeback, and setjmp register and signal-mask restoration.'
+						<dt> 'Memory and characters'
+						<dd>
+							'The '
+							<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#aarch64-memory-archive"> 'memory archive'
+							' passed guard-page and overlapping-move checks. The '
+							<a href="https://github.com/Spaceghost/nelibc/commit/4f498d3"> 'character classification module'
+							' passed C ABI smoke checks.'
+						<dt> 'Floating-point state'
+						<dd> 'Rounding modes, exception flags, and saving and restoring state. The stdio test also passed mixed arguments in narrow and wide formatting and scanning.'
+			<h2 className="section" id="integration-gate"> 'Build and integration checks'
+			<p className="lead">
+				'On 27 December 2026 the build on bak used '
+				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> 'Spaceghost’s Nelua fork at 3c6ac095'
+				'. The integration suite also checked compatibility with the compiler pinned in CI, '
+				<code> 'dabbd9ef'
+				'.'
+			<dl className="kv">
+				<dt> 'Compiler on Nelibc'
+				<dd>
+					'The Lua interpreter linked against standalone Zig with no undefined symbols. It ran the Nelua compiler, which built a fresh standalone archive and passed the standalone smoke test. '
+					<a href=(gate + '#compilers-and-consumers')> 'Compiler and interpreter checks'
+				<dt> 'Host profile'
+				<dd>
+					'Bend’s unmodified runtime ran its hello program and worker pool. The pool returned 65,536 with three worker lanes. The generated C snapshots matched the GCC and Zig host archives by global symbol name and kind.'
+				<dt> 'Standalone libc-test'
+				<dd>
+					'GCC and Zig each passed '
+					<strong> '339 of 343 runtime tests'
+					' with Nelibc headers. Four tests require a dynamic loader. Three crashed and one returned a failure. Both compilers accepted all 103 public headers in isolation. GCC compiled 67 of 78 API files and Zig compiled 63.'
+				<dt> 'Hybrid checks'
+				<dd>
+					'The GCC and Zig targets recorded 28 and 32 expected failure entries respectively. Those lists include API build failures. The '
+					<a href="#conformance"> 'matched libc-test runs'
+					' below use the underlying libc’s headers and count each runtime pair separately.'
+			<p className="note"> 'The spawn RESETIDS check skipped an unavailable user namespace mapping. QEMU returned ENOSYS for epoll_pwait2, so the AArch64 run could only check the error path.'
+			<p className="upstream-links">
+				<a href=gate> 'Commands, revisions and limitations'
+				<a href="https://github.com/Spaceghost/nelibc/actions/runs/52101710014"> 'Fedora CI at bd50cd8'
+				<a href=(tested + '/docs/libc-test.md')> 'How libc-test runs'
+			<h2 className="section" id="standalone-results"> 'Standalone performance'
+			<p className="eyebrow"> '27 December 2026 · bak · Intel Core i5-10400 · CPU 0'
+			<p className="lead" id="gap-reduction">
+				'The same C program ran against '
+				<a href="https://github.com/Spaceghost/nelibc/commit/6d7ed5b1e65826d129bdc597b873facd0232fb80"> '6d7ed5b'
+				' (before) and '
+				<a href="https://github.com/Spaceghost/nelibc/commit/1e2230b1644e0702543a215a76bbafe5a33e4217"> '1e2230b'
+				' (after). Standalone GCC and Zig had lower median times in all 19 operations. TinyCC improved in 17. Short '
+				<code> 'dn_expand'
+				' and '
+				<code> 'dn_skipname'
+				' took 1.9% and 0.3% longer with TinyCC.'
+			<div className="table-wrap standalone-timings" html:role="region" html:tabindex="0" aria-label="Selected standalone timing results">
+				<table>
+					<caption> 'GCC · median ns per call · 15 samples'
+					<thead>
+						<tr>
+							<th scope="col"> 'Operation'
+							<th scope="col" className="num"> 'Before'
+							<th scope="col" className="num"> 'After'
+							<th scope="col" className="num"> 'glibc'
+					<tbody>
+						for row in standaloneCases
+							<tr>
+								<th scope="row"> row[1]
+								for profile in ['before-gcc','after-gcc','host-gcc']
+									<td className="num"> standaloneMedian(row[0], profile)
+			<p> 'Caching thread identity in thread-local storage reduced lookup time. Uncontended stream unlocks can now skip the kernel wake. Glibc still took less time for thread-specific lookups and byte reads.'
+			<p className="upstream-links">
+				<a href=standaloneReport> 'All 19 operations, compilers and both runs'
+				<a href=standaloneCsv download> 'Download the 15-sample run'
+				<a href="/nelua/performance/#nelibc-memmem"> 'December memmem and terminal benchmarks'
+			<div innerHTML=comparison>
+			<h2 className="section" html:id="coverage"> "Coverage explorer"
+			<p className="lead">
+				"Choose a symbol inventory and runtime profile. For the musl header list, the standalone counts match across GCC, Zig and TinyCC. Other inventories use the GCC standalone archive."
+			<p className="muted">
+				"Download the "
+				<a id="coverage-data" html:href=coveragePath> "current inventory and profile data"
+				" or open the "
+				<a html:href="/nelua/assets/nelibc-coverage.json"> "historical musl coverage snapshot"
+				"."
+			<div html:id="explorer" className="explorer">
+			<noscript>
+				<p className="muted">
+					"The interactive explorer needs JavaScript. Download the complete "
+					<a html:href=coveragePath> "inventory and runtime profile data"
+					" as JSON. The older "
+					<a html:href="/nelua/assets/nelibc-coverage.json"> "musl coverage snapshot"
+					" remains available."
 			<section aria-labelledby="standalone-libuv">
-				<h2 className="section" id="standalone-libuv"> 'Standalone libuv on Linux x86-64'
+				<h2 className="section" id="standalone-libuv"> 'Standalone libuv on Linux x86-64 · 29 November 2026'
 				<p className="lead"> 'Libuv 1.51.0 linked against standalone Nelibc. The test runner had no ELF interpreter or undefined symbols and passed 11 selected tests.'
 				<p> 'The tests cover forward and reverse hostname lookup, thread creation, child-process exit, pseudoterminals, batched UDP, multicast, and nested epoll. Nelibc also provides network-interface lookup, Unix socket descriptor passing, and inotify. Static loader probes report errors through the per-thread dlerror interface.'
 				<p className="upstream-links">
 					<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#resolve-a-hostname-with-standalone-nelibc"> 'Standalone API guide'
 					<a href="/nelua/assets/standalone-libuv-20261129/libuv-tests.txt"> 'Link and test results'
 				<h3 id="batched-udp"> 'Batched UDP on loopback'
-				<p> 'The cancellation check now skips pthread bookkeeping when no cancellation request is pending. In the paired run below, GCC standalone Nelibc used 38% less time per datagram at batch size 1. Glibc had the lowest median for each batch size in that run.'
+				<p> 'The cancellation check in this run skipped pthread bookkeeping when no cancellation request is pending. In the paired run below, GCC standalone Nelibc used 38% less time per datagram at batch size 1. Glibc had the lowest median for each batch size in that run.'
 				<div className="table-wrap">
 					<table>
 						<caption> 'Median nanoseconds per datagram'
@@ -64,81 +322,7 @@ export def body comparison, stats
 					<a href="/nelua/assets/standalone-libuv-20261129/socket-release-samples.csv"> 'Release rerun samples'
 					<a href="/nelua/assets/standalone-libuv-20261129/socket-release-summary.csv"> 'Release rerun medians and quartiles'
 					<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#compare-batched-udp-on-loopback"> 'Reproduce the UDP shootout'
-			<section className="arm64-results" aria-labelledby="linux-arm64">
-				<h2 className="section" id="linux-arm64"> 'Linux AArch64'
-				<p className="lead"> 'The native GCC build produces a static archive with AArch64 startup code and Linux system calls. Nebox and nebuild both link against it.'
-				<pre><code> 'make lib-standalone-aarch64-gcc'
-				<dl className="arm64-measurements">
-					<div>
-						<dt> 'Binary64 remainder operations'
-						<dd className="arm64-count"> '50,283'
-						<dd> 'Input pairs matched the system math library across '
-							<code> 'fmod'
-							', '
-							<code> 'remainder'
-							', and '
-							<code> 'remquo'
-							'.'
-					<div>
-						<dt> 'Binary128 input and output'
-						<dd className="arm64-count"> '128'
-						<dd> 'Decimal round trips matched glibc. Hexadecimal conversions and narrow and wide scanning matched too.'
-				<div className="actions arm64-actions">
-					<a className="button" href="https://github.com/Spaceghost/nelibc/blob/9af5d79/docs/quickstart.md#aarch64-standalone-archive"> 'Run the tested AArch64 checks'
-					<a className="text-link" href="/nelua/compiler/#linux-arm64"> 'Build the AArch64 compiler'
-				<details>
-					<summary> 'What the runtime tests cover'
-					<dl className="kv">
-						<dt> 'Startup and threads'
-						<dd> 'Static startup, constructor and exit order, and pthread creation, join, detach, cancellation, and thread-local storage. The pthread test also passed on a Fedora AArch64 kernel booted through Neboot.'
-						<dt> 'Linux interfaces'
-						<dd> 'Directory traversal, file metadata, signals, descriptor waits, select timeout writeback, and setjmp register and signal-mask restoration.'
-						<dt> 'Memory and characters'
-						<dd>
-							'The '
-							<a href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md#aarch64-memory-archive"> 'memory archive'
-							' passed guard-page and overlapping-move checks. The '
-							<a href="https://github.com/Spaceghost/nelibc/commit/4f498d3"> 'character classification module'
-							' passed C ABI smoke checks.'
-						<dt> 'Floating-point state'
-						<dd> 'Rounding modes, exception flags, and saving and restoring state. The stdio test also passed mixed arguments in narrow and wide formatting and scanning.'
-			<h2 className="section" html:id="profiles"> "Five runtime arrangements"
-			<p className="lead"> "The C interface stays familiar while ownership changes. Compiler choice (GCC, Zig or TinyCC) is a separate axis from the runtime supplying the missing functions."
-			<div className="table-wrap">
-				<table>
-					<caption> "Who owns the parts Nelibc has not replaced?"
-					<thead>
-						<tr>
-							<th> "Profile"
-							<th> "Nelibc owns"
-							<th> "Underlying runtime"
-					<tbody>
-						<tr>
-							<td> "glibc hybrid"
-							<td> "The selected Nelua implementations and adapters"
-							<td> "GNU libc supplies uncovered APIs and runtime support"
-						<tr>
-							<td> "musl hybrid"
-							<td> "The selected Nelua implementations, with musl-specific adapters"
-							<td> "musl supplies uncovered APIs and runtime support"
-						<tr>
-							<td> "Cosmopolitan hybrid"
-							<td> "Memory, strings, narrow character classification, floating conversion, IP conversion, real and complex math"
-							<td> "Cosmopolitan owns startup, allocation, FILE streams, threads, filesystem calls, resolver and integer conversion"
-						<tr>
-							<td> "Standalone"
-							<td> "Its own startup, allocator, stdio, threading subset, locale, resolver and other implemented APIs"
-							<td> "Linux x86-64 and AArch64 kernel services"
-						<tr>
-							<td> "Host"
-							<td> "The standalone implementations over a callback dispatcher"
-							<td> "A kernel or embedding host supplies console, memory, clocks, TLS and exit; current pthreads are cooperative lanes on one hardware thread"
-			<p className="note"> "The Cosmopolitan profile is deliberately narrower than the older hybrids. A FILE stream, allocation or thread must stay with the runtime that owns its state. Removing glibc does not mean removing the fallback libc. Linux x86-64 is the tested platform; cross-platform runtime conformance is not established."
-			<div className="actions">
-				<a className="button button-ghost" html:href="#completion"> "Completion"
-				<a className="button button-ghost" html:href="#conformance"> "Conformance"
-				<a className="button button-ghost" html:href="#performance"> "Matched performance"
-			<h3 id="repeated-byte-search"> "Repeated-byte substring search"
+			<h2 className="section" id="repeated-byte-search"> "Repeated-byte search · 22 November 2026"
 			<p> "Median microseconds for a 64 KiB miss on 22 November 2026. GCC 12.2, glibc 2.36 and Nelibc’s GCC hybrid ran in nine rotating rounds on an i5-10400."
 			<div className="table-wrap">
 				<table>
@@ -189,7 +373,7 @@ export def body comparison, stats
 							<th scope="row"> "memmem · runs63"
 							<td> "0.221 / 0.253 / 0.051"
 							<td> "1.063 / 1.057 / 8.031"
-			<p> "The same harness covers early and late hits, binary data, text, and seeded random bytes. Each timed call checked the first offset against a bytewise oracle. The previous archive and current archive used the same consumer with compiler builtins disabled."
+			<p> "The same harness covers early and late hits, binary data, text, and seeded random bytes. Each timed call checked the first offset against a bytewise oracle. The two archives used the same consumer with compiler builtins disabled."
 			<details id="substring-samples">
 				<summary> '22 November substring samples and first offsets'
 				<pre> readFileSync('src/content/substring-current.csv', 'utf8').trimEnd()
@@ -202,278 +386,6 @@ export def body comparison, stats
 				<a href="/nelua/assets/ecosystem-20261121/substring.csv"> "21 November substring samples"
 				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> "21 November quartiles and observed ranges"
 				<a href="/nelua/assets/ecosystem-20261121/reproduce.txt"> "Versions and reproduction"
-			<div innerHTML=comparison>
-			<h2 className="section"> "What works today"
-			<div className="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th> "Area"
-							<th> "Hybrid builds"
-							<th> "Standalone"
-					<tbody>
-						<tr>
-							<td> "Memory, strings, conversions"
-							<td> "Broad Nelua implementation"
-							<td> "Broad and growing"
-						<tr>
-							<td> "Math"
-							<td> "Broad real and complex coverage, incl. x86-64 long double and fenv"
-							<td> "Broad; edge cases remain"
-						<tr>
-							<td> "Stdio"
-							<td> "Mostly host libc"
-							<td> "Partial Nelua implementation"
-						<tr>
-							<td> "Files, processes, threads"
-							<td> "Host and Nelua mix"
-							<td> "Linux x86-64 base; gaps remain"
-						<tr>
-							<td> "Locale, wide chars, networking"
-							<td> "Host and Nelua mix"
-							<td> "Forward and reverse address lookup, interface enumeration and batched UDP"
-						<tr>
-							<td> "Terminals, non-local jumps, accounts"
-							<td> "Host libc"
-							<td>
-								<code> "<termios.h>"
-								" with pty functions and "
-								<code> "tcgetpgrp"
-								"/"
-								<code> "tcsetpgrp"
-								"; "
-								<code> "<setjmp.h>"
-								" in x86-64 assembly (musl's "
-								<code> "jmp_buf"
-								"); "
-								<code> "<pwd.h>"
-								"/"
-								<code> "<grp.h>"
-								" from "
-								<code> "/etc"
-								" files, no NSS; "
-								<code> "<libgen.h>"
-								", "
-								<code> "<sys/statvfs.h>"
-								", "
-								<code> "<sys/syscall.h>"
-								", the "
-								<code> "rand48"
-								" and "
-								<code> "random"
-								" generators, "
-								<code> "execl"
-								"/"
-								<code> "execle"
-								"/"
-								<code> "execlp"
-								", "
-								<code> "vfork"
-								", System V IPC ("
-								<code> "msg*"
-								", "
-								<code> "sem*"
-								", "
-								<code> "shm*"
-								", "
-								<code> "ftok"
-								"), "
-								<code> "popen"
-								"/"
-								<code> "pclose"
-								", "
-								<code> "<mntent.h>"
-								", "
-								<code> "mktemp"
-								", "
-								<code> "daemon"
-			<p className="note">
-				"Counts track exported names, not behavioral conformance. \"Implemented\" means the symbol is present in the archive. See the "
-				<a html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/api-coverage.md"> "coverage notes"
-				" for the methodology and the "
-				<a html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/core-roadmap.md"> "roadmap"
-				" for the priority order."
-			<h2 className="section" html:id="coverage"> "Coverage explorer"
-			<p className="lead">
-				"Choose a header or archive inventory and a runtime to see which symbols Nelibc supplies."
-			<p className="muted">
-				"Download the "
-				<a html:href="/nelua/assets/nelibc-coverage-profiles.json"> "current inventory and profile data"
-				" or open the "
-				<a html:href="/nelua/assets/nelibc-coverage.json"> "historical musl coverage snapshot"
-				"."
-			<div html:id="explorer" className="explorer">
-			<noscript>
-				<p className="muted">
-					"The interactive explorer needs JavaScript. Download the complete "
-					<a html:href="/nelua/assets/nelibc-coverage-profiles.json"> "inventory and runtime profile data"
-					" as JSON. The older "
-					<a html:href="/nelua/assets/nelibc-coverage.json"> "musl coverage snapshot"
-					" remains available."
-			<h2 className="section"> "Build and historical gates"
-			<dl className="kv">
-				<dt> "Requirements"
-				<dd>
-					"Nelua and the Cosmopolitan compiler wrapper for the default hybrid build; Zig ("
-					<code> "zig cc"
-					") for the older profiles. GCC for the GCC profile; TinyCC mob branch for the TinyCC profile."
-				<dt> "Build the measured revision"
-				<dd>
-					"Use the Nelibc revision and toolchain versions recorded with the comparison. The target "
-					<code> "make smoke-cosmo"
-					" uses "
-					<code> "x86_64-unknown-cosmo-cc"
-					" from Cosmopolitan 4.0.2, checks the full archive link and rejects a glibc dependency. Supply "
-					<code> "COSMOCC=/path/to/cosmocc/bin/x86_64-unknown-cosmo-cc"
-					". Compile consumers with Cosmopolitan headers, without "
-					<code> "-Iinclude"
-					"."
-				<dt> "Older hybrid example"
-				<dd>
-					<code> "make dogfood-zig"
-					" builds the hybrid archive, compiles "
-					<code> "examples/incremental.c"
-					", runs it and checks Nelibc's "
-					<code> "memcpy"
-					", "
-					<code> "strlen"
-					", "
-					<code> "strchr"
-					" and "
-					<code> "strtol"
-					" are the ones linked."
-				<dt> "Matrices"
-				<dd>
-					<code> "make smoke-matrix"
-					" (seven profiles), "
-					<code> "make dogfood-matrix"
-					" (four consumers), "
-					<code> "make host-matrix"
-					", "
-					<code> "make host-bend-hello-zig"
-					"."
-				<dt> "7 November 2026 gate"
-				<dd>
-					"2026-11-07 on main "
-					<code> "1c7240a"
-					" (branch commit "
-					<code> "d5f3456"
-					"): Debian 12, glibc 2.36, GCC 12.2, Zig 0.17.0, Nelua "
-					<code> "dabbd9ef"
-					". 159 of 159 targets passed with no warnings: hybrid Zig/glibc, GCC/glibc and Zig/musl, standalone Zig and GCC, freestanding Zig and GCC, the host profile, and musl's libc-test against the hybrid and standalone archives. Until an earlier run that day the gate script had left libc-test out although the repository's gate list includes it; a "
-					<code> "<limits.h>"
-					" regression in GCC hybrid builds slipped through that gap and was fixed."
-				<dt> "Conformance"
-				<dd>
-					"musl's "
-					<a html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/libc-test.md"> "libc-test"
-					" runs against the gcc and zig hybrid archives with a committed expected-failure list that only shrinks: 112 and 118 after the first slice, 31 (gcc) and 35 (zig) in the recorded 2026-11-07 run, none of them math tests. Slice 2 fixed strftime, fnmatch, exact "
-					<code> "%La"
-					", the TZif reader's stack use and "
-					<code> "malloc_usable_size"
-					"; the math slice ported musl's exp, pow, log, trigonometric, gamma and Bessel code with its exception-flag discipline, which cleared 76 math tests. A follow-up fixed the last seven: the sign of "
-					<code> "fma"
-					" with a zero addend, "
-					<code> "fmaf"
-					" rounding and underflow in the subnormal range, the sign of "
-					<code> "modfl"
-					"'s fraction, and musl ports of "
-					<code> "erfl"
-					", "
-					<code> "erfcl"
-					" and "
-					<code> "exp10l"
-					". "
-					<code> "printf"
-					" now formats every long double exactly: "
-					<code> "%Lf"
-					", "
-					<code> "%Le"
-					" and "
-					<code> "%Lg"
-					" write the full decimal expansion of the 80-bit value and round half to even, checked against glibc on 28 cases including "
-					<code> "LDBL_MAX"
-					" in all 4,940 characters."
-				<dt> "Standalone conformance"
-				<dd>
-					"libc-test also runs against the standalone archive, where Nelibc is the whole C library: Nelibc's headers only, its own "
-					<code> "_start"
-					", libc-test's own runner with the 100 KiB stack limit. The first run passed 255 of 343 tests with GCC; after the fixes it led to ("
-					<code> "<limits.h>"
-					", "
-					<code> "<inttypes.h>"
-					", "
-					<code> "<langinfo.h>"
-					", "
-					<code> "<search.h>"
-					" and "
-					<code> "<regex.h>"
-					" (nebox's Pike VM engine behind the POSIX interface) for standalone, static constructors and destructors, scanf "
-					<code> "%n"
-					" and "
-					<code> "ungetc"
-					" pushback, cancellation points and PI mutex relock, "
-					<code> "ftello"
-					" on append streams, "
-					<code> "sem_open"
-					" reuse, "
-					<code> "pthread_create"
-					"'s "
-					<code> "EAGAIN"
-					", exit after the last "
-					<code> "pthread_exit"
-					") 300 pass with GCC and 301 with Zig, with no timeouts; with "
-					<code> "<pwd.h>"
-					"/"
-					<code> "<grp.h>"
-					", "
-					<code> "<setjmp.h>"
-					" and a batch of small POSIX families since, 326 pass with GCC and 328 with Zig; with "
-					<code> "iconv"
-					" (UTF-8/16/32, UCS-2/4, the ISO-8859 and Windows code pages, KOI8, CP437/850, musl's "
-					<code> "*"
-					" replacement), "
-					<code> "shm_open"
-					", "
-					<code> "dn_expand"
-					" and a GCC "
-					<code> "<tgmath.h>"
-					" on top, 332 pass with GCC and 333 with Zig (all 11 and 10 failures expected and listed; one of GCC's is a libc-test "
-					<code> "main"
-					" without a "
-					<code> "return"
-					"). "
-					<code> "mktime"
-					" now honours a "
-					<code> "tm_isdst"
-					" that contradicts the date, as glibc and musl do, a fix found through nebox's "
-					<code> "date -d '14 days ago'"
-					". Every math test that builds passes. The rest is a written map of what is missing ("
-					<code> "dl*"
-					", "
-					<code> "crypt"
-					", "
-					<code> "wordexp"
-					", ...) and of what is still open (a "
-					<code> "posix_spawnp"
-					" null-"
-					<code> "envp"
-					" divergence, destroying a locked robust mutex), in "
-					<a html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/libc-test.md"> "docs/libc-test.md"
-					"."
-				<dt> "CPU baseline"
-				<dd>
-					"Zig builds default to "
-					<code> "-mcpu=x86_64"
-					"; override with "
-					<code> "ZIGFLAGS='-mcpu=x86_64_v3'"
-					" on purpose."
-			<div className="actions">
-				<a className="button" html:href="https://github.com/Spaceghost/nelibc"> "Repository"
-				" "
-				<a className="button button-ghost" html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/quickstart.md"> "Quickstart"
-				" "
-				<a className="button button-ghost" html:href="https://github.com/Spaceghost/nelibc/blob/main/docs/core-roadmap.md"> "Roadmap"
 
 export def footerLinks
 	<div className="footer-links">

@@ -74,12 +74,16 @@ const measurements = raw.map(line => {
 })
 const checks = JSON.parse(checked('checks.json'))['ftlc-nelibc'].result.checks
 const labelsByProfile = [
-  ['gcc', 'GCC', 'glibc'], ['zig', 'Zig cc', 'glibc'], ['tcc', 'TinyCC + Zig', 'glibc'],
-  ['zig-musl', 'Zig cc', 'musl'], ['cosmo', 'CosmoCC', 'Cosmopolitan'], ['ftlc', 'FTLC', 'FTLC']
+  ['gcc', 'GCC', 'glibc', 'shared'],
+  ['zig', 'Zig cc', 'glibc', 'shared'],
+  ['tcc', 'TinyCC + Zig', 'glibc', 'shared'],
+  ['zig-musl', 'Zig cc', 'musl', 'static'],
+  ['cosmo', 'CosmoCC', 'Cosmopolitan', 'static'],
+  ['ftlc', 'FTLC', 'Built-in libc', 'static']
 ]
 if (measurements.length !== rounds * labelsByProfile.length ||
     run.date_utc.slice(0, 10) !== date) throw new Error('Incomplete compiler run')
-export const compilers = labelsByProfile.map(([id, name, runtime]) => {
+export const compilers = labelsByProfile.map(([id, name, runtime, linkage]) => {
   const rows = measurements.filter(sample => sample.id === id)
   if (rows.length !== rounds || new Set(rows.map(x => x.round)).size !== rounds ||
       rows.some(x => x.round < 1 || x.round > rounds || x.cpu !== manifest.cpu ||
@@ -89,7 +93,7 @@ export const compilers = labelsByProfile.map(([id, name, runtime]) => {
   const ms = rows.map(x => x.ms).sort((a,b) => a - b)
   const sizes = rows.map(x => x.bytes).sort((a,b) => a - b)
   const median = a => (a[Math.floor((rounds - 1) / 2)] + a[Math.floor(rounds / 2)]) / 2
-  return { id, name, runtime, version: run.versions[id], bytes: median(sizes),
+  return { id, name, runtime, linkage, version: run.versions[id], bytes: median(sizes),
     byteMin: sizes[0], byteMax: sizes.at(-1), time: median(ms), min: ms[0], max: ms.at(-1) }
 })
 export const metrics = [

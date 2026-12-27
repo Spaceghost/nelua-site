@@ -1,10 +1,11 @@
 import * as run from '../nelibc-ftlc.mjs'
 
 export const source = 'https://github.com/Spaceghost/nelibc/blob/f84e8de1cf487352762d9451ba94b7471078fa68'
-export const guide = source + '/docs/ftlc.md'
+export const guide = 'https://github.com/Spaceghost/nelibc/blob/main/docs/ftlc.md'
 const report = source + '/benchmarks/results/2026-12-27-ftlc/README.md'
 const data = run.base
 const formatCount = do(n) n.toLocaleString('en-US')
+const formatMeasure = do(n) n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 def meter value, total, color
 	<svg html:class="meter" viewBox="0 0 {total} 10" preserveAspectRatio="none" aria-hidden="true">
@@ -19,8 +20,8 @@ export def profile
 				<h2> 'FTLC on Linux x86-64'
 				<p className="lead"> 'FTLC can turn the C that Nelua generates into one static executable. Nelibc handles strings, memory, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math.'
 				<p>
-					'FTLC 0.4.26 targets Haswell by default. For an older CPU, '
-					<a href=(guide + '#older-cpus')> 'build both parts for baseline x86-64'
+					'FTLC 0.4.26 uses AVX2 by default. For older CPUs, '
+					<a href=(guide + '#older-cpus')> 'build for baseline x86-64'
 					'.'
 				<p className="upstream-links">
 					<a href="#build" data-select="build-3"> 'Try the FTLC build ↑'
@@ -102,15 +103,15 @@ export def builds
 							if i == 0
 								"Median of {run.rounds} fresh builds in milliseconds. Shorter bars mean less time waiting for a new executable."
 							else
-								'Median executable size in KiB. The glibc programs load a shared library. The others link statically. Debug information also varies by toolchain.'
+								'Median executable size in KiB. Shared builds load glibc from a separate file. Static builds include the runtime code they use. Debug information also varies by toolchain.'
 						for compiler in run.compilers
 							const value = compiler[metric.key]
 							<div className="compiler-row">
 								<div>
 									<strong> compiler.name
-									<small> compiler.runtime
+									<small> "{compiler.runtime} · {compiler.linkage}"
 								meter(value, metric.max, compiler.id == 'ftlc' ? 'fill-owned' : 'fill-compiler')
-								<span> "{(i == 0 ? value : value / 1024).toFixed(2)} {metric.unit}"
+								<span> "{formatMeasure(i == 0 ? value : value / 1024)} {metric.unit}"
 			<p className="chart-note"> "bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC. Builds used different runtimes and compiler defaults. TinyCC compiled the C source and Zig cc linked it."
 		<details>
 			<summary> 'Versions, ranges and build method'

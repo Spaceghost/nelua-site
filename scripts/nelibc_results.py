@@ -77,10 +77,12 @@ def render_results(rows, labels, url):
     total = len(rows)
     if len({r['pairs'] for r in rows}) != 1:
         raise ValueError('Expected the same number of pairs for each case')
+    extra = ('FTLC uses its own compiler builtins. <a href="#ftlc">FTLC method and data</a>. '
+             'For glibc, musl and Cosmopolitan, download the ' if 'ftlc' in labels else '')
     chunks = [f'<section class="explorer" id="benchmark-results" aria-labelledby="all-results">'
               f'<h3 id="all-results">All {total} benchmark results</h3>'
               f'<p>Times are medians in ns per call. Speedup is the median of the paired ratios, '
-              f'calculated as native time divided by time with Nelibc. '
+              f'calculated as native time divided by time with Nelibc. {extra}'
               f'<a href="{url}/summary.csv">Summary CSV</a> · '
               f'<a href="{url}/raw.csv">Raw samples</a> · '
               f'<a href="#standalone-results">Standalone timings</a></p>']

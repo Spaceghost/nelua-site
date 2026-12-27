@@ -35,6 +35,14 @@ def filter
 query.addEventListener('input', filter)
 profile.addEventListener('change', filter)
 outcome.addEventListener('change', filter)
+const ftlcLink = document.getElementById('ftlc-results')
+if ftlcLink
+	ftlcLink.addEventListener('click', do(event)
+		return if event.ctrlKey or event.metaKey or event.shiftKey or event.altKey
+		query.value = outcome.value = ''
+		profile.value = 'ftlc'
+		filter()
+	)
 root.querySelector('#benchmark-clear').addEventListener('click', do
 	query.value = profile.value = outcome.value = ''
 	filter()

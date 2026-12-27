@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
+import * as ftlc from './nelibc-ftlc.imba'
 export const title = "nelibc · A C library written in Nelua"
-export const description = "Build Linux programs with Nelibc for x86-64, AArch64 or ARMv7-A. Explore C API coverage, libc-test outcomes and measurements against glibc, musl and Cosmopolitan."
+export const description = "Build Linux programs with Nelibc for x86-64, AArch64 or ARMv7-A. Compare compiler build times, C API coverage and runtime results with FTLC, glibc, musl and Cosmopolitan."
 
 const tested = 'https://github.com/Spaceghost/nelibc/blob/bd50cd8ea92f3a560065ea6f0fc795bfb7307ff9'
 const gate = tested + '/docs/integration-gate-20261227.md'
-const quickstart = tested + '/docs/quickstart.md'
+const quickstart = ftlc.source + '/docs/quickstart.md'
 const standaloneReport = tested + '/benchmarks/results/2026-12-27-bak/README.md'
 const standaloneCsv = '/nelua/assets/comparison-20261227/standalone-15.csv'
 const standaloneSamples = readFileSync('public' + standaloneCsv, 'utf8').trim().split(/\r?\n/).slice(1).map(do(line)
@@ -45,6 +46,7 @@ const introLinks = [
 	['#profiles', 'Why Nelibc']
 	['#completion', 'Coverage']
 	['#performance', 'Benchmarks']
+	['#ftlc', 'FTLC']
 	['#platforms', 'Platforms']
 ]
 
@@ -73,6 +75,7 @@ const samples = [
 	['Cosmopolitan', 'Install Nelua and the Cosmopolitan toolchain. The default example links and runs a C program, then checks which functions came from Nelibc.', 'make dogfood-cosmo', tested + '/docs/cosmopolitan.md#build', 'Set up Cosmopolitan']
 	['glibc', 'Use Nelua and GCC on Linux x86-64. This example calls memory, string and math functions while glibc still handles the output.', 'make dogfood-gcc', quickstart + '#build-and-run-a-real-c-consumer', 'Read the C example']
 	['Standalone', 'Use Nelua and GCC on Linux x86-64. This builds the static runtime and runs the standalone checks without a second libc.', 'make smoke-standalone-gcc', quickstart, 'Standalone build guide']
+	['FTLC', 'Use FTLC on Linux x86-64. This runs a static C program linked from source, then from a compiled object. The default FTLC build needs AVX2.', 'make dogfood-ftlc', ftlc.guide, 'Install FTLC and link your program']
 ]
 
 def quickBuild
@@ -101,6 +104,9 @@ def quickBuild
 						row[1]
 						' '
 						<a href=row[3]> "{row[4]} ↗"
+						if i == 3
+							' · '
+							<a href="#ftlc"> 'See FTLC results ↓'
 
 export def body report
 	<div className="lib-guide">
@@ -185,6 +191,10 @@ export def body report
 								<td> "Memory, strings, nine narrow integer parsers, floating and IP conversions, real and complex math"
 								<td> "Cosmopolitan provides startup, allocation, streams, threads, file access and name resolution"
 							<tr>
+								<td> "FTLC hybrid"
+								<td> "Memory, strings, character checks, integer, decimal and address conversions"
+								<td> "FTLC supplies its own headers and runtime, including math, allocation, streams and threads"
+							<tr>
 								<td> "Standalone"
 								<td> "Startup, allocation, stdio, pthreads, C11 threads and a resolver on x86-64"
 								<td> "Linux kernel services. The AArch64 and ARMv7-A subsets have separate build targets."
@@ -253,6 +263,8 @@ export def body report
 					<a href=standaloneReport> 'All 19 operations, compilers and both runs'
 					<a href=standaloneCsv download> 'Download the 15-sample run'
 					<a href="/nelua/performance/#nelibc-memmem"> 'December memmem and terminal benchmarks'
+		ftlc.profile()
+		ftlc.builds()
 		<section className="chapter" id="platforms">
 			<p className="chapter-label"> 'Platforms'
 			<h2> 'Where can I run it?'

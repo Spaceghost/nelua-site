@@ -243,7 +243,18 @@ else:
  block+=phase_headline(data, rows)
 block+='</div>'
 block+=outcome_chart(rows)
-block+=render_results(rows, labels, url)
+# FTLC is a separate matched run. Keep its build flags, source revision,
+# test corpus and ownership counts out of the earlier three-profile charts.
+if data.name == 'comparison-20261227':
+ ftlc_dir = data.with_name('ftlc-20261227')
+ ftlc_rows = json.loads((ftlc_dir / 'summary.json').read_text())
+ verify_timings(ftlc_dir, ftlc_rows)
+ if (any(r['profile'] != 'ftlc' for r in ftlc_rows) or
+     {(r['case'], r['bytes']) for r in ftlc_rows} != {(r['case'], r['bytes']) for r in rows}):
+  raise ValueError('FTLC and reference workloads differ')
+ block+=render_results(rows + ftlc_rows, {**labels, 'ftlc': 'FTLC'}, url)
+else:
+ block+=render_results(rows, labels, url)
 if repeat_name:
  distro_inputs={'first-dense-then-sparse':'16 a bytes, then b bytes', 'first-sparse-then-dense':'16 b bytes, then a bytes','equal-frequency':'Alternating a and b bytes'}
  repeat_rows=[]

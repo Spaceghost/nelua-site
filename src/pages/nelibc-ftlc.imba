@@ -1,0 +1,139 @@
+import * as run from '../nelibc-ftlc.mjs'
+
+export const source = 'https://github.com/Spaceghost/nelibc/blob/f84e8de1cf487352762d9451ba94b7471078fa68'
+export const guide = source + '/docs/ftlc.md'
+const report = source + '/benchmarks/results/2026-12-27-ftlc/README.md'
+const data = run.base
+const formatCount = do(n) n.toLocaleString('en-US')
+
+def meter value, total, color
+	<svg html:class="meter" viewBox="0 0 {total} 10" preserveAspectRatio="none" aria-hidden="true">
+		<rect html:class="fill-track" width=total height="10">
+		<rect html:class=color width=value height="10">
+
+export def profile
+	<section className="chapter" id="ftlc">
+		<p className="chapter-label"> 'Compiler profile'
+		<div className="ftlc-grid">
+			<div>
+				<h2> 'FTLC on Linux x86-64'
+				<p className="lead"> 'FTLC can turn the C that Nelua generates into one static executable. Nelibc handles strings, memory, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math.'
+				<p>
+					'FTLC 0.4.26 targets Haswell by default. For an older CPU, '
+					<a href=(guide + '#older-cpus')> 'build both parts for baseline x86-64'
+					'.'
+				<p className="upstream-links">
+					<a href="#build" data-select="build-3"> 'Try the FTLC build ↑'
+					<a href="/nelua/compiler/#ftlc"> 'Call Nelibc from Nelua'
+					<a href="#compilers"> 'Compare compilers ↓'
+			<aside className="panel ftlc-scores" aria-label="FTLC coverage and tests">
+				<div className="ftlc-score">
+					<h3> 'Names in the archive'
+					<strong> "{run.coverage.count} / {formatCount(run.coverage.total)}"
+				meter(run.coverage.count, run.coverage.total, 'fill-owned')
+				<p>
+					'Functions from the musl 1.2.5 list that Nelibc defines for FTLC. '
+					<a href=(data + 'coverage.json') data-inspect="ftlc"> 'Browse names →'
+				<div className="ftlc-score">
+					<h3> 'libc-test passes'
+					<strong> "{run.tests.passed} / {run.tests.total}"
+				meter(run.tests.passed, run.tests.total, 'fill-runtime')
+				<p> 'FTLC alone and FTLC with Nelibc passed the same cases. This suite also exercises functions supplied by FTLC.'
+		<details className="ftlc-failures">
+			<summary> "What happened in the other {run.tests.total - run.tests.passed} tests?"
+			<p> 'Both builds had the same outcomes. A build error means the test source did not compile. A link error means the compiler could not produce an executable.'
+			for group in run.tests.groups
+				<h3> "{group.label} · {group.cases.length}"
+				<ul>
+					for name in group.cases
+						<li><code> name
+			<a href=(data + 'conformance.json')> "All {run.tests.total} cases in both builds (JSON)"
+		<div className="panel ftlc-timings">
+			<h3> 'Where does linking Nelibc help?'
+			<p className="chart-description">
+				'On this machine, finding a string’s length and reading an integer got faster. Parsing a decimal float took longer. Each pair of bars has its own scale. Shorter is faster.'
+			<div className="ftlc-key">
+				<span> 'FTLC alone'
+				<span> 'FTLC + Nelibc'
+				<span> 'Median ns per call'
+			for call in run.calls
+				<div className="timing-group">
+					<div>
+						<strong> <code> call.name
+						<small> call.input
+					<div className="timing-bars">
+						for value, i in call.values
+							<div className="bar">
+								meter(value, call.max, i == 0 ? 'fill-baseline' : 'fill-owned')
+								<span>
+									<span className="visually-hidden"> (i == 0 ? 'FTLC alone ' : 'FTLC with Nelibc ')
+									value.toFixed(2)
+					<div className="ratio {call.outcome}">
+						"{Math.abs(100 / call.ratio - 100).toFixed(0)}%"
+						<small> (call.ratio > 1 ? 'less time' : 'more time')
+			<p className="reading">
+				"Of {run.results.total} cases, {run.results.faster} were faster with Nelibc every round, {run.results.slower} were slower every round and {run.results.overlap} had overlapping results. "
+				<a href="#benchmark-results" id="ftlc-results"> 'See all FTLC timings →'
+			<p className="chart-note">
+				"bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC · {run.pairs} alternating pairs. Percentages show the median change in time across pairs. FTLC keeps builtins enabled. Each result measures the linked program."
+		<p className="upstream-links" id="ftlc-data">
+			<a href=guide> 'FTLC setup'
+			<a href=report> 'Measured results'
+			<a href=(data + 'coverage.json') id="ftlc-coverage" data-names=(run.coverage.names.join(' ')) data-revision=run.revision data-date=run.date> 'Archive names'
+			<a href=(data + 'summary.csv')> 'Timings'
+			<a href=(data + 'raw.csv')> 'Raw pairs'
+			<a href=(data + 'integers.csv')> 'Mixed-base integers'
+			<a href=(data + 'manifest.json')> 'Run manifest'
+
+export def builds
+	<section className="chapter" id="compilers">
+		<p className="chapter-label"> 'Compiler comparison'
+		<h2> 'One C program, six builds'
+		<p className="lead"> "How long does it take to compile and link a program once the Nelibc archive is ready? Every executable ran the same {run.checkCount} checks successfully."
+		<div className="panel compiler-panel">
+			<fieldset className="switcher compiler-switch">
+				<legend className="visually-hidden"> 'Compare compiler builds'
+				for metric, i in run.metrics
+					<input className="switch-input" type="radio" name="compiler-mode" html:id="compiler-{i}" html:checked=(i == 0 ? '' : null) aria-controls="compiler-{i}-view">
+					<label html:for="compiler-{i}"> metric.label
+				for metric, i in run.metrics
+					<div className="switch-view" html:id="compiler-{i}-view">
+						<p className="chart-description">
+							if i == 0
+								"Median of {run.rounds} fresh builds in milliseconds. Shorter bars mean less time waiting for a new executable."
+							else
+								'Median executable size in KiB. The glibc programs load a shared library. The others link statically. Debug information also varies by toolchain.'
+						for compiler in run.compilers
+							const value = compiler[metric.key]
+							<div className="compiler-row">
+								<div>
+									<strong> compiler.name
+									<small> compiler.runtime
+								meter(value, metric.max, compiler.id == 'ftlc' ? 'fill-owned' : 'fill-compiler')
+								<span> "{(i == 0 ? value : value / 1024).toFixed(2)} {metric.unit}"
+			<p className="chart-note"> "bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC. Builds used different runtimes and compiler defaults. TinyCC compiled the C source and Zig cc linked it."
+		<details>
+			<summary> 'Versions, ranges and build method'
+			<p> 'Each round started with a fresh copy of the same C file. We rotated the build order, kept the toolchain caches warm and excluded one warm-up round. Timing started at the compiler invocation and stopped when the linker finished.'
+			<div className="table-wrap" html:role="region" html:tabindex="0" aria-label="Compiler versions and measured build times">
+				<table>
+					<caption> 'Compile and link time in milliseconds · executable size in bytes'
+					<thead>
+						<tr>
+							<th scope="col"> 'Compiler'
+							<th scope="col"> 'Runtime'
+							<th scope="col"> 'Median'
+							<th scope="col"> 'Range'
+							<th scope="col"> 'Bytes'
+					<tbody>
+						for row in run.compilers
+							<tr>
+								<th scope="row"> row.version
+								<td> row.runtime
+								<td> row.time.toFixed(2)
+								<td> "{row.min.toFixed(2)}–{row.max.toFixed(2)}"
+								<td> (row.byteMin == row.byteMax ? formatCount(row.bytes) : "{formatCount(row.byteMin)}–{formatCount(row.byteMax)}")
+			<p className="upstream-links">
+				<a href=(data + 'builds.csv')> 'All build samples (CSV)'
+				<a href=(report + '#compiler-builds')> 'See the build method'
+				<a href=(source + '/benchmarks/comparison/README.md#ftlc-and-compiler-builds')> 'Reproduce the comparison'

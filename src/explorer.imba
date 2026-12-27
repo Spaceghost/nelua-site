@@ -1,6 +1,7 @@
 # Use the page's versioned download link in both URL layouts. A cached older
 # page may lack the link ID while the new bundle is already available.
 const dataLink = document.getElementById('coverage-data')
+const ftlcLink = document.getElementById('ftlc-coverage')
 const coverageURL = dataLink ? dataLink.href : '../assets/nelibc-coverage-profiles.json'
 
 const PREVIEW = 8
@@ -38,6 +39,7 @@ tag coverage-explorer
 				return unless loaded
 				inventoryId = 'musl-1.2.5'
 				clearFilters!
+				status = 'nelibc' if profileId == 'ftlc'
 				refreshHeaders!
 				render!
 			)
@@ -49,6 +51,15 @@ tag coverage-explorer
 			rows = data.rows
 			inventories = data.inventories
 			profiles = data.profiles
+			const headerInventory = inventories.find do(item)
+				item.id == 'musl-1.2.5'
+			# FTLC reports public Nelua definitions in the archive. Its runtime
+			# has no comparable ELF name census, so restrict the inventory.
+			if ftlcLink and headerInventory
+				const names = new Set(ftlcLink.dataset.names.split(' '))
+				const indices = headerInventory.indices.filter do(i) names.has(rows[i][0])
+				if indices.length == names.size
+					profiles.push({id: 'ftlc', label: 'FTLC archive', owned: indices, runtime: []})
 			for item in profiles
 				const wrappers = item.wrapped or []
 				members[item.id] = {owned: new Set(item.owned.concat(wrappers)), wrapped: new Set(wrappers), runtime: new Set(item.runtime)}
@@ -56,8 +67,6 @@ tag coverage-explorer
 			sourceCommit = data.source_commit
 			comparisonHref = data.comparison
 
-			const headerInventory = inventories.find do(item)
-				item.id == 'musl-1.2.5'
 			const defaultInventory = headerInventory or inventories[0]
 			inventoryId = defaultInventory.id if defaultInventory
 
@@ -65,6 +74,7 @@ tag coverage-explorer
 				item.id == (profileId or 'standalone')
 			const defaultProfile = chosen or profiles[0]
 			profileId = defaultProfile.id if defaultProfile
+			status = 'nelibc' if profileId == 'ftlc'
 			refreshHeaders!
 			loaded = yes
 			for link in document.querySelectorAll('[data-inspect]')
@@ -121,6 +131,10 @@ tag coverage-explorer
 
 	def resetProfileFilters
 		status = '' if status == 'wrapped'
+		if profileId == 'ftlc'
+			inventoryId = 'musl-1.2.5'
+			status = '' if status == 'runtime-only'
+			refreshHeaders!
 		resetLimit!
 
 	def resetInventoryFilters
@@ -174,6 +188,9 @@ tag coverage-explorer
 			const profile = selectedProfile
 			const totals = counts
 			const list = filtered
+			const archive = profileId == 'ftlc'
+			const revision = archive ? ftlcLink.dataset.revision : sourceCommit
+			const measured = archive ? ftlcLink.dataset.date : generated
 			<h3> "Look up a function"
 			<div className="controls">
 				<label className="field search-field">
@@ -186,7 +203,7 @@ tag coverage-explorer
 							<option value=item.id> item.label
 				<label className="field">
 					<span> "Symbol inventory"
-					<select aria-label="Symbol inventory" bind=inventoryId @change=resetInventoryFilters>
+					<select aria-label="Symbol inventory" disabled=archive bind=inventoryId @change=resetInventoryFilters>
 						for item in inventories
 							<option value=item.id> item.label
 				<label className="field">
@@ -202,18 +219,23 @@ tag coverage-explorer
 						<option value="nelibc"> "Nelibc"
 						if wrapped.size
 							<option value="wrapped"> "Linker wrappers only"
-						<option value="runtime-only"> "Runtime only"
-						<option value="missing"> "Missing"
-			<p className="inventory-description"> inventory.description
+						unless archive
+							<option value="runtime-only"> "Runtime only"
+						<option value="missing"> (archive ? 'Outside archive' : 'Missing')
+			<p className="inventory-description">
+				if archive
+					'FTLC uses the musl 1.2.5 reference list. A name outside the Nelibc archive may still be available from FTLC’s runtime.'
+				else
+					inventory.description
 			<dl className="explorer-summary" aria-label="Coverage counts for selected inventory and runtime">
 				<div>
 					<dt> (totals.wrapped ? "Nelibc (incl. {totals.wrapped} wrappers)" : 'Nelibc')
 					<dd> totals['nelibc']
 				<div>
-					<dt> "Runtime only"
-					<dd> totals['runtime-only']
+					<dt> (archive ? 'Reference names' : 'Runtime only')
+					<dd> (archive ? inventory.indices.length : totals['runtime-only'])
 				<div>
-					<dt> "Missing"
+					<dt> (archive ? 'Outside archive' : 'Missing')
 					<dd> totals['missing']
 			if hasHeaderFilter and !query and !status and !header
 				<div className="by-header">
@@ -250,7 +272,10 @@ tag coverage-explorer
 								<td> <code> row[0]
 								<td> (row[1] or '').split(';').join(' ') or '—'
 								<td>
-									<span className=('st-' + rowStatus)> STATUS_LABELS[rowStatus]
+									if archive and rowStatus == 'missing'
+										<span className="muted"> 'Outside archive'
+									else
+										<span className=('st-' + rowStatus)> STATUS_LABELS[rowStatus]
 									if wrapped.has(i)
 										<span className="also-runtime"> "Linker wrapper"
 									if owned.has(i) and runtime.has(i)
@@ -261,10 +286,10 @@ tag coverage-explorer
 						"Show {Math.min(PAGE, list.length - limit)} more"
 			<div className="explorer-meta">
 				<p className="muted">
-					<time html:datetime=generated> generated
+					<time html:datetime=measured> measured
 					" · revision "
-					<code title=sourceCommit> sourceCommit.slice(0, 8)
+					<code title=revision> revision.slice(0, 8)
 					" · "
-					<a html:href=(comparisonHref)> "Comparison data"
+					<a html:href=(archive ? ftlcLink.href : comparisonHref)> "Comparison data"
 const host = document.getElementById('explorer')
 imba.mount(<coverage-explorer>, host) if host

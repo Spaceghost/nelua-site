@@ -435,6 +435,27 @@ export def body
 				" also used "
 				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> "3c6ac095"
 				" and ran the compiler on a Lua interpreter linked against standalone Nelibc."
+			<h2 className="section" id="ftlc"> 'Compile with FTLC'
+			<p>
+				'On Linux x86-64, Nelua can use '
+				<a href="https://github.com/rysana-os/ftlc"> 'FTLC'
+				' to compile the C it generates and link a static program. With both compilers on your path, try this small example.'
+			<pre>
+				<code> "cat > hello.nelua <<'EOF'\nprint(\"Nelua and FTLC\")\nEOF\nnelua -r --cc ftlc \\\n  -o hello hello.nelua\n./hello"
+			<p>
+				'To use Nelibc as well, run the following in a '
+				<a href="https://github.com/Spaceghost/nelibc"> 'Nelibc checkout'
+				'. The program calls the archive’s case-insensitive comparison function. It prints zero because the two strings match when case is ignored.'
+			<pre>
+				<code> "make lib-ftlc\ncat > app.nelua <<'EOF'\nlocal function\n  nelibc_strcasecmp(\n    a: cstring, b: cstring\n  ): cint <cimport> end\n\nprint(nelibc_strcasecmp(\n  'NElibc', 'nelibc'\n))\nEOF\n\nlib=build/libnelibc-ftlc.a\nnelua -r --cc ftlc \\\n  --ldflags=\"$lib\" \\\n  -o app app.nelua\n./app"
+			<p className="note">
+				'Tested on 27 December 2026 with the fork at '
+				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> '3c6ac095'
+				' and FTLC 0.4.26. Its default x86-64 target requires AVX2. See '
+				<a href="/nelua/nelibc/#ftlc"> 'FTLC setup and coverage'
+				' or '
+				<a href="/nelua/nelibc/#compilers"> 'compare six C builds'
+				'.'
 			<h2 className="section" id="linux-arm64"> 'Linux ARM64'
 			<p>
 				'Download the prebuilt compiler for 64-bit ARM Linux (AArch64). Extract the archive, open the extracted directory, and run '

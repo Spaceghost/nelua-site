@@ -372,6 +372,74 @@ rect[class^="fill-"] { fill: var(--fill); }
 #performance { padding-bottom: 0; }
 .standalone-report { padding-bottom: clamp(44px, 5vw, 70px); }
 
+/* FTLC has an archive census and its own matched runtime study. */
+.ftlc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  margin-bottom: 30px;
+}
+.ftlc-grid .lead { margin-bottom: 18px; }
+.ftlc-grid .upstream-links { margin-bottom: 0; }
+.ftlc-scores { background: linear-gradient(155deg, #fff 30%, #f1f6ff); }
+.ftlc-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.ftlc-score h3 { font-size: 1.05rem; margin: 0; letter-spacing: -.01em; }
+.ftlc-score strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.ftlc-scores .meter { margin-top: 10px; height: 12px; }
+.ftlc-scores p { margin: 10px 0 24px; color: var(--muted); font-size: .95rem; }
+.ftlc-scores p:last-child { margin-bottom: 0; }
+.ftlc-failures ul { padding: 0; list-style: none; columns: 2; column-gap: 32px; }
+.ftlc-failures li { margin: 0 0 6px; overflow-wrap: anywhere; break-inside: avoid; font-size: .9rem; }
+.ftlc-timings { margin-top: 28px; }
+.ftlc-key { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.ftlc-key span { font-size: .9rem; color: var(--muted); }
+.ftlc-key span:not(:last-child)::before {
+  content: ""; display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; margin-right: 6px; background: #8495b5;
+}
+.ftlc-key span:nth-child(2)::before { background: #3564f4; }
+.ftlc-key span:last-child { margin-left: auto; }
+.ftlc-timings .timing-group { grid-template-columns: 21% minmax(0, 1fr) 16%; }
+.ftlc-timings strong code { padding: 0; background: transparent; font-size: 1.06rem; }
+.ftlc-timings small, .compiler-row small { display: block; color: var(--muted); font-size: .875rem; }
+.ftlc-timings .timing-bars { min-width: 0; }
+#ftlc-data { margin-bottom: 0; }
+.fill-compiler { --fill: #879fc5; }
+.compiler-row {
+  display: grid;
+  grid-template-columns: 18% minmax(0,1fr) 8.4rem;
+  gap: 16px;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.compiler-row .meter { height: 18px; }
+.compiler-row span { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+.compiler-panel .chart-note { padding-top: 15px; border-top: 1px solid var(--line); }
+.compiler-panel + details { margin-top: 24px; }
+
+@media (max-width: 880px) {
+  .ftlc-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ftlc-timings .timing-group { grid-template-columns: 26% minmax(0, 1fr) 19%; }
+  .compiler-row { grid-template-columns: 26% minmax(0,1fr) 7.3rem; gap: 10px; }
+}
+@media (max-width: 640px) {
+  .ftlc-failures ul { columns: 1; }
+  .ftlc-key span:last-child { flex-basis: 100%; }
+  .ftlc-timings .timing-group { grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+  .ftlc-timings .timing-bars { grid-area: 2 / 1 / 3 / -1; }
+  .ftlc-timings .ratio { font-size: 1.25rem; }
+  .compiler-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px; font-size: .96rem; }
+  .compiler-row .meter { grid-area: 2 / 1 / 3 / -1; height: 12px; }
+}
+
 /* Tables and the two filterable inventories */
 .table-wrap { border-radius: 12px; background: white; margin-bottom: 22px; }
 table { font-size: .95rem; font-variant-numeric: tabular-nums; }
@@ -514,7 +582,7 @@ tbody tr:hover { background: #f7faff; }
   .census-grid.grid-47 { display: none; }
   .census-foot, .key { font-size: .84rem; }
   .switcher label { flex: 1 1 42%; font-size: .9rem; padding: 10px 5px; }
-  .build-mode label { flex: 1 1 auto; }
+  .build-mode label { flex: 1 1 42%; }
   .switcher { gap: 4px; }
   .switcher label:not(:hover) { box-shadow: inset 0 0 0 1px var(--line); }
   .switcher .switch-input:checked + label { box-shadow: inset 0 0 0 1px #b7c9ff; }
@@ -545,7 +613,7 @@ tbody tr:hover { background: #f7faff; }
   .explorer .explorer-summary dd { margin-top: 8px; font-size: 1rem; }
 }
 @media (max-width: 540px) {
-  .local-nav a { font-size: clamp(.73rem, 3.46vw, .92rem); }
+  .local-nav a { font-size: clamp(.69rem, 3.18vw, .92rem); }
   .repo-button { font-size: .85rem; padding: 4px 10px; }
   .census-grid.grid-94 { display: none; }
   .census-grid.grid-47 { display: block; }

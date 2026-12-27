@@ -3,6 +3,7 @@
 const dataLink = document.getElementById('coverage-data')
 const coverageURL = dataLink ? dataLink.href : '../assets/nelibc-coverage-profiles.json'
 
+const PREVIEW = 8
 const PAGE = 30
 const STATUS_LABELS = {
 	'nelibc': 'Nelibc',
@@ -23,12 +24,23 @@ tag coverage-explorer
 	prop generated = ''
 	prop sourceCommit = ''
 	prop comparisonHref = ''
-	prop limit = PAGE
+	prop limit = PREVIEW
 	prop headers = []
+	prop largestHeaders = []
 	prop loaded = no
 	prop failed = no
 
 	def mount
+		for link in document.querySelectorAll('[data-inspect]')
+			link.addEventListener('click', do(e)
+				return if e.ctrlKey or e.metaKey or e.altKey or e.shiftKey
+				profileId = e.currentTarget.dataset.inspect
+				return unless loaded
+				inventoryId = 'musl-1.2.5'
+				clearFilters!
+				refreshHeaders!
+				render!
+			)
 		try
 			const res = await window.fetch(coverageURL)
 			if !res.ok
@@ -49,12 +61,14 @@ tag coverage-explorer
 			const defaultInventory = headerInventory or inventories[0]
 			inventoryId = defaultInventory.id if defaultInventory
 
-			const muslProfile = profiles.find do(item)
-				item.id == 'musl'
-			const defaultProfile = muslProfile or profiles[0]
+			const chosen = profiles.find do(item)
+				item.id == (profileId or 'standalone')
+			const defaultProfile = chosen or profiles[0]
 			profileId = defaultProfile.id if defaultProfile
 			refreshHeaders!
 			loaded = yes
+			for link in document.querySelectorAll('[data-inspect]')
+				link.href = '#explorer'
 		catch e
 			failed = yes
 		render!
@@ -75,11 +89,26 @@ tag coverage-explorer
 	def refreshHeaders
 		const found = {}
 		const inventory = selectedInventory
-		if inventory
+		if hasHeaderFilter
 			for i in inventory.indices
 				for h in (rows[i][1] or '').split(';')
-					found[h] = yes if h
+					continue unless h
+					found[h] ||= []
+					found[h].push(i)
 		headers = Object.keys(found).sort!
+		const groups = headers.map do(name)
+			{name, indices: found[name]}
+		largestHeaders = groups.sort(do(a,b) b.indices.length - a.indices.length).slice(0,8)
+
+	def clearFilters
+		query = header = status = ''
+		resetLimit!
+
+	def browseHeader name
+		header = name
+		resetLimit!
+		render!
+		document.getElementById('symbol-results').focus!
 
 	get owned
 		members[profileId].owned
@@ -92,14 +121,14 @@ tag coverage-explorer
 
 	def resetProfileFilters
 		status = '' if status == 'wrapped'
-		limit = PAGE
+		resetLimit!
 
 	def resetInventoryFilters
 		header = ''
-		limit = PAGE
+		resetLimit!
 
 	def resetLimit
-		limit = PAGE
+		limit = PREVIEW
 
 	def category index
 		return 'nelibc' if owned.has(index)
@@ -145,37 +174,30 @@ tag coverage-explorer
 			const profile = selectedProfile
 			const totals = counts
 			const list = filtered
-			<div className="explorer-meta">
-				<p className="muted">
-					"Generated "
-					<time html:datetime=generated> generated
-					" · revision "
-					<code title=sourceCommit> sourceCommit.slice(0, 8)
-					" · "
-					<a html:href=(comparisonHref)> "matched comparison data"
+			<h3> "Look up a function"
 			<div className="controls">
+				<label className="field search-field">
+					<span> "Function name"
+					<input type="search" placeholder="e.g. strtol" aria-label="Function name" bind=query @input=resetLimit>
+				<label className="field">
+					<span> "Runtime profile"
+					<select aria-label="Runtime profile" bind=profileId @change=resetProfileFilters>
+						for item in profiles
+							<option value=item.id> item.label
 				<label className="field">
 					<span> "Symbol inventory"
 					<select aria-label="Symbol inventory" bind=inventoryId @change=resetInventoryFilters>
 						for item in inventories
 							<option value=item.id> item.label
 				<label className="field">
-					<span> "Runtime profile"
-					<select aria-label="Runtime profile" bind=profileId @change=resetProfileFilters>
-						for item in profiles
-							<option value=item.id> item.label
-				<label className="field search-field">
-					<span> "Filter by symbol"
-					<input type="search" placeholder="e.g. strtol" aria-label="Filter by symbol" bind=query @input=resetLimit>
-				<label className="field">
-					<span> "Filter by musl header"
-					<select aria-label="Filter by musl header" bind=header disabled=(!hasHeaderFilter) @change=resetLimit>
+					<span> "Header"
+					<select aria-label="Header" bind=header disabled=(!hasHeaderFilter) @change=resetLimit>
 						<option value=""> (hasHeaderFilter ? 'Every header' : 'Musl headers only')
 						for h in headers
 							<option value=h> h
 				<label className="field">
-					<span> "Filter by coverage"
-					<select aria-label="Filter by coverage" bind=status @change=resetLimit>
+					<span> "Coverage"
+					<select aria-label="Coverage" bind=status @change=resetLimit>
 						<option value=""> "Every status"
 						<option value="nelibc"> "Nelibc"
 						if wrapped.size
@@ -193,11 +215,28 @@ tag coverage-explorer
 				<div>
 					<dt> "Missing"
 					<dd> totals['missing']
-			<p className="count" role="status" aria-live="polite">
-				"Showing {Math.min(list.length, limit)} of {list.length} matching symbols."
-			<div className="table-wrap">
+			if hasHeaderFilter and !query and !status and !header
+				<div className="by-header">
+					<h4> "Nelibc coverage by header"
+					<p> "These eight headers declare the most functions. Select a header to see the full list for {profile.label}."
+					<div className="header-bars">
+						for group in largestHeaders
+							const n = group.indices.length
+							const covered = group.indices.filter(do(i) owned.has(i)).length
+							<button type="button" aria-controls="symbol-results" @click=browseHeader(group.name)>
+								<code> group.name
+								<svg viewBox="0 0 {n} 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect html:class="fill-track" width=n height="10">
+									<rect html:class="fill-owned" width=covered height="10">
+								<span> "{covered} / {n}"
+			<div className="result-summary">
+				<p className="count" role="status" aria-live="polite">
+					"Showing {Math.min(list.length, limit)} of {list.length} matching symbols."
+				if query or status or header
+					<button className="chip" type="button" @click=clearFilters> "Clear filters"
+			<div id="symbol-results" className="table-wrap" role="region" tabindex="0" aria-label="Function search results">
 				<table>
-					<caption> "Symbol ownership in the selected inventory and runtime profile"
+					<caption> "Who provides each function?"
 					<thead>
 						<tr>
 							<th scope="col"> "Symbol"
@@ -220,5 +259,12 @@ tag coverage-explorer
 				<p className="more">
 					<button className="chip" type="button" @click=(limit += PAGE)>
 						"Show {Math.min(PAGE, list.length - limit)} more"
+			<div className="explorer-meta">
+				<p className="muted">
+					<time html:datetime=generated> generated
+					" · revision "
+					<code title=sourceCommit> sourceCommit.slice(0, 8)
+					" · "
+					<a html:href=(comparisonHref)> "Comparison data"
 const host = document.getElementById('explorer')
 imba.mount(<coverage-explorer>, host) if host

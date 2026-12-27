@@ -1,11 +1,5 @@
-global css .page-details p code
-	raw-overflow-wrap: anywhere
-
-global css .performance-summary,#benchmark-results > p
+global css #benchmark-results > p
 	raw-max-width: 76ch
-
-global css .performance-summary .eyebrow
-	raw-margin-block: .6rem 1rem
 
 global css .standalone-timings tbody th
 	raw-text-transform: none
@@ -14,13 +8,6 @@ global css .standalone-timings tbody th
 	raw-font-size: .875rem
 	raw-color: var(--text)
 	raw-overflow-wrap: anywhere
-
-global css .performance-summary td
-	raw-font-variant-numeric: tabular-nums
-
-global css .hero .stats@media(max-width:40rem)
-	raw-display: grid
-	raw-gap: 4px
 
 global css .standalone-timings table@media(max-width:40rem)
 	raw-min-width: 0
@@ -31,18 +18,6 @@ global css .standalone-timings tr > *@media(max-width:40rem)
 
 global css .standalone-timings tbody th@media(max-width:40rem)
 	raw-font-size: 12px
-
-global css .performance-summary table@media(max-width:40rem)
-	raw-min-width: 0
-	raw-font-size: 12px
-
-global css .performance-summary tr > *@media(max-width:40rem)
-	raw-letter-spacing: normal
-	raw-padding: 9px 4px
-	raw-overflow-wrap: anywhere
-
-global css .performance-summary th@media(max-width:40rem)
-	raw-font-size: 11px
 
 global css #benchmark-filters
 	raw-align-items: end
@@ -81,9 +56,6 @@ global css .st-runtime-only
 
 global css .st-missing
 	raw-color: var(--bad)
-
-global css .explorer .explorer-meta
-	raw-margin-bottom: 14px
 
 global css .explorer .explorer-meta p
 	raw-max-width: 78ch

@@ -12,6 +12,15 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# The Nelibc guide uses a locally bundled copy of DM Sans.
+/nelibc/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'
+
+/nelua/nelibc/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'
+
 # QEMU's WASM threads need an isolated document and isolated workers.
 # xterm's renderer generates its cell and theme styles at runtime.
 /nelua/init/*

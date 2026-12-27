@@ -75,22 +75,15 @@ def phase_headline(data, rows):
 
 def render_results(rows, labels, url):
     total = len(rows)
-    rounds = {r['pairs'] for r in rows}
-    if len(rounds) != 1:
+    if len({r['pairs'] for r in rows}) != 1:
         raise ValueError('Expected the same number of pairs for each case')
-    count = rounds.pop()
-    owned = [r for r in rows if r['ownership'] == 'Nelibc export']
-    wins = sum(outcome(r) == 'faster' for r in owned)
-    losses = sum(outcome(r) == 'slower' for r in owned)
     chunks = [f'<section class="explorer" id="benchmark-results" aria-labelledby="all-results">'
               f'<h3 id="all-results">All {total} benchmark results</h3>'
-              f'<p>Of {len(owned)} cases that called a Nelibc export, {wins} ran faster than their native libc '
-              f'in all {count} rounds, {losses} ran slower in every round, and {len(owned)-wins-losses} had an '
-              f'observed range that included 1×. Each case has equal weight here.</p>'
-              f'<p>Times are median nanoseconds per call. Speedup is the median of the paired native time divided '
-              f'by the Nelibc time. The range shows the smallest and largest paired ratios. '
-              f'<a href="{url}/summary.csv">Download the results (CSV)</a> · '
-              f'<a href="{url}/raw.csv">Raw matched samples</a></p>']
+              f'<p>Times are medians in ns per call. Speedup is the median of the paired ratios, '
+              f'calculated as native time divided by time with Nelibc. '
+              f'<a href="{url}/summary.csv">Summary CSV</a> · '
+              f'<a href="{url}/raw.csv">Raw samples</a> · '
+              f'<a href="#standalone-results">Standalone timings</a></p>']
     options = ''.join(f'<option value="{escape(key)}">{escape(name)}</option>' for key, name in labels.items())
     chunks.append('<div class="controls" id="benchmark-filters" hidden>'
                   '<label>Case <input type="search" id="benchmark-query" placeholder="e.g. strstr"></label>'

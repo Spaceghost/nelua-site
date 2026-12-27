@@ -42,3 +42,57 @@ root.querySelector('#benchmark-clear').addEventListener('click', do
 )
 root.querySelector('#benchmark-filters').hidden = false
 filter()
+
+# The commands, plots and their selectors also work in a static document.
+if navigator.clipboard && navigator.clipboard.writeText
+	for button in document.querySelectorAll('.copy-command')
+		button.hidden = false
+		button.addEventListener('click', do(e)
+			const target = e.currentTarget
+			const command = target.closest('.terminal').querySelector('code')
+			try
+				await navigator.clipboard.writeText(command.textContent)
+				target.textContent = 'Copied'
+			catch error
+				window.getSelection().selectAllChildren(command)
+				target.textContent = 'Text selected'
+			const reset = do
+				target.textContent = 'Copy'
+			window.setTimeout(reset, 1800)
+		)
+
+for link in document.querySelectorAll('[data-select]')
+	link.addEventListener('click', do(e)
+		return if e.ctrlKey or e.metaKey or e.altKey or e.shiftKey
+		document.getElementById(e.currentTarget.dataset.select).checked = true
+	)
+
+const menu = document.querySelector('.site-menu')
+if menu
+	document.addEventListener('focusin', do(e)
+		menu.open = false unless menu.contains(e.target)
+	)
+	document.addEventListener('click', do(e)
+		menu.open = false unless menu.contains(e.target)
+	)
+	document.addEventListener('keydown', do(e)
+		if menu.open && e.key == 'Escape'
+			menu.open = false
+			menu.querySelector('summary').focus()
+	)
+
+# Preserve old links to reports now inside disclosures.
+def revealReport
+	const id = window.location.hash.slice(1)
+	return unless id
+	const section = document.getElementById(id)
+	return unless section
+	let report = section.closest('details')
+	return unless report
+	while report
+		report.open = true
+		report = report.parentElement.closest('details')
+	section.scrollIntoView()
+
+window.addEventListener('hashchange', revealReport)
+revealReport()

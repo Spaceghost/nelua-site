@@ -81,15 +81,18 @@ def documentFor page
 		<body>
 			<a className="skip-link" href="#main"> 'Skip to content'
 			<div className="wrap">
-				<header className="top">
-					<a className="home" href="/nelua/">
-						<img src=monogram width="34" height="34" alt="">
-						<span> 'Nelua'
-					<nav aria-label="Sections">
-						for links in [siteLinks, projectLinks]
-							<span className="nav-group">
-								for item in links
-									<a href=item.path rel=(item.path.startsWith('https://') ? 'external' : null) aria-current=(item.path == active ? current : null)> item.title
+				if view.header
+					view.header(siteLinks, projectLinks)
+				else
+					<header className="top">
+						<a className="home" href="/nelua/">
+							<img src=monogram width="34" height="34" alt="">
+							<span> 'Nelua'
+						<nav aria-label="Sections">
+							for links in [siteLinks, projectLinks]
+								<span className="nav-group">
+									for item in links
+										<a href=item.path rel=(item.path.startsWith('https://') ? 'external' : null) aria-current=(item.path == active ? current : null)> item.title
 				<main id="main" html:tabindex="-1">
 					page.body
 				<footer>
@@ -118,7 +121,14 @@ const pages = [
 	{ source: compiler, path: '/nelua/compiler/', body: compiler.body() }
 	{ source: comptime, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
 	{ source: syntaxGuide, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
-	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body(content('nelibc-comparison'), content('nelibc-stats'), asset('/nelua/assets/nelibc-coverage-profiles.json')), stylesheet: '/nelua/nelibc/results.css', scripts: ['/nelua/assets/explorer.js', '/nelua/nelibc/results.js'] }
+	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({
+		stats: content('nelibc-stats')
+		availability: content('nelibc-availability')
+		comparison: content('nelibc-comparison')
+		evidence: content('nelibc-evidence')
+		coveragePath: asset('/nelua/assets/nelibc-coverage-profiles.json')
+		stack: asset('/nelua/nelibc/stack.svg')
+	}), stylesheet: '/nelua/nelibc/results.css', scripts: ['/nelua/assets/explorer.js', '/nelua/nelibc/results.js'] }
 	{ source: nebox, path: '/nelua/nebox/', body: nebox.body(), stylesheet: '/nelua/nebox/guide.css' }
 	{ source: nsh, path: '/nelua/nebox/nsh/', body: nsh.body() }
 	{ source: neboxCoverage, path: '/nelua/nebox/applet-coverage/', active: '/nelua/nebox/', body: neboxCoverage.body(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8')), stylesheet: '/nelua/nebox/applet-coverage.css', scripts: ['/nelua/nebox/applet-coverage.js'] }

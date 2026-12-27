@@ -27,5 +27,8 @@ for (const [name, path] of Object.entries(styles)) {
   if (name === 'theseus-demo') {
     output = readFileSync('node_modules/@xterm/xterm/css/xterm.css', 'utf8') + '\n' + output;
   }
+  if (name === 'nelibc-results') {
+    output += '\n' + readFileSync('src/styles/nelibc.css', 'utf8').trimEnd();
+  }
   writeFileSync('public/nelua/' + path, output + '\n');
 }

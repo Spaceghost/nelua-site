@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 580 440" fill="none" aria-labelledby="title description">
+  <title id="title">The standalone Linux build</title>
+  <desc id="description">An exploded view of three layers. A C program calls Nelibc, which uses the Linux kernel directly.</desc>
+  <defs>
+    <linearGradient id="base" x2=".85" y2="1">
+      <stop stop-color="#414c70"/><stop offset="1" stop-color="#20283d"/>
+    </linearGradient>
+    <linearGradient id="base-edge">
+      <stop stop-color="#11192d"/><stop offset=".47" stop-color="#25304e"/>
+      <stop offset=".5" stop-color="#1a2440"/><stop offset=".53" stop-color="#11172a"/><stop offset="1" stop-color="#18243c"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1=".05" x2=".75" y2="1">
+      <stop stop-color="#709cff"/><stop offset=".5" stop-color="#3c6fff"/><stop offset="1" stop-color="#1649f1"/>
+    </linearGradient>
+    <linearGradient id="blue-edge">
+      <stop stop-color="#234bde"/><stop offset=".47" stop-color="#2a5eff"/>
+      <stop offset=".5" stop-color="#184bec"/><stop offset=".54" stop-color="#1036ce"/><stop offset="1" stop-color="#082ab6"/>
+    </linearGradient>
+    <linearGradient id="surface" x1=".2" y1="0" x2=".87" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#f5f9ff"/><stop offset="1" stop-color="#d6e4ff"/>
+    </linearGradient>
+    <linearGradient id="surface-edge">
+      <stop stop-color="#cadbff"/><stop offset=".5" stop-color="#edf4ff"/><stop offset=".53" stop-color="#a8c3ff"/><stop offset="1" stop-color="#bfd2ff"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#283a72" stop-opacity=".32"/><stop offset="1" stop-color="#7384a8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".9" fill="#a9b9d8"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".57" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="field"><ellipse cx="267" cy="222" rx="290" ry="234" fill="url(#fade)"/></mask>
+    <pattern id="tiles" width="44" height="22" patternUnits="userSpaceOnUse">
+      <path d="m0 0 44 22m0-22L0 22" stroke="#7195d9" stroke-width=".65"/>
+    </pattern>
+    <path id="plate" d="M-166-8-16-83Q0-91 16-83L166-8Q182 0 166 8L16 83Q0 91-16 83L-166 8Q-182 0-166-8Z"/>
+    <path id="edge" d="M-174 0Q-174 4-166 8L-16 83Q0 91 16 83L166 8Q174 4 174 0V17Q174 21 166 25L16 100Q0 108-16 100L-166 25Q-174 21-174 17Z"/>
+    <path id="lip" d="M-174 0Q-174 4-166 8L-16 83Q0 91 16 83L166 8Q174 4 174 0"/>
+    <g id="pins" stroke-linecap="round" stroke-width="2.7">
+      <path d="M0 0v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8m7-4.5v8"/>
+    </g>
+    <g id="via"><ellipse rx="6" ry="3.15" fill="#081e66" opacity=".35"/><ellipse cy="-1" rx="4.4" ry="2.1" fill="currentColor"/></g>
+    <g id="studs">
+      <use xlink:href="#via" x="-145"/><use xlink:href="#via" x="145"/>
+      <use xlink:href="#via" y="-72"/><use xlink:href="#via" y="72"/>
+    </g>
+    <path id="plus" d="M-4 0H4M0-4V4" stroke="#8297c2" stroke-width="1.1"/>
+    <g id="traces" stroke="currentColor" stroke-width="1.5" fill="none">
+      <path d="M-157 0H-78L-58-20H-38M-130 10H-72L-48 34H-28M-141 20H-88L-66 42H-50M-62-64V-48L-48-34H-32"/>
+      <circle cx="-38" cy="-20" r="2.4"/><circle cx="-28" cy="34" r="2.4"/>
+    </g>
+  </defs>
+  <path d="M0 0H580V440H0z" mask="url(#field)" fill="url(#dots)" opacity=".58"/>
+  <g transform="translate(244 310)">
+    <g stroke="#c8d4ea" fill="none" stroke-width="1" stroke-linejoin="round">
+      <path d="M-111-12-215 40H-241M-101-7-200 42V56H-226L-240 63M-85 18-195 73H-214"/>
+      <path d="M-70 35-175 88M-56 59-135 99H-173M58 53 197 122M84 39 193 94H237M92 26 202 81H222L259 99"/>
+      <path d="M-122 34-12 89M-155 0-215-30H-230M127-34 216-78M-155-110-215-140M-104-150-217-206H-237"/>
+      <circle cx="-216" cy="73" r="2.5"/><circle cx="-176" cy="99" r="2.5"/>
+      <circle cx="240" cy="94" r="2.5"/><circle cx="-217" cy="-141" r="2.5"/>
+    </g>
+    <g>
+      <use xlink:href="#plus" x="-212" y="-228"/><use xlink:href="#plus" x="165" y="-253"/>
+      <use xlink:href="#plus" x="-206" y="-49"/><use xlink:href="#plus" x="-105" y="120"/>
+      <use xlink:href="#plus" x="256" y="55"/>
+    </g>
+    <ellipse cy="47" rx="201" ry="98" fill="url(#shade)"/>
+    <use xlink:href="#plate" transform="translate(0 30) scale(1.04)" fill="url(#shade)"/>
+    <use xlink:href="#edge" fill="url(#base-edge)" stroke="#1c253d"/>
+    <use xlink:href="#plate" fill="url(#base)" stroke="#26324e"/>
+    <use xlink:href="#plate" transform="scale(.94)" stroke="#899cc6" stroke-opacity=".65"/>
+    <use xlink:href="#plate" transform="scale(.77)" fill="#192342" stroke="#899cc6" stroke-opacity=".6"/>
+    <use xlink:href="#studs" color="#acbde4"/>
+    <use xlink:href="#pins" x="-151" y="20" stroke="#627395"/>
+    <use xlink:href="#pins" x="-151" y="20" stroke="#4d628d" transform="scale(-1 1)"/>
+    <use xlink:href="#lip" stroke="#aebada" stroke-width="1.4"/>
+    <g fill="#85b2ff" transform="translate(122 34) skewY(-26.565)">
+      <rect width="9" height="4" rx="1"/><rect x="13" width="9" height="4" rx="1"/><rect x="26" width="9" height="4" rx="1"/>
+    </g>
+  </g>
+  <path d="M99 120V310M389 120V310M244 47V236M244 192V383" stroke="#6a88bf" stroke-width="1.35" stroke-dasharray="4 5"/>
+  <g transform="translate(244 214)">
+    <use xlink:href="#edge" fill="url(#blue-edge)" stroke="#173fcf"/>
+    <use xlink:href="#plate" fill="url(#blue)" stroke="#2859eb" stroke-width="1.5"/>
+    <use xlink:href="#plate" transform="scale(.94)" stroke="#95b8ff" stroke-width="1.25" stroke-opacity=".7"/>
+    <use xlink:href="#lip" stroke="#9fc3ff" stroke-width="1.5"/>
+    <g transform="matrix(.875 .4375 -.875 .4375 0 0)" color="#a5c4ff">
+      <g opacity=".58" transform="scale(.66)"><use xlink:href="#traces"/><use xlink:href="#traces" transform="rotate(180)"/></g>
+      <path transform="translate(33 33) scale(.85)" d="M-37 38V-34H-16V-24C-10-32-2-36 10-36C28-36 37-25 37-5V38H14V-2C14-13 10-18 1-18C-8-18-14-12-14 0V38Z" fill="#fff"/>
+    </g>
+    <use xlink:href="#studs" color="#c5dcff"/>
+    <g transform="translate(-146 20) skewY(26.565)" fill="#a4c3ff">
+      <rect width="12" height="4" rx="1.5"/><rect x="16" width="6" height="4" rx="1.5"/><rect x="26" width="6" height="4" rx="1.5"/>
+    </g>
+    <use xlink:href="#lip" y="13" stroke="#5482ff" stroke-width="1"/>
+  </g>
+  <g transform="translate(244 118)">
+    <use xlink:href="#edge" fill="url(#surface-edge)" stroke="#81a5ec" transform="scale(1 .99)"/>
+    <use xlink:href="#plate" fill="url(#surface)" stroke="#81a5ec" stroke-width="1.45"/>
+    <use xlink:href="#plate" transform="scale(.94)" fill="url(#tiles)" opacity=".42" stroke="#719ce4"/>
+    <use xlink:href="#plate" transform="scale(.88)" stroke="#b3cbff" stroke-dasharray="3 5"/>
+    <use xlink:href="#lip" stroke="white" stroke-width="2"/>
+    <use xlink:href="#studs" color="white"/>
+    <g transform="matrix(1.12 .22 -.58 .68 0 0)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-29-20-51 2-29 24M29-20 51 2 29 24M12-35-12 39" stroke="#b4c9fd"/>
+      <path d="M-29-24-51-2-29 20M29-24 51-2 29 20M12-39-12 35" stroke="#2759ef"/>
+    </g>
+  </g>
+  <g stroke="#7088b8" stroke-width="1.25">
+    <path d="M393 108 434 82H463M393 206 434 180H463M393 302 434 276H463"/>
+    <g fill="#fff"><circle cx="393" cy="108" r="3.5"/><circle cx="393" cy="206" r="3.5"/><circle cx="393" cy="302" r="3.5"/></g>
+  </g>
+  <g font-family="ui-monospace,monospace" font-size="16" font-weight="600" fill="#334460">
+    <text x="470" y="87">C program</text>
+    <text x="470" y="185" fill="#1e4bdd">nelibc</text>
+    <text x="470" y="281">Linux</text>
+  </g>
+</svg>

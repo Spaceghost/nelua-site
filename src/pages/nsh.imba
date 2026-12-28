@@ -51,7 +51,7 @@ export def body
 				<a href="/nelua/assets/core-shootout.zip"> "Individual timings (ZIP)"
 				<a href="/nelua/assets/ecosystem-20261121/shell.py"> "Replay script"
 				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> "21 November quartiles and ranges"
-			<h2 className="section"> "A session"
+			<h2 className="section" id="session"> "A session"
 			<p className="lead">
 				"A replay of a real "
 				<code> "nsh"
@@ -134,7 +134,7 @@ export def body
 						" and loops, every redirection and here-document form, aliases, all parameter expansions, command substitution, 64-bit arithmetic, traps, "
 						<code> "set -e"
 						" and the special and regular built-ins, compared with dash 0.5.12 in 444 cases."
-			<h2 className="section"> "Keys"
+			<h2 className="section" id="keys"> "Keys"
 			<p className="lead"> "Redraw accounts for wide characters and combining marks. Cursor motion follows Unicode code points."
 			<dl className="keys">
 				<dt> "Ctrl-A, Ctrl-E, Home, End"
@@ -175,7 +175,7 @@ export def body
 				" to show the hard limit, or "
 				<code> "ulimit -a"
 				" to see all limits. Changes apply to the current shell and its children."
-			<h2 className="section"> "Install"
+			<h2 className="section" id="install"> "Install"
 			<pre>
 				<code> "git clone https://github.com/Spaceghost/nelibc\nmake -C nelibc lib-standalone-zig\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox NELIBC=../nelibc           # build/nebox, one static binary\nln -s \"$PWD/nebox/build/nebox\" ~/.local/bin/nsh\nnsh"
 			<p className="note">

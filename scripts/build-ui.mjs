@@ -3,6 +3,7 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const entries = {
+  'site-menu': 'assets/site-menu.js',
   'source-tabs': 'assets/source-tabs.js',
   'learn-search': 'assets/learn-search.js',
   'applet-coverage': 'nebox/applet-coverage.js',

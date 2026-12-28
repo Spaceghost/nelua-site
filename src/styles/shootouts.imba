@@ -219,7 +219,9 @@ global css .atlas-layout
 global css .atlas-index
 	raw-align-self: start
 	raw-position: sticky
-	raw-top: 1.2rem
+	raw-top: calc(var(--nav-height) + 1.2rem)
+	raw-max-height: calc(100vh - var(--nav-height) - 2.4rem)
+	raw-overflow-y: auto
 	raw-border-left: 1px solid var(--line)
 	raw-padding-left: 1rem
 
@@ -528,6 +530,8 @@ global css .atlas-map-axis@media(max-width:52rem)
 
 global css .atlas-index@media(max-width:52rem)
 	raw-position: static
+	raw-max-height: none
+	raw-overflow: visible
 	raw-display: grid
 	raw-grid-template-columns: repeat(3,minmax(0,1fr))
 	raw-gap: .6rem

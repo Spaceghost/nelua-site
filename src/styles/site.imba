@@ -19,7 +19,6 @@ global css *,*::before,*::after
 global css html
 	raw-background: var(--paper)
 	raw-color: var(--text)
-	raw-scroll-padding-top: 24px
 
 global css body
 	raw-margin: 0
@@ -87,51 +86,6 @@ global css .muted,.lead
 
 global css .small
 	raw-font-size: .875rem
-
-global css .top
-	raw-min-height: 104px
-	raw-display: flex
-	raw-flex-wrap: wrap
-	raw-gap: 12px 28px
-	raw-align-items: center
-	raw-justify-content: space-between
-	raw-padding-block: 24px
-
-global css .top a
-	raw-color: var(--text)
-	raw-text-decoration: none
-
-global css .home
-	raw-display: inline-flex
-	raw-align-items: center
-	raw-gap: 10px
-	raw-font-weight: 650
-
-global css .top nav
-	raw-display: flex
-	raw-flex-wrap: wrap
-	raw-align-items: center
-	raw-gap: 6px clamp(12px, 1.3vw, 18px)
-	raw-font-size: .875rem
-
-global css .nav-group
-	raw-display: flex
-	raw-flex-wrap: wrap
-	raw-align-items: center
-	raw-gap: inherit
-
-global css .nav-group + .nav-group
-	raw-border-inline-start: 1px solid var(--line)
-	raw-padding-inline-start: 1rem
-
-global css .top nav a
-	raw-color: var(--muted)
-	raw-padding-block: 4px
-	raw-white-space: nowrap
-
-global css .top nav a@hover,.top nav a[aria-current]
-	raw-color: var(--accent)
-	raw-text-decoration: underline
 
 global css .hero
 	raw-padding: clamp(32px, 6vw, 76px) 0 clamp(28px, 4vw, 48px)
@@ -363,23 +317,6 @@ global css .footer-home
 	raw-font-weight: 600
 	raw-text-decoration: none
 
-global css .top@media(max-width:720px)
-	raw-min-height: 0
-	raw-row-gap: 10px
-	raw-padding-block: 18px
-
-global css .top nav@media(max-width:720px)
-	raw-width: 100%
-
-global css .nav-group@media(max-width:720px)
-	raw-width: 100%
-
-global css .nav-group + .nav-group@media(max-width:720px)
-	raw-border-inline-start: 0
-	raw-padding-inline-start: 0
-	raw-border-top: 1px solid var(--line)
-	raw-padding-top: .4rem
-
 global css .hero-details@media(max-width:720px)
 	raw-grid-template-columns: 1fr
 
@@ -586,16 +523,6 @@ global css coverage-explorer
 	raw-display: block
 
 # Long-form compiler guides. Code and tables scroll within the text column.
-global css .skip-link
-	raw-position: absolute
-	raw-left: 16px
-	raw-top: -80px
-	raw-padding: 10px 14px
-	raw-z-index: 2
-
-global css .skip-link@focus
-	raw-top: 8px
-
 global css .guide-layout
 	raw-display: grid
 	raw-grid-template-columns: 215px minmax(0, 1fr)
@@ -604,8 +531,8 @@ global css .guide-layout
 
 global css .guide-toc
 	raw-position: sticky
-	raw-top: 20px
-	raw-max-height: calc(100vh - 40px)
+	raw-top: calc(var(--nav-height) + 20px)
+	raw-max-height: calc(100vh - var(--nav-height) - 40px)
 	raw-overflow-y: auto
 	raw-padding: 8px 14px 12px 0
 	raw-border-right: 1px solid var(--line)
@@ -741,7 +668,3 @@ global css .button-ghost
 global css .button-ghost@hover
 	raw-background: var(--accent-light)
 	raw-color: var(--accent)
-
-global css .skip-link
-	raw-background: var(--text)
-	raw-color: white

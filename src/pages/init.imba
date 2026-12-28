@@ -57,7 +57,7 @@ export def body
 		<p className="upstream-links">
 			<a href="/nelua/assets/core-shootout.zip"> 'Boot samples (ZIP)'
 			<a href="https://github.com/Spaceghost/cascadia/blob/3fa30c5703ef7801b9ebd327f29d359f903026eb/docs/CORE-DEVELOPER.md#faster-repeated-boots-under-software-emulation"> 'Boot commands and timing harness'
-		<h2 className="section"> 'Supervise services'
+		<h2 className="section" id="services"> 'Supervise services'
 		<p>
 			'The userspace daemon runs foreground services and native targets. It tracks child processes with Linux pidfds, reaps adopted children, and applies each service’s restart policy. The OpenRC adapter runs installed Alpine service scripts through the system OpenRC runtime.'
 		<pre>

@@ -1,11 +1,4 @@
 /* Only /nelibc/ loads this sheet. */
-@font-face {
-  font-family: "DM Sans";
-  src: url("./dm-sans.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 :root {
   --body: "DM Sans", system-ui, sans-serif;
   --paper: #fafbfe;
@@ -19,8 +12,6 @@
   --bad: #ac4126;
   --gutter: clamp(20px, 6vw, 96px);
   --inset: clamp(20px, 3vw, 36px);
-  --header: 76px;
-  scroll-padding-top: calc(var(--header) + 20px);
 }
 
 body {
@@ -30,7 +21,6 @@ body {
 }
 .wrap { width: 100%; padding-inline: 0; }
 main, footer { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; }
-.skip-link { z-index: 5; background: white; }
 details { margin: 0; padding: 0; background: transparent; border: 0; }
 details[open] > summary { margin: 0; }
 a { text-decoration-color: #b1c2fc; }
@@ -48,88 +38,8 @@ code { border-radius: 4px; color: var(--text); overflow-wrap: anywhere; }
   white-space: nowrap;
 }
 
-/* Site navigation */
-.lib-header, .lib-brand, .wordmark, .local-nav, .repo-button, .site-menu summary {
-  display: flex;
-  align-items: center;
-}
-.lib-header {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  height: var(--header);
-  padding-inline: max(var(--gutter), (100% - 1180px) / 2);
-  justify-content: space-between;
-  background: rgb(255 255 255 / 93%);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(14px);
-}
-.lib-header a { text-decoration: none; color: var(--text); }
-.wordmark { gap: 10px; font-size: 1.57rem; font-weight: 780; letter-spacing: -.055em; }
-.mark { position: relative; width: 31px; height: 30px; }
-.mark::before, .mark::after, .mark span {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 16px;
-  background: var(--blue);
-  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
-}
-.mark::before { top: 14px; background: #192b57; }
-.mark span { top: 7px; background: #8daaff; }
-.site-menu { position: relative; margin-left: 16px; }
-.site-menu summary {
-  list-style: none;
-  gap: 9px;
-  cursor: pointer;
-  font-size: .925rem;
-  font-weight: 550;
-  color: var(--muted);
-  padding-block: 10px;
-}
-summary::-webkit-details-marker { display: none; }
-.site-menu summary::before {
-  content: "";
-  background: var(--line);
-  width: 1px;
-  height: 20px;
-  transform: skewX(-16deg);
-  margin-right: 7px;
-}
-.site-menu summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.site-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.site-menu nav {
-  position: absolute;
-  width: min(88vw, 370px);
-  max-height: 75vh;
-  overflow: auto;
-  inset: 100% auto auto -3rem;
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  padding: 18px;
-  gap: 18px;
-  font-size: .93rem;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: white;
-  box-shadow: 0 12px 38px #152d641a;
-}
-.site-menu nav :is(a,strong) { display: block; padding: 6px; }
-.site-menu nav strong { color: var(--muted); font-size: .8rem; }
-.site-menu nav a:is(:hover,[aria-current]) { color: var(--accent); background: var(--quiet); border-radius: 6px; }
-.local-nav { gap: clamp(20px, 2.7vw, 38px); }
-.local-nav a, .repo-button { padding-block: 9px; font-weight: 580; font-size: .93rem; }
-.local-nav a { color: #3b4a64; }
-.local-nav a:is(:hover,[aria-current]), .site-menu summary:hover { color: var(--accent); }
 .intro-actions, .intro-actions a, .kicker { display: flex; align-items: center; }
-.intro-actions a, .repo-button {
+.intro-actions a {
   justify-content: center;
   gap: 10px;
   background: white;
@@ -139,9 +49,8 @@ summary::-webkit-details-marker { display: none; }
   text-decoration: none;
   box-shadow: 0 2px 4px #152d6409;
 }
-.repo-button { padding: 5px 14px; gap: 7px; }
-.repo-button span { font-size: 1.08rem; }
-.repo-button:hover, .intro-actions .secondary:hover { border-color: #93aeff; color: var(--accent); }
+.intro-actions .secondary:hover { border-color: #93aeff; color: var(--accent); }
+.lib-guide summary::-webkit-details-marker { display: none; }
 
 /* The illustration is an exploded view of a standalone build. */
 .intro {
@@ -529,12 +438,7 @@ tbody tr:hover { background: #f7faff; }
   .timing-key { display: flex; justify-content: space-between; }
 }
 @media (max-width: 880px) {
-  :root { --header: 100px; --gutter: 5vw; }
-  .lib-header { flex-wrap: wrap; align-content: center; padding-block: 5px; }
-  .local-nav { order: 1; flex-basis: 100%; justify-content: space-between; gap: 0; }
-  .local-nav a { padding-block: 8px; }
-  .site-menu { position: static; }
-  .site-menu nav { top: 54px; left: var(--gutter); }
+  :root { --gutter: 5vw; }
   .intro h1 { font-size: 5.7vw; }
   .intro-actions { gap: 10px; }
   .intro-actions a { padding: 11px 14px; font-size: .925rem; }
@@ -613,8 +517,6 @@ tbody tr:hover { background: #f7faff; }
   .explorer .explorer-summary dd { margin-top: 8px; font-size: 1rem; }
 }
 @media (max-width: 540px) {
-  .local-nav a { font-size: clamp(.69rem, 3.18vw, .92rem); }
-  .repo-button { font-size: .85rem; padding: 4px 10px; }
   .census-grid.grid-94 { display: none; }
   .census-grid.grid-47 { display: block; }
   .census-score p { font-size: .95rem; }
@@ -634,19 +536,12 @@ tbody tr:hover { background: #f7faff; }
   .key li { gap: 5px; }
 }
 @media (max-width: 375px) {
-  .wordmark { font-size: 1.4rem; gap: 7px; }
-  .site-menu { margin-left: 12px; }
-  .site-menu summary { gap: 6px; }
   .intro-actions a { padding: 10px; gap: 6px; font-size: .9rem; }
   .build-mode label { font-size: .81rem; padding-inline: 3px; }
   .summary { font-size: 1rem; }
 }
-@media (max-height: 475px) {
-  :root { --header: 76px; scroll-padding-top: 16px; }
-  .lib-header { position: relative; height: auto; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .intro-actions a, .repo-button, .switcher label { transition: color .18s, background-color .18s, border-color .18s; }
+  .intro-actions a, .switcher label { transition: color .18s, background-color .18s, border-color .18s; }
   .primary span { transition: transform .18s; }
   .primary:hover span { transform: translateX(3px); }
   .switch-view { animation: reveal .2s ease-out; }

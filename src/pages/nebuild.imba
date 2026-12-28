@@ -13,7 +13,7 @@ export def body
 			<p className="eyebrow"> 'Core · the build runner'
 			<h1> 'nebuild'
 			<p className="lead"> 'A small dependency runner written in Nelua. It builds the requested outputs from a build.ne file and skips recipes whose inputs and previous outputs still match.'
-		<h2 className="section"> 'Write a build.ne file'
+		<h2 className="section" id="recipes"> 'Write a build.ne file'
 		<p>
 			'Each '
 			<code> 'build'
@@ -28,7 +28,7 @@ export def body
 			'.'
 		<pre>
 			<code> "mkdir -p out\nnebuild -j 2 build.ne\nnebuild build.ne out/hello"
-		<h2 className="section"> 'What makes a recipe run again'
+		<h2 className="section" id="rebuilds"> 'What makes a recipe run again'
 		<p> 'nebuild records the recipe, declared inputs and their metadata, and the last successful build of each generated input. An output rebuilds when it is missing or when one of those records changes. Declare headers, compiler binaries and configuration files as inputs when they affect the output.'
 		<p> 'Recipes run through /bin/sh. Independent jobs can run in parallel. A lock serializes invocations that share the working directory.'
 		<h2 className="section" id="benchmarks"> 'Checking an unchanged target'
@@ -82,7 +82,7 @@ export def body
 		<p className="upstream-links">
 			<a href="/nelua/assets/build-tools-20261121/incremental.csv"> '21 November individual times (CSV)'
 			<a href="/nelua/assets/build-tools-20261121/method.txt"> 'Method and reproduction'
-		<h2 className="section"> 'Build nebuild'
+		<h2 className="section" id="build"> 'Build nebuild'
 		<p> 'Build the standalone x86-64 runner with Nelua, Zig and the standalone Nelibc archive.'
 		<pre>
 			<code> "git clone https://github.com/Spaceghost/nebuild\ncd nebuild\nmake NELIBC=/path/to/nelibc\nmake NELIBC=/path/to/nelibc test\nmake NELIBC=/path/to/nelibc install PREFIX=\"$HOME/.local\""

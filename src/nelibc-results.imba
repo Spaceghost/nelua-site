@@ -75,20 +75,6 @@ for link in document.querySelectorAll('[data-select]')
 		document.getElementById(e.currentTarget.dataset.select).checked = true
 	)
 
-const menu = document.querySelector('.site-menu')
-if menu
-	document.addEventListener('focusin', do(e)
-		menu.open = false unless menu.contains(e.target)
-	)
-	document.addEventListener('click', do(e)
-		menu.open = false unless menu.contains(e.target)
-	)
-	document.addEventListener('keydown', do(e)
-		if menu.open && e.key == 'Escape'
-			menu.open = false
-			menu.querySelector('summary').focus()
-	)
-
 # Preserve old links to reports now inside disclosures.
 def revealReport
 	const id = window.location.hash.slice(1)

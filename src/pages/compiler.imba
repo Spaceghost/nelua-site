@@ -105,7 +105,7 @@ export def body
 				<a href="/nelua/assets/core-shootout.zip"> '22 November frontend samples (ZIP)'
 				<a href="/nelua/assets/frontend-20261121/samples.csv"> '21 November startup and source-location comparison (CSV)'
 				<a href="/nelua/assets/frontend-20261121/method.txt"> '21 November method and reproduction'
-			<h2 className="section"> "What the fork adds"
+			<h2 className="section" id="features"> "What the fork adds"
 			<p className="lead">
 				"Everything below is opt-in syntax, libraries or tooling. Code written for upstream Nelua compiles unchanged. The first five are language features that fit together: variants and optionals carry \"one of these\" data, "
 				<code> "match"
@@ -423,7 +423,7 @@ export def body
 						" expressions and "
 						<code> "match"
 						". A compact C codegen profile for distributable output, and a binary cache that also hashes imported C sources so a changed header rebuilds."
-			<h2 className="section"> "Install"
+			<h2 className="section" id="install"> "Install"
 			<p className="lead"> "Nelua needs Git, a C compiler and make. The fork builds the same way upstream does."
 			<pre>
 				<code> "git clone https://github.com/Spaceghost/nelua\ncd nelua\nmake\nsudo make install   # or: make install PREFIX=$HOME/.local\nnelua --version"

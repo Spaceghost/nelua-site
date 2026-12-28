@@ -42,35 +42,6 @@ const udpBatchRows = [
 	["32", "1,179.85", "1,220.01", "1,190.36", "1,227.59", "1,187.63"]
 ]
 
-const introLinks = [
-	['#profiles', 'Why Nelibc']
-	['#completion', 'Coverage']
-	['#performance', 'Benchmarks']
-	['#ftlc', 'FTLC']
-	['#platforms', 'Platforms']
-]
-
-export def header siteLinks, projectLinks
-	<header className="lib-header">
-		<div className="lib-brand">
-			<a className="wordmark" href="#main" aria-label="Nelibc home">
-				<span className="mark" aria-hidden="true"><span>
-				'nelibc'
-			<details className="site-menu">
-				<summary> 'Nelua'
-				<nav aria-label="Nelua site">
-					for links, i in [siteLinks, projectLinks]
-						<div>
-							<strong> (i == 0 ? 'Nelua' : 'Projects')
-							for item in links
-								<a href=item.path aria-current=(item.path == '/nelua/nelibc/' ? 'page' : null)> item.title
-		<nav className="local-nav" aria-label="Nelibc">
-			for link in introLinks
-				<a href=link[0]> link[1]
-		<a className="repo-button" href="https://github.com/Spaceghost/nelibc">
-			'GitHub'
-			<span aria-hidden="true"> '↗'
-
 const samples = [
 	['Cosmopolitan', 'Install Nelua and the Cosmopolitan toolchain. The default example links and runs a C program, then checks which functions came from Nelibc.', 'make dogfood-cosmo', tested + '/docs/cosmopolitan.md#build', 'Set up Cosmopolitan']
 	['glibc', 'Use Nelua and GCC on Linux x86-64. This example calls memory, string and math functions while glibc still handles the output.', 'make dogfood-gcc', quickstart + '#build-and-run-a-real-c-consumer', 'Read the C example']

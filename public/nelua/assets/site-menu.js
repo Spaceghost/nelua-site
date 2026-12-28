@@ -1,0 +1,6 @@
+(() => {
+//__HEAD__
+var c=Symbol.for("imba");var a=new Map,y=globalThis[c]||(globalThis[c]={counter:0,classes:a});function f(e){var t;return((t=e==null?void 0:e.toIterable)==null?void 0:t.call(e))||e}var r={cache:{},self:null,target:null,proxy:new Proxy({},{apply:(e,t,o)=>Reflect.apply(r.target,t,o),get:(e,t)=>{let o=Reflect.get(r.target,t,r.self);return o instanceof Function?o.bind(r.self):o},set:(e,t,o,s)=>Reflect.set(r.target,t,o,r.self)})};var n=globalThis.document.querySelector(".site-menu");n&&(globalThis.document.addEventListener("focusin",function(e){if(!n.contains(e.target))return n.open=!1}),globalThis.document.addEventListener("click",function(e){if(!n.contains(e.target)||e.target.closest("a"))return n.open=!1}),globalThis.document.addEventListener("keydown",function(e){if(n.open&&e.key=="Escape")return n.open=!1,n.querySelector("summary").focus()}));var u=globalThis.document.querySelectorAll('.local-nav a[href^="#"]');function l(){var e;e=[];for(let t=0,o=f(u),s=o.length;t<s;t++){let i=o[t];e.push(i.hash==window.location.hash?i.setAttribute("aria-current","location"):i.removeAttribute("aria-current"))}return e}u.length&&(window.addEventListener("hashchange",l),l());
+//__FOOT__
+
+})();

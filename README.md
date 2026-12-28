@@ -14,6 +14,9 @@ performance claims on the site.
 
 ```
 src/site.imba            shared page layout and static HTML renderer
+src/navigation.imba      site menu, project shortcuts and repository links
+src/styles/navigation.imba  header layout and dropdown styles
+src/site-menu.imba       keyboard dismissal and current section highlighting
 src/pages/               Imba source for every public page
 src/content/             compiler documentation snapshots and generated guide fragments
 src/community/           community index and account controls in Imba
@@ -39,6 +42,10 @@ Edit pages and browser behavior under `src/`. Run `npm run build` and commit
 the source and generated changes together. `npm run render` is enough for
 page, style and content-only edits once the browser bundles exist. Run
 `npm run ui:build` after editing the smaller browser entry points in `src/`.
+
+Run `npm run check` to stage the site with Wrangler's dry run and check the
+navigation in both URL layouts. The Imba check follows the links in each
+header, including section anchors on parent pages.
 
 ## Compiler Studio
 

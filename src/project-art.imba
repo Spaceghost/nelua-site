@@ -223,7 +223,9 @@ def device name
 			if name == 'nebox' or name == 'nsh'
 				<path d="M-33-23L-11-1L-33 21M1 21H33">
 			elif name == 'init'
-				<text font-family=mono font-size="35" font-weight="700" text-anchor="middle" stroke="none" fill="white" y="12"> 'PID 1'
+				<g transform="translate(-5 -8) scale(.9)" stroke="none">
+					<rect x="-63" y="-23" width="126" height="46" rx="9" fill="#1946d6" stroke="#749bff" stroke-width="1.5">
+					<text font-family=mono font-size="35" font-weight="700" text-anchor="middle" fill="white" y="12"> 'PID 1'
 			elif name == 'nebuild'
 				<path d="M-38-19L-18 1L-38 21M-8-19L12 1L-8 21M27 21H41">
 			elif name == 'neboot'

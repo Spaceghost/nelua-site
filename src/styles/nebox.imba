@@ -13,63 +13,24 @@ global css .nebox-guide code
 global css .nebox-guide p
 	raw-line-height: 1.6
 
-global css .ng-hero
-	raw-display: grid
-	raw-grid-template-columns: 1fr minmax(0, .88fr)
-	raw-align-items: center
-	raw-gap: clamp(30px, 6vw, 76px)
-	raw-padding-block: clamp(28px, 5vw, 64px) clamp(42px, 6vw, 80px)
-
-global css .ng-crumb
-	raw-display: flex
-	raw-align-items: center
-	raw-gap: .65rem
-	raw-margin: 0 0 1.25rem
-	raw-color: var(--muted)
-	raw-font: .875rem / 1.4 var(--mono)
-
-global css .ng-crumb span
-	raw-color: var(--line)
-
-global css .ng-crumb a
-	raw-color: inherit
-
-global css .ng-hero h1
-	raw-color: var(--accent)
-	raw-font-size: clamp(4.6rem, 9vw, 8.1rem)
-	raw-line-height: .94
-	raw-letter-spacing: -.075em
-	raw-font-weight: 640
-
-global css .ng-intro
-	raw-margin: 1.2rem 0 .5rem
-	raw-font-size: clamp(1.35rem, 2.4vw, 1.85rem)
-	raw-letter-spacing: -.035em
-
-global css .ng-deck
-	raw-color: var(--muted)
-	raw-max-width: 49ch
-	raw-margin: 0
-
-global css .ng-actions,.ng-links
+global css .ng-links
 	raw-display: flex
 	raw-align-items: center
 	raw-flex-wrap: wrap
 	raw-gap: .65rem 1.35rem
 
-global css .ng-actions
-	raw-margin-top: 1.65rem
-
-global css .ng-actions a,.ng-links a
+global css .ng-links a
 	raw-text-underline-offset: .28em
 
 global css .ng-terminal
 	raw-min-width: 0
 	raw-margin: 0
+	raw-align-self: center
 	raw-color: var(--text)
-	raw-background: var(--quiet)
+	raw-background: white
 	raw-border: 1px solid var(--line)
-	raw-border-radius: .4rem
+	raw-border-radius: 14px
+	raw-overflow: hidden
 	raw-font-family: var(--mono)
 
 global css .ng-terminal figcaption
@@ -85,11 +46,11 @@ global css .ng-terminal figcaption span@first-child
 	raw-color: var(--text)
 	raw-font-weight: 650
 
-global css .ng-terminal pre
+global css .ng-section .ng-terminal pre
 	raw-margin: 0
 	raw-border: 0
-	raw-background: transparent
-	raw-color: inherit
+	raw-background: #111e39
+	raw-color: #e4efff
 	raw-padding: clamp(24px, 3vw, 40px) clamp(16px, 2.4vw, 29px)
 	raw-line-height: 1.65
 
@@ -100,10 +61,10 @@ global css .ng-terminal pre code
 	raw-font-size: clamp(.83rem, 1.3vw, 1rem)
 
 global css .ng-command
-	raw-color: var(--text)
+	raw-color: #e4efff
 
 global css .ng-output
-	raw-color: var(--ok)
+	raw-color: #92ead6
 
 global css .ng-section
 	raw-border-top: 1px solid var(--line)
@@ -129,78 +90,6 @@ global css .ng-revision,.ng-invocation
 global css .ng-revision code,.ng-invocation
 	raw-background: transparent
 	raw-padding: 0
-
-global css .ng-meter-panel
-	raw-display: grid
-	raw-grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr)
-	raw-align-items: center
-	raw-gap: 1.7rem clamp(25px, 5vw, 65px)
-	raw-margin-top: 1.6rem
-	raw-padding: clamp(22px, 3.8vw, 42px)
-	raw-background: var(--accent-light)
-	raw-border-block: 1px solid var(--line)
-
-global css .ng-reading p
-	raw-margin: .45rem 0 0
-	raw-color: var(--muted)
-
-global css .ng-number
-	raw-display: flex
-	raw-align-items: baseline
-	raw-gap: .65rem
-	raw-font-variant-numeric: tabular-nums
-	raw-line-height: 1
-
-global css .ng-number strong
-	raw-color: var(--accent)
-	raw-font-size: clamp(3.5rem, 6vw, 5.4rem)
-	raw-font-weight: 600
-	raw-letter-spacing: -.08em
-
-global css .ng-number span
-	raw-color: var(--muted)
-	raw-font: 500 clamp(1.4rem, 2.6vw, 2.1rem) / 1.1 var(--mono)
-	raw-letter-spacing: -.06em
-
-global css .ng-breakdown meter
-	raw-display: block
-	raw-width: 100%
-	raw-height: .8rem
-	raw-border: 0
-	raw-border-radius: 0
-	raw-appearance: none
-	raw-background: var(--line)
-
-global css .ng-breakdown meter::-webkit-meter-bar
-	raw-height: .8rem
-	raw-border: 0
-	raw-border-radius: 0
-	raw-background: var(--line)
-
-global css .ng-breakdown meter::-webkit-meter-optimum-value
-	raw-background: var(--accent)
-
-global css .ng-breakdown meter::-moz-meter-bar
-	raw-background: var(--accent)
-
-global css .ng-breakdown dl
-	raw-display: grid
-	raw-grid-template-columns: repeat(3, minmax(0, 1fr))
-	raw-gap: .8rem
-	raw-margin: 1rem 0 0
-
-global css .ng-breakdown dl div
-	raw-display: flex
-	raw-flex-direction: column-reverse
-
-global css .ng-breakdown dt
-	raw-color: var(--muted)
-	raw-font-size: .9rem
-
-global css .ng-breakdown dd
-	raw-margin: 0
-	raw-font: 600 clamp(1.35rem, 2.2vw, 1.75rem) / 1.3 var(--mono)
-	raw-letter-spacing: -.035em
 
 global css .ng-coverage-note
 	raw-display: flex
@@ -309,20 +198,11 @@ global css .ng-build pre
 global css .ng-build code
 	raw-font-size: .86rem
 
-global css .ng-hero@media(max-width:700px)
-	raw-grid-template-columns: minmax(0, 1fr)
-
-global css .ng-meter-panel@media(max-width:700px)
-	raw-grid-template-columns: minmax(0, 1fr)
-
 global css .ng-build@media(max-width:700px)
 	raw-grid-template-columns: minmax(0, 1fr)
 
 global css .ng-footnotes@media(max-width:700px)
 	raw-grid-template-columns: minmax(0, 1fr)
-
-global css .ng-hero@media(max-width:700px)
-	raw-gap: 1.8rem
 
 global css .ng-features@media(max-width:700px)
 	raw-grid-template-columns: minmax(0, 1fr)
@@ -339,5 +219,12 @@ global css .ng-group@media(max-width:700px)
 global css .ng-group@media(max-width:400px)
 	raw-grid-template-columns: minmax(0, 1fr)
 
-global css .ng-meter-panel@media(max-width:400px)
-	raw-padding-inline: 16px
+global css .ng-example
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr)
+	raw-gap: clamp(22px, 4vw, 48px)
+	raw-margin-top: 24px
+	raw-align-items: center
+
+global css .ng-example@media(max-width:800px)
+	raw-grid-template-columns: minmax(0, 1fr)

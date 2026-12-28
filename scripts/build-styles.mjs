@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { compile } from 'imba/compiler';
 
 const styles = {
+  projects: 'assets/projects.css',
   navigation: 'assets/navigation.css',
   site: 'assets/site.css',
   language: 'assets/language.css',

@@ -3,6 +3,8 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const entries = {
+  'project-tools': 'assets/project-tools.js',
+  'nsh-session': 'assets/nsh-session.js',
   'site-menu': 'assets/site-menu.js',
   'source-tabs': 'assets/source-tabs.js',
   'learn-search': 'assets/learn-search.js',

@@ -1,21 +1,5 @@
-global css .coverage-page
-	raw-padding-block: clamp(1.5rem, 5vw, 4rem)
-
 global css .coverage-heading
 	raw-border-bottom: 1px solid var(--line)
-	raw-padding-bottom: 1.5rem
-
-global css .coverage-heading > a
-	raw-font-size: .9rem
-	raw-font-weight: 600
-
-global css .coverage-heading h1
-	raw-margin-top: .9rem
-	raw-font-size: clamp(2.7rem, 7vw, 5rem)
-
-global css .coverage-heading > p
-	raw-max-width: 62ch
-	raw-color: var(--muted)
 
 global css .coverage-totals
 	raw-display: flex
@@ -24,7 +8,9 @@ global css .coverage-totals
 	raw-border: 1px solid var(--line)
 	raw-width: fit-content
 	raw-max-width: 100%
-	raw-margin: 1.7rem 0 1rem
+	raw-margin: 0 0 1rem
+	raw-border-radius: 14px
+	raw-overflow: hidden
 
 global css .coverage-totals > div
 	raw-display: flex
@@ -46,7 +32,7 @@ global css .coverage-totals > @nth-child(2) dd
 
 global css .coverage-evidence
 	raw-font-size: .85rem
-	raw-margin-bottom: 0
+	raw-margin-bottom: 18px
 
 global css .coverage-page section
 	raw-margin-top: 2rem
@@ -80,9 +66,9 @@ global css .coverage-controls input,.coverage-controls select,.coverage-controls
 	raw-padding: .45rem .65rem
 	raw-font: 400 .95rem var(--body)
 	raw-color: var(--text)
-	raw-background: var(--paper)
-	raw-border: 1px solid #959fb0
-	raw-border-radius: 3px
+	raw-background: white
+	raw-border: 1px solid #8b9bb9
+	raw-border-radius: 8px
 
 global css .coverage-controls input
 	raw-width: 100%
@@ -92,19 +78,26 @@ global css .coverage-controls button
 	raw-cursor: pointer
 
 global css #coverage-results
-	raw-font: .82rem var(--mono)
+	raw-font: 600 .9rem var(--body)
 	raw-margin: 1.4rem 0 .6rem
 	raw-color: var(--muted)
 
 global css .coverage-scroll
 	raw-overflow-x: auto
-	raw-border-block: 1px solid var(--line)
+	raw-background: white
+	raw-border: 1px solid var(--line)
+	raw-border-radius: 14px
 
 global css .coverage-scroll table
 	raw-min-width: 30rem
 
 global css .coverage-scroll thead
 	raw-background: var(--quiet)
+
+global css .coverage-scroll thead th
+	raw-font: 610 .91rem / 1.35 var(--body)
+	raw-letter-spacing: -.01em
+	raw-text-transform: none
 
 global css .coverage-scroll tbody th
 	raw-font: 500 .95rem var(--mono)
@@ -152,8 +145,8 @@ global css .coverage-scroll td@media(max-width:42rem)
 	raw-overflow-wrap: anywhere
 
 global css .coverage-scroll thead th@media(max-width:42rem)
-	raw-font-size: .65rem
-	raw-letter-spacing: .02em
+	raw-font-size: .76rem
+	raw-letter-spacing: -.02em
 
 global css .coverage-scroll th@nth-child(1)@media(max-width:42rem)
 	raw-width: 28%

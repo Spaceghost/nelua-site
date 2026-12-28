@@ -1,3 +1,4 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
 import { readFileSync } from 'node:fs'
 import { comparisons, field, phaseComparison } from '../necc-timings.mjs'
 
@@ -17,24 +18,48 @@ const neccPassRows = [
 	["Run the arithmetic kernel", "0.53", "0.52", "8.98"]
 ]
 
+def compilerView name, label, caption
+	const data = comparisons.find(do(item) item.short == name)
+	return {
+		label, caption
+		rows: [['Updated necc',data.after],['Earlier necc',data.before],[data.external,data.best]]
+		note: 'Median of 23 warm rounds on an i7-11700F. Each workload shows the fastest external configuration in that test. Lower is faster.'
+	}
+
 export def body
 	<div className="page-content">
-		<section className="hero">
-			<p className="eyebrow"> 'Core · the compiler driver'
-			<h1> 'necc'
-			<p className="lead"> 'Build C and Nelua programs for x86-64 Linux against standalone Nelibc, run Lua, or compile an object for UEFI firmware.'
-			<p><a href="https://github.com/Spaceghost/necc"> 'necc source on GitHub'
-			<div className="actions">
-				<a className="button" href="#compile"> 'Compile a program'
-				<a className="text-link" href="#benchmarks"> 'Compare compiler timings'
+		intro({
+			name: 'necc'
+			kicker: 'Core · Compiler driver'
+			title: 'C and Nelua,'
+			accent: 'one driver.'
+			summary: 'Build a static Linux program from C and Nelua files with necc. The driver brings the compiler, linker and standalone Nelibc together behind one command.'
+			primary: ['#compile','Compile a program']
+			secondary: ['#benchmarks','Benchmarks']
+		})
+		results({
+			title: 'Compiler timings'
+			date: 'x86-64 · 22 Nov 2026'
+			more: ['#benchmarks','All compiler timings']
+			views: [
+				compilerView('128 functions','C file','To compile a C file with 128 functions')
+				compilerView('Bootstrap C','Bootstrap','To compile the bootstrap compiler')
+				compilerView('Run arithmetic','Run loop','To run six million arithmetic iterations in code built by necc')
+			]
+		})
+		choices('What are you building?', [
+			['#compile','A Linux program','Use the x86-64 SDK to build a binary or run Lua from the command line.']
+			['#aarch64','An ARM64 binary','Supply the entry point for a freestanding build. The hosted driver uses AArch64 GCC and Nelinker.']
+			['#uefi','An EFI application','Compile an x86-64 object that calls UEFI firmware, then use Nelinker to write the EFI image.']
+		])
 		<h2 className="section" id="compile"> 'Compile a program'
 		<p>
 			'These commands assume the staged SDK is installed at the distro default or selected with '
 			<code> 'NECC_SYSROOT'
 			'.'
-		<pre>
-			<code> "export NECC_SYSROOT=/path/to/sdk\nprintf '%s\\n' 'int main(void) \{ return 0; }' > hello.c\nnecc hello.c -o hello\n./hello\n\nprintf '%s\\n' \"print 'hello from Nelua'\" > hello.nelua\nnecc hello.nelua -o hello-nelua\n./hello-nelua\n\nnecc --lua -e 'print(_VERSION)'"
+		snippet('Shell', "export NECC_SYSROOT=/path/to/sdk\nprintf '%s\\n' 'int main(void) \{ return 0; }' > hello.c\nnecc hello.c -o hello\n./hello\n\nprintf '%s\\n' \"print 'hello from Nelua'\" > hello.nelua\nnecc hello.nelua -o hello-nelua\n./hello-nelua\n\nnecc --lua -e 'print(_VERSION)'")
 		<p> 'For a multi-file link, pass source files, object files and static archives together. Put archives after the objects that use them. Use -c to keep the object file from a single input.'
+		<p><a href="https://github.com/Spaceghost/necc"> 'necc source on GitHub'
 		<h2 className="section"> 'Choose a Nelua compilation path'
 		<ul>
 			<li>
@@ -49,7 +74,7 @@ export def body
 		<p> 'The C frontend is written in Nelua. Its native backend uses the x86-64 System V calling convention by default.'
 		<h2 className="section" id="aarch64"> 'AArch64 freestanding builds'
 		<p> 'The hosted driver uses AArch64 GCC for C and assembly, the Nelua compiler for Nelua inputs, and Nelinker for the static link. Supply the program entry point and any runtime objects or archives.'
-		<pre><code> 'necc-hosted --aarch64 start.s main.c math.nelua -o program'
+		snippet('Shell', 'necc-hosted --aarch64 start.s main.c math.nelua -o program')
 		<p> 'The mixed-source and archive smoke tests compiled, linked and ran in Fedora Incus with QEMU. NeCC’s native code generator and standalone SDK still target x86-64.'
 		<p><a href="https://github.com/Spaceghost/necc/tree/e880398#aarch64-freestanding-builds"> 'Build and test AArch64 NeCC'
 		<h2 className="section" id="uefi"> 'Call x86-64 UEFI firmware'
@@ -72,8 +97,7 @@ export def body
 			'. With both tools on your PATH and the same SDK selected, rebuild the C example above using '
 			<a href="/nelua/nelinker/"> 'nelinker'
 			' for its final static link.'
-		<pre>
-			<code> 'export NECC_NELINKER="$(command -v nelinker)"\nnecc hello.c -o hello\n./hello'
+		snippet('Shell', 'export NECC_NELINKER="$(command -v nelinker)"\nnecc hello.c -o hello\n./hello')
 		<p>
 			'The SDK’s TinyCC still handles C preprocessing and assembly. When '
 			<code> 'NECC_NELINKER'
@@ -129,7 +153,7 @@ export def body
 			<a href="/nelua/assets/necc-codegen-20261121/independent-checks.tar.gz"> 'Independent loop and Lua checks'
 		<h3 id="switch-dispatch"> "Lua VM and arithmetic workloads"
 		<p> "On 22 November 2026 we rebuilt the Lua VM with two necc revisions and SDK TinyCC on an Intel Core i7-11700F. The interpreter shares every other object. Medians exclude one warm-up and cover 15 million-call runs, nine frontend runs and 11 object-build or arithmetic runs."
-		<div className="table-wrap">
+		<div className="table-wrap" html:tabindex="0">
 			<table>
 				<thead>
 					<tr>
@@ -148,11 +172,11 @@ export def body
 		<details id="vm-samples">
 			<summary> 'Individual VM and arithmetic samples (nanoseconds)'
 			<p> 'Million calls'
-			<pre> readFileSync('src/content/vm.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/vm.csv', 'utf8').trimEnd()
 			<p> 'Frontend'
-			<pre> readFileSync('src/content/frontend-vm.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/frontend-vm.csv', 'utf8').trimEnd()
 			<p> 'Object builds and arithmetic'
-			<pre> readFileSync('src/content/necc-three.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/necc-three.csv', 'utf8').trimEnd()
 		<p className="upstream-links">
 			<a href="/nelua/assets/ecosystem-20261121/replay.tar.gz"> 'Replay scripts'
 		<h3> 'Earlier SDK comparison'
@@ -188,7 +212,7 @@ export def body
 			'In the '
 			<time html:datetime="2026-11-19"> '19 November 2026'
 			' static x86-64 Linux shootout, necc improved on its previous release. Other compilers led all six compile-time cases and both generated-program runtime cases. The table shows median milliseconds over 23 warm, interleaved rounds. Each tool had to produce the expected result.'
-		<div className="table-wrap" role="region" aria-label="Median compiler and program times in milliseconds" html:tabindex="0">
+		<div className="table-wrap" html:role="region" aria-label="Median compiler and program times in milliseconds" html:tabindex="0">
 			<table>
 				<thead>
 					<tr>

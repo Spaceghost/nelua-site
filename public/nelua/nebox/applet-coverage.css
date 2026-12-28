@@ -1,16 +1,4 @@
-.coverage-page {	padding-block: clamp(1.5rem, 5vw, 4rem);}
-
-.coverage-heading {	border-bottom: 1px solid var(--line);
-	padding-bottom: 1.5rem;}
-
-.coverage-heading > a {	font-size: .9rem;
-	font-weight: 600;}
-
-.coverage-heading h1 {	margin-top: .9rem;
-	font-size: clamp(2.7rem, 7vw, 5rem);}
-
-.coverage-heading > p {	max-width: 62ch;
-	color: var(--muted);}
+.coverage-heading {	border-bottom: 1px solid var(--line);}
 
 .coverage-totals {	display: flex;
 	gap: 1px;
@@ -18,7 +6,9 @@
 	border: 1px solid var(--line);
 	width: fit-content;
 	max-width: 100%;
-	margin: 1.7rem 0 1rem;}
+	margin: 0 0 1rem;
+	border-radius: 14px;
+	overflow: hidden;}
 
 .coverage-totals > div {	display: flex;
 	flex-direction: column-reverse;
@@ -35,7 +25,7 @@
 .coverage-totals > :nth-child(2) dd {	color: var(--accent);}
 
 .coverage-evidence {	font-size: .85rem;
-	margin-bottom: 0;}
+	margin-bottom: 18px;}
 
 .coverage-page section {	margin-top: 2rem;}
 
@@ -62,25 +52,31 @@
 	padding: .45rem .65rem;
 	font: 400 .95rem var(--body);
 	color: var(--text);
-	background: var(--paper);
-	border: 1px solid #959fb0;
-	border-radius: 3px;}
+	background: hsla(0.00,0.00%,100.00%,100%);
+	border: 1px solid #8b9bb9;
+	border-radius: 8px;}
 
 .coverage-controls input {	width: 100%;}
 
 .coverage-controls button {	color: var(--accent);
 	cursor: pointer;}
 
-#coverage-results {	font: .82rem var(--mono);
+#coverage-results {	font: 600 .9rem var(--body);
 	margin: 1.4rem 0 .6rem;
 	color: var(--muted);}
 
 .coverage-scroll {	overflow-x: auto;
-	border-block: 1px solid var(--line);}
+	background: hsla(0.00,0.00%,100.00%,100%);
+	border: 1px solid var(--line);
+	border-radius: 14px;}
 
 .coverage-scroll table {	min-width: 30rem;}
 
 .coverage-scroll thead {	background: var(--quiet);}
+
+.coverage-scroll thead th {	font: 610 .91rem / 1.35 var(--body);
+	letter-spacing: -.01em;
+	text-transform: none;}
 
 .coverage-scroll tbody th {	font: 500 .95rem var(--mono);
 	color: var(--text);
@@ -137,8 +133,8 @@
 
 @media (max-width:42rem){
 	.coverage-scroll thead th {
-		font-size: .65rem;
-		letter-spacing: .02em;
+		font-size: .76rem;
+		letter-spacing: -.02em;
 	}
 }
 

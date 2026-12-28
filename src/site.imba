@@ -90,6 +90,8 @@ def documentFor page
 								<a href="https://github.com/Spaceghost/nelua-site"> 'Site source'
 								<a href="https://johnneylee.com/"> 'Johnneylee Rollins'
 
+const projectTools = '/nelua/assets/project-tools.js'
+const project = { extraStylesheets: ['/nelua/assets/projects.css'], scripts: [projectTools] }
 const pages = [
 	{ source: studio, path: '/nelua/studio/', body: studio.body(), stylesheet: '/nelua/studio/studio.css', scripts: ['/nelua/studio/studio.js'] }
 	{ source: learn, path: docsRoot, body: learn.hub(), stylesheet: '/nelua/assets/learn.css', scripts: ['/nelua/assets/learn-search.js'] }
@@ -100,9 +102,9 @@ const pages = [
 	{ source: overview, path: '/nelua/', body: overview.body(), stylesheet: '/nelua/assets/language.css', scripts: ['/nelua/assets/source-tabs.js'] }
 	{ source: performancePage, path: '/nelua/performance/', body: combinedPerformance(content('nelibc-overview')), stylesheet: '/nelua/assets/shootouts.css', extraStylesheets: ['/nelua/assets/performance.css'], scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: shootouts, path: '/nelua/shootouts/', active: '/nelua/performance/', body: shootouts.body(), stylesheet: '/nelua/assets/shootouts.css', scripts: ['/nelua/assets/shootouts.js'] }
-	{ source: compiler, path: '/nelua/compiler/', body: compiler.body() }
-	{ source: comptime, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
-	{ source: syntaxGuide, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
+	{ source: compiler, ...project, path: '/nelua/compiler/', body: compiler.body() }
+	{ source: comptime, ...project, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
+	{ source: syntaxGuide, ...project, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
 	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({
 		stats: content('nelibc-stats')
 		availability: content('nelibc-availability')
@@ -111,16 +113,16 @@ const pages = [
 		coveragePath: asset('/nelua/assets/nelibc-coverage-profiles.json')
 		stack: asset('/nelua/nelibc/stack.svg')
 	}), stylesheet: '/nelua/nelibc/results.css', scripts: ['/nelua/assets/explorer.js', '/nelua/nelibc/results.js'] }
-	{ source: nebox, path: '/nelua/nebox/', body: nebox.body(), stylesheet: '/nelua/nebox/guide.css' }
-	{ source: nsh, path: '/nelua/nebox/nsh/', body: nsh.body() }
-	{ source: neboxCoverage, path: '/nelua/nebox/applet-coverage/', active: '/nelua/nebox/', body: neboxCoverage.body(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8')), stylesheet: '/nelua/nebox/applet-coverage.css', scripts: ['/nelua/nebox/applet-coverage.js'] }
-	{ source: neboot, path: '/nelua/neboot/', body: neboot.body(), bootLab: true }
-	{ source: init, path: '/nelua/init/', body: init.body(), bootLab: true, stylesheet: '/nelua/init/vm/demo.css', scripts: ['/nelua/init/vm/demo.js'] }
+	{ source: nebox, ...project, path: '/nelua/nebox/', body: nebox.body(), stylesheet: '/nelua/nebox/guide.css' }
+	{ source: nsh, ...project, path: '/nelua/nebox/nsh/', body: nsh.body(), scripts: [projectTools, '/nelua/assets/nsh-session.js'] }
+	{ source: neboxCoverage, ...project, path: '/nelua/nebox/applet-coverage/', active: '/nelua/nebox/', body: neboxCoverage.body(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8')), stylesheet: '/nelua/nebox/applet-coverage.css', scripts: [projectTools, '/nelua/nebox/applet-coverage.js'] }
+	{ source: neboot, ...project, path: '/nelua/neboot/', body: neboot.body(), bootLab: true }
+	{ source: init, ...project, path: '/nelua/init/', body: init.body(), bootLab: true, stylesheet: '/nelua/init/vm/demo.css', scripts: [projectTools, '/nelua/init/vm/demo.js'] }
 	{ source: wayland, path: '/nelua/init/wayland/', active: '/nelua/init/', lab: true, body: wayland.body(), stylesheet: '/nelua/init/wayland/lab.css', module: '/nelua/init/wayland/app.mjs' }
 	{ source: wayland.sources, path: '/nelua/init/wayland/sources/', active: '/nelua/init/', lab: true, body: wayland.licenses(), stylesheet: '/nelua/init/wayland/lab.css' }
-	{ source: necc, path: '/nelua/necc/', body: necc.body() }
-	{ source: nelinker, path: '/nelua/nelinker/', body: nelinker.body() }
-	{ source: nebuild, path: '/nelua/nebuild/', body: nebuild.body() }
+	{ source: necc, ...project, path: '/nelua/necc/', body: necc.body() }
+	{ source: nelinker, ...project, path: '/nelua/nelinker/', body: nelinker.body() }
+	{ source: nebuild, ...project, path: '/nelua/nebuild/', body: nebuild.body() }
 	{ source: community, path: '/nelua/community/', body: community.body(), stylesheet: '/nelua/community/styles.css', scripts: ['/nelua/community/app.js', '/nelua/community/account.js'] }
 	{ source: notFound, path: '/nelua/404.html', body: notFound.body() }
 ]

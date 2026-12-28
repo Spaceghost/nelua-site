@@ -17,6 +17,11 @@ src/site.imba            shared page layout and static HTML renderer
 src/navigation.imba      site menu, project shortcuts and repository links
 src/styles/navigation.imba  header layout and dropdown styles
 src/site-menu.imba       keyboard dismissal and current section highlighting
+src/project-guide.imba   project introductions, figures, shortcuts and code samples
+src/project-art.imba     SVG project diagrams drawn by the Imba renderer
+src/project-results.imba  boot, shell and command inventory measurements
+src/project-tools.imba   code copying and keyboard access to scrolling regions
+src/nsh-session.imba     optional playback of the shell example
 src/pages/               Imba source for every public page
 src/content/             compiler documentation snapshots and generated guide fragments
 src/community/           community index and account controls in Imba
@@ -44,8 +49,21 @@ page, style and content-only edits once the browser bundles exist. Run
 `npm run ui:build` after editing the smaller browser entry points in `src/`.
 
 Run `npm run check` to stage the site with Wrangler's dry run and check the
-navigation in both URL layouts. The Imba check follows the links in each
-header, including section anchors on parent pages.
+navigation in both URL layouts. The Imba checks follow the links in each
+header, including section anchors on parent pages. They also check the
+project diagrams, workload controls, section links and code samples.
+
+## Project pages
+
+The introductions and charts render in Imba at build time. The workload
+selector uses native radio buttons and `src/styles/projects.imba` so the
+numbers remain accessible without JavaScript. Keep the machine, date and
+workload beside each result. Use the same rows as the detailed table, or
+derive the values from the corresponding recorded run.
+
+Use `snippet` for copyable code. It renders the source as text so annotations
+such as `<owned>` survive the HTML renderer. The shell replay illustrates
+command editing. It runs locally and never executes the displayed commands.
 
 ## Compiler Studio
 

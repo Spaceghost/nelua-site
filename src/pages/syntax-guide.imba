@@ -1,13 +1,17 @@
+import { chapter } from '../project-guide.imba'
 export const title = "Syntax extensions: the full guide · Nelua · spacegho.st"
 export const description = "Load Nelua syntax modules for control flow, lambdas, destructuring, scoped resources, comprehensions, literals, pipes and interpolation. A complete guide to file-local grammars, templates, precedence and reusable packs."
 
 export def body guide, toc
 	<div className="page-content">
-		<section className="hero">
-			<p className="eyebrow"> "Compiler · syntax workshop"
-			<h1> "Make room for your notation"
-			<p className="tagline"> "A full guide to Nelua's file-local syntax extensions."
-			<p className="blurb"> "Start with the opt-in library, compose a project pack, then build your own grammar rules. Every form becomes ordinary Nelua before type checking."
+		chapter({
+			name: 'compiler'
+			back: ['/nelua/compiler/','Nelua compiler']
+			title: 'Add syntax'
+			accent: 'one file at a time.'
+			summary: 'Try a syntax module, combine modules into a project pack or write your own grammar rules. Each extension becomes ordinary Nelua before type checking.'
+		})
+		<div className="chapter-links">
 			<div className="actions">
 				<a className="button" html:href="#start-here"> "Try the complete pack"
 				" "

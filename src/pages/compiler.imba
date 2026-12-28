@@ -1,3 +1,4 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
 import { readFileSync } from 'node:fs'
 export const title = "Nelua compiler fork · spacegho.st/nelua"
 export const description = "Spaceghost/nelua: upstream Nelua plus variants, optionals, an exhaustive match statement, owned records with move, closures, structured compile-time evaluation, opt-in native Lua-style table libraries, const pointers, a compiler-enforced freestanding pragma, cross-compilation with --target and nelua-bindgen."
@@ -17,12 +18,40 @@ const compilerPassRows = [
 	["Matrix multiplication · run", "29.61", "29.57", "29.50"]
 ]
 
+def compileView label, caption, row
+	return {
+		label, caption
+		rows: [['Fork · c95493e',row[2]],['Earlier fork',row[1]],['Upstream',row[3]]]
+		note: 'Median of 15 rounds on an i5-10400 with GCC 15.2.0. Each build includes generating C, compiling and linking. Lower is faster.'
+	}
+
 export def body
 	<div className="page-content">
-		<section className="hero">
-			<p className="eyebrow"> "Core"
-			<h1> "The compiler"
-			<p className="tagline"> "Upstream Nelua, tracked closely, plus the pieces a self-hosted libc and freestanding targets asked for."
+		intro({
+			name: 'compiler'
+			kicker: 'Core · Nelua compiler'
+			title: 'Write Nelua.'
+			accent: 'Generate C.'
+			summary: 'Write typed code with Lua syntax and compile it to C. This fork adds optionals, pattern matching and checks for programs that run without a standard library.'
+			primary: ['#install','Install Nelua']
+			secondary: ['/nelua/studio/','Try in Studio','screen']
+		})
+		results({
+			title: 'Release build time'
+			date: 'Linux · 22 Nov 2026'
+			more: ['#release-timing','Build and run times']
+			views: [
+				compileView('Hello world','To build the hello world executable with the fork',compilerPassRows[0])
+				compileView('Matrix multiply','To build the matrix multiplication executable with the fork',compilerPassRows[2])
+			]
+		})
+		choices('What can you do with the fork?', [
+			['#optionals','Handle missing values','Mark a value as optional, then give it a fallback or return early when it is missing.']
+			['/nelua/compiler/comptime/','Compute data at build time','Turn a function into a lookup table that ships inside your program.']
+			['#freestanding','Build without a runtime','Have the compiler flag heap dependencies before you boot a kernel or firmware image.']
+		])
+		<div className="page-details">
+			<h2 className="section" id="compiler-fork"> 'How the fork tracks upstream'
 			<p className="blurb">
 				<a html:href="https://github.com/Spaceghost/nelua"> "Spaceghost/nelua"
 				" is a fork of "
@@ -51,60 +80,6 @@ export def body
 			<p>
 				<a href="/nelua/necc/"> 'necc'
 				' packages this frontend with a standalone Linux toolchain.'
-		<div className="page-details">
-			<h2 className="section" id="release-timing"> "Release compilation and generated programs"
-			<p> "On 22 November 2026 both fork revisions and upstream used the same interpreter binary, input files and GCC 15.2.0 on logical CPU 3 of an Intel Core i5-10400. Each release build regenerates C, invokes GCC and links a new executable. Each runtime sample starts a fresh process."
-			<div className="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> "Workload"
-							<th scope="col"> "Fork before · 0f29b8f (ms)"
-							<th scope="col"> "Fork updated · c95493e (ms)"
-							<th scope="col"> "Upstream · a584505 (ms)"
-					<tbody>
-						for row in compilerPassRows
-							<tr>
-								<th scope="row"> row[0]
-								<td className="num"> row[1]
-								<td className="num"> row[2]
-								<td className="num"> row[3]
-			<p> "Fifteen shuffled rounds followed a warm-up. The matrix build improved by 8.36 ms. The fork still took 15.32 ms longer than upstream. Every matrix executable printed the same result."
-			<p> "The updated compiler builds ownership diagnostics only on an error and reuses empty ownership snapshots. A vector or hash map whose elements need no cleanup also emits no cleanup helper. The matrix program previously emitted four such empty helpers."
-			<details id="release-samples">
-				<summary> 'Individual release samples, wall and child CPU time (ms)'
-				<p> 'control = 0f29b8f, candidate = c95493e, upstream = a584505. Round zero is the warm-up.'
-				<pre> readFileSync('src/content/release-pair.csv', 'utf8').trimEnd()
-			<details>
-				<summary> 'Isolating ownership analysis · 15 pairs'
-				<p> 'With just the ownership analyzer changes enabled, emitting the standard-library test suite fell from 1,847.48 to 1,801.25 ms. The compiler produced byte-identical C for every input in this comparison.'
-				<pre> readFileSync('src/content/ownership.csv', 'utf8').trimEnd()
-			<details>
-				<summary> 'Earlier i7-11700F release study · 7 pairs'
-				<p> 'At 0f29b8f the fork built the matrix program in 516.77 ms and upstream took 489.60 ms. Both programs ran in 15.65 ms. This study used GCC 16.2.1 and logical CPU 3.'
-				<pre> readFileSync('src/content/compiler-release.csv', 'utf8').trimEnd()
-			<h2 className="section" id="performance"> 'Frontend compile times'
-			<p> 'On 22 November we isolated the analyzer changes in c95493e. Each compiler used the 0f29b8f standard library. Fifteen alternating pairs used fresh processes on an Intel Core i5-10400, with both revisions taking turns at the same path. The table gives median wall times.'
-			<div className="table-wrap" html:role="region" aria-label="Median frontend wall time in milliseconds" html:tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> 'Workload'
-							<th className="num" scope="col"> '0f29b8f (ms)'
-							<th className="num" scope="col"> 'Analyzer update (ms)'
-							<th className="num" scope="col"> 'Old / new'
-					<tbody>
-						for row in frontendTimings
-							<tr>
-								<th scope="row"> row[0]
-								<td className="num"> row[1]
-								<td className="num"> row[2]
-								<td className="num"> row[3]
-			<p> 'All four C workloads emitted identical bytes across revisions. The syntax-only control took about the same time. In the separate 21 November study, skipping the backend on syntax checks and indexing line breaks improved different workloads.'
-			<p className="upstream-links">
-				<a href="/nelua/assets/core-shootout.zip"> '22 November frontend samples (ZIP)'
-				<a href="/nelua/assets/frontend-20261121/samples.csv"> '21 November startup and source-location comparison (CSV)'
-				<a href="/nelua/assets/frontend-20261121/method.txt"> '21 November method and reproduction'
 			<h2 className="section" id="features"> "What the fork adds"
 			<p className="lead">
 				"Everything below is opt-in syntax, libraries or tooling. Code written for upstream Nelua compiles unchanged. The first five are language features that fit together: variants and optionals carry \"one of these\" data, "
@@ -123,8 +98,7 @@ export def body
 						". A variant is a plain record (a "
 						<code> "uint8"
 						" tag and a C union), so it lives in arrays and other records and costs no allocation."
-					<pre>
-						<code> "require 'variant'\nlocal Token = @variant(integer, string, boolean)\nlocal t: Token = 42\nprint(t == 42, t:is(integer))   -- true  true\nt = 'end'\nprint(t:get(string))            -- end"
+					snippet('Nelua', "require 'variant'\nlocal Token = @variant(integer, string, boolean)\nlocal t: Token = 42\nprint(t == 42, t:is(integer))   -- true  true\nt = 'end'\nprint(t:get(string))            -- end")
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/fork.md#variants"> "guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/overview.md#variant"> "overview "
@@ -148,8 +122,7 @@ export def body
 						" failure into an early return. "
 						<code> "*T?"
 						" stays the size of a pointer."
-					<pre>
-						<code> "require 'optional'\nrequire 'io'\nlocal function find(k: integer): integer?\n  if k == 1 then return 10 end\n  return nil\nend\nlocal a = find(1) orelse 0          -- 10\nif local x = find(2) then print(x) end\nlocal function open_all(p: string): integer?\n  local f = io.open(p)?             -- returns empty on failure\n  return 1\nend"
+					snippet('Nelua', "require 'optional'\nrequire 'io'\nlocal function find(k: integer): integer?\n  if k == 1 then return 10 end\n  return nil\nend\nlocal a = find(1) orelse 0          -- 10\nif local x = find(2) then print(x) end\nlocal function open_all(p: string): integer?\n  local f = io.open(p)?             -- returns empty on failure\n  return 1\nend")
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/fork.md#optionals"> "guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/overview.md#optional"> "overview "
@@ -170,8 +143,7 @@ export def body
 						" a reference into the subject, which is matched in place. The whole statement is lowered at compile time to one C "
 						<code> "switch"
 						" on the tag: no runtime code, no call, no allocation."
-					<pre>
-						<code> "local Shape = @variant(integer, string)\nlocal shapes: [2]Shape = \{7, 'square'}\nmatch shapes[0] do\ncase local r: *integer then $r = $r * 2   -- writes into shapes[0]\ncase local name: string then print(name)\ncase nil then print('empty')\nend"
+					snippet('Nelua', "local Shape = @variant(integer, string)\nlocal shapes: [2]Shape = \{7, 'square'}\nmatch shapes[0] do\ncase local r: *integer then $r = $r * 2   -- writes into shapes[0]\ncase local name: string then print(name)\ncase nil then print('empty')\nend")
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/fork.md#match"> "guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/overview.md#variant"> "overview "
@@ -203,8 +175,7 @@ export def body
 						", "
 						<code> "destroy"
 						") is closed. Everything is checked at compile time and costs nothing at run time."
-					<pre>
-						<code> "local Buf <owned> = @record\{data: pointer, size: usize}\nlocal a = Buf.create(16)\nlocal c = move(a)   -- `a` is zeroed; reading it now is an error\na = Buf.create(8)   -- live again\ninspect(&amp;a)         -- lending a pointer is not a move"
+					snippet('Nelua', "local Buf <owned> = @record\{data: pointer, size: usize}\nlocal a = Buf.create(16)\nlocal c = move(a)   -- `a` is zeroed; reading it now is an error\na = Buf.create(8)   -- live again\ninspect(&amp;a)         -- lending a pointer is not a move")
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/fork.md#ownership-and-move"> "guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/overview.md#ownership"> "overview "
@@ -218,8 +189,7 @@ export def body
 						" metamethod, so the value is a plain record that works without the GC and can be returned or stored. Annotate it "
 						<code> "<byref>"
 						" to capture pointers instead and mutate the enclosing variables; such a closure must not outlive its frame."
-					<pre>
-						<code> "local function make_adder(n: integer)\n  return function(x: integer): integer return x + n end\nend\nprint(make_adder(2)(1))   -- 3\n\nlocal total = 0\nlocal function add(v: integer) <byref> total = total + v end\nadd(4) add(6)             -- total == 10"
+					snippet('Nelua', "local function make_adder(n: integer)\n  return function(x: integer): integer return x + n end\nend\nprint(make_adder(2)(1))   -- 3\n\nlocal total = 0\nlocal function add(v: integer) <byref> total = total + v end\nadd(4) add(6)             -- total == 10")
 					<p className="meta">
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/fork.md#closures"> "guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/overview.md#closures"> "overview "
@@ -238,8 +208,7 @@ export def body
 						" reads without inserting; setting "
 						<code> "nil"
 						" deletes. Growth can fail without changing existing entries."
-					<pre>
-						<code> "require 'typedluatable'\nrequire 'allocators.general'\n\nlocal Flags = @TypedLuaTable(int64, boolean, GeneralAllocator)\nlocal flags <close> = Flags.make(general_allocator)\nassert(flags:set(92, false))\nassert(flags:get(92):has() and not flags:get(92):get())\nassert(flags:set(92, nil) and flags:peek(92) == nil)"
+					snippet('Nelua', "require 'typedluatable'\nrequire 'allocators.general'\n\nlocal Flags = @TypedLuaTable(int64, boolean, GeneralAllocator)\nlocal flags <close> = Flags.make(general_allocator)\nassert(flags:set(92, false))\nassert(flags:get(92):has() and not flags:get(92):get())\nassert(flags:set(92, nil) and flags:peek(92) == nil)")
 					<p> "The typed facade mixes integer keys up to 64 bits by default so IDs that share low bits spread across buckets. You can supply your own hash; raw hashmap defaults are unchanged. Strings are borrowed, so keep their bytes alive and indexed keys unchanged."
 					<h4> "Mixed or bounded: use the tagged table"
 					<p>
@@ -251,8 +220,7 @@ export def body
 						" and string key "
 						<code> "'1'"
 						" stay distinct."
-					<pre>
-						<code> "require 'luatable'\nrequire 'allocators.general'\n\nlocal Mixed = @LuaTable(GeneralAllocator)\nlocal row <close> = Mixed.make(general_allocator)\nassert(row:set(LuaKey.integer(1), LuaValue.boolean(false)))\nassert(row:set(LuaKey.string('1'), LuaValue.integer(42)))\nassert(row:get(LuaKey.string('1')).data.i == 42)\nassert(not row:get(LuaKey.integer(1)):truthy())"
+					snippet('Nelua', "require 'luatable'\nrequire 'allocators.general'\n\nlocal Mixed = @LuaTable(GeneralAllocator)\nlocal row <close> = Mixed.make(general_allocator)\nassert(row:set(LuaKey.integer(1), LuaValue.boolean(false)))\nassert(row:set(LuaKey.string('1'), LuaValue.integer(42)))\nassert(row:get(LuaKey.string('1')).data.i == 42)\nassert(not row:get(LuaKey.integer(1)):truthy())")
 					<p>
 						"Use "
 						<code> "FixedLuaTable(N)"
@@ -272,8 +240,7 @@ export def body
 						" is evaluated at every call and never emitted to C. The sandbox keeps C semantics (integer widths, unsigned division, "
 						<code> "float32"
 						" rounding) and is bounded in steps and depth; it does not execute target memory or perform I/O."
-					<pre>
-						<code> "local function crc32_table(): [256]uint32\n  local t: [256]uint32\n  for i: uint32 = 0, 255 do\n    local c: uint32 = i\n    for _ = 1, 8 do\n      if c &amp; 1 == 1 then c = 0xEDB88320 ~ (c >> 1) else c = c >> 1 end\n    end\n    t[i] = c\n  end\n  return t\nend\nlocal CRC = comptime(crc32_table())   -- a static table in the C output\nprint(CRC[1])                         -- 1996959894"
+					snippet('Nelua', "local function crc32_table(): [256]uint32\n  local t: [256]uint32\n  for i: uint32 = 0, 255 do\n    local c: uint32 = i\n    for _ = 1, 8 do\n      if c &amp; 1 == 1 then c = 0xEDB88320 ~ (c >> 1) else c = c >> 1 end\n    end\n    t[i] = c\n  end\n  return t\nend\nlocal CRC = comptime(crc32_table())   -- a static table in the C output\nprint(CRC[1])                         -- 1996959894")
 					<p className="meta">
 						<a html:href="/nelua/compiler/comptime/"> "full guide "
 						<a html:href="https://github.com/Spaceghost/nelua/blob/master/docs/pages/comptime.md"> "compiler docs "
@@ -288,8 +255,7 @@ export def body
 						" pack; use "
 						<code> "syntax.use"
 						" to compose your own reusable packs."
-					<pre>
-						<code> "#syntax 'syntax.all'\nrequire 'string'\nrequire 'vector'\n\nlocal double = fn(x: integer) => x * 2\nlet [first, _, third] = (@[3]integer)\{10, 20, 30}\nlocal total = 0\ntimes 3 as i do total += i end\nlocal label = choose total == 6 then 'ready' else 'waiting' end\nprint($\"\{label}: \{total |> double}, \{first + third}\") -- ready: 12, 40\n\nusing squares = collect(integer; i = 1, 8 when i % 2 == 0 => i * i) do\n  print(squares[0], squares[3])                      -- 4, 64\nend"
+					snippet('Nelua', "#syntax 'syntax.all'\nrequire 'string'\nrequire 'vector'\n\nlocal double = fn(x: integer) => x * 2\nlet [first, _, third] = (@[3]integer)\{10, 20, 30}\nlocal total = 0\ntimes 3 as i do total += i end\nlocal label = choose total == 6 then 'ready' else 'waiting' end\nprint($\"\{label}: \{total |> double}, \{first + third}\") -- ready: 12, 40\n\nusing squares = collect(integer; i = 1, 8 when i % 2 == 0 => i * i) do\n  print(squares[0], squares[3])                      -- 4, 64\nend")
 					<p> "Each extension remains file-scoped and keeps normal type, ownership and lifetime checks. The full guide covers every module, evaluation rules, precedence, templates, diagnostics and the builder API, with a runnable tour."
 					<p className="meta">
 						<a html:href="/nelua/compiler/syntax-extensions/"> "full guide "
@@ -370,8 +336,7 @@ export def body
 						" emits declarations and the types they use for functions and variables marked "
 						<code> "<cexport>"
 						". Include the header from C or C++ and link the Nelua object into your application."
-					<pre>
-						<code> "nelua --print-c-header component.nelua > component.h\nnelua -B -o component.o component.nelua"
+					snippet('Shell', "nelua --print-c-header component.nelua > component.h\nnelua -B -o component.o component.nelua")
 					<p>
 						"Use the same target and compile-time options for both commands. Give exports stable C names with "
 						<code> "<cexport 'name'>"
@@ -425,8 +390,7 @@ export def body
 						". A compact C codegen profile for distributable output, and a binary cache that also hashes imported C sources so a changed header rebuilds."
 			<h2 className="section" id="install"> "Install"
 			<p className="lead"> "Nelua needs Git, a C compiler and make. The fork builds the same way upstream does."
-			<pre>
-				<code> "git clone https://github.com/Spaceghost/nelua\ncd nelua\nmake\nsudo make install   # or: make install PREFIX=$HOME/.local\nnelua --version"
+			snippet('Shell', "git clone https://github.com/Spaceghost/nelua\ncd nelua\nmake\nsudo make install   # or: make install PREFIX=$HOME/.local\nnelua --version")
 			<p className="note">
 				"Nelibc CI and the Nebox container builds pin the fork at "
 				<code> "dabbd9ef"
@@ -440,14 +404,12 @@ export def body
 				'On Linux x86-64, Nelua can use '
 				<a href="https://github.com/rysana-os/ftlc"> 'FTLC'
 				' to compile the C it generates and link a static program. With both compilers on your path, try this small example.'
-			<pre>
-				<code> "cat > hello.nelua <<'EOF'\nprint(\"Nelua and FTLC\")\nEOF\nnelua -r --cc ftlc \\\n  -o hello hello.nelua\n./hello"
+			snippet('Shell', "cat > hello.nelua <<'EOF'\nprint(\"Nelua and FTLC\")\nEOF\nnelua -r --cc ftlc \\\n  -o hello hello.nelua\n./hello")
 			<p>
 				'To use Nelibc as well, run the following in a '
 				<a href="https://github.com/Spaceghost/nelibc"> 'Nelibc checkout'
 				'. The program calls the archive’s case-insensitive comparison function. It prints zero because the two strings match when case is ignored.'
-			<pre>
-				<code> "make lib-ftlc\ncat > app.nelua <<'EOF'\nlocal function\n  nelibc_strcasecmp(\n    a: cstring, b: cstring\n  ): cint <cimport> end\n\nprint(nelibc_strcasecmp(\n  'NElibc', 'nelibc'\n))\nEOF\n\nlib=build/libnelibc-ftlc.a\nnelua -r --cc ftlc \\\n  --ldflags=\"$lib\" \\\n  -o app app.nelua\n./app"
+			snippet('Shell', "make lib-ftlc\ncat > app.nelua <<'EOF'\nlocal function\n  nelibc_strcasecmp(\n    a: cstring, b: cstring\n  ): cint <cimport> end\n\nprint(nelibc_strcasecmp(\n  'NElibc', 'nelibc'\n))\nEOF\n\nlib=build/libnelibc-ftlc.a\nnelua -r --cc ftlc \\\n  --ldflags=\"$lib\" \\\n  -o app app.nelua\n./app")
 			<p className="note">
 				'Tested on 27 December 2026 with the fork at '
 				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> '3c6ac095'
@@ -464,8 +426,7 @@ export def body
 			<div className="actions">
 				<a className="button" href="https://github.com/Spaceghost/nelua/releases/download/latest/nelua-linux-aarch64-latest.tar.xz"> 'Download for Linux ARM64'
 			<p> 'To build from source on an ARM64 Linux machine, install Git, Make, and GCC, then run these commands:'
-			<pre>
-				<code> "git clone https://github.com/Spaceghost/nelua.git\ncd nelua\nmake\n./nelua examples/helloworld.nelua"
+			snippet('Shell', "git clone https://github.com/Spaceghost/nelua.git\ncd nelua\nmake\n./nelua examples/helloworld.nelua")
 			<p>
 				'For related ARM64 tooling, see the '
 				<a href="/nelua/nelibc/#linux-arm64"> 'Nelibc runtime tests'
@@ -476,6 +437,59 @@ export def body
 				', and '
 				<a href="/nelua/neboot/#aarch64"> 'Neboot UEFI support'
 				'. Nelgop can capture a frame in AArch64 UEFI and decode the serial stream on Linux.'
+			<h2 className="section" id="release-timing"> "Release compilation and generated programs"
+			<p> "On 22 November 2026 both fork revisions and upstream used the same interpreter binary, input files and GCC 15.2.0 on logical CPU 3 of an Intel Core i5-10400. Each release build regenerates C, invokes GCC and links a new executable. Each runtime sample starts a fresh process."
+			<div className="table-wrap" html:tabindex="0">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col"> "Workload"
+							<th scope="col"> "Fork before · 0f29b8f (ms)"
+							<th scope="col"> "Fork updated · c95493e (ms)"
+							<th scope="col"> "Upstream · a584505 (ms)"
+					<tbody>
+						for row in compilerPassRows
+							<tr>
+								<th scope="row"> row[0]
+								<td className="num"> row[1]
+								<td className="num"> row[2]
+								<td className="num"> row[3]
+			<p> "Fifteen shuffled rounds followed a warm-up. The matrix build improved by 8.36 ms. The fork still took 15.32 ms longer than upstream. Every matrix executable printed the same result."
+			<p> "The updated compiler builds ownership diagnostics only on an error and reuses empty ownership snapshots. A vector or hash map whose elements need no cleanup also emits no cleanup helper. The matrix program previously emitted four such empty helpers."
+			<details id="release-samples">
+				<summary> 'Individual release samples, wall and child CPU time (ms)'
+				<p> 'control = 0f29b8f, candidate = c95493e, upstream = a584505. Round zero is the warm-up.'
+				<pre html:tabindex="0"> readFileSync('src/content/release-pair.csv', 'utf8').trimEnd()
+			<details>
+				<summary> 'Isolating ownership analysis · 15 pairs'
+				<p> 'With just the ownership analyzer changes enabled, emitting the standard-library test suite fell from 1,847.48 to 1,801.25 ms. The compiler produced byte-identical C for every input in this comparison.'
+				<pre html:tabindex="0"> readFileSync('src/content/ownership.csv', 'utf8').trimEnd()
+			<details>
+				<summary> 'Earlier i7-11700F release study · 7 pairs'
+				<p> 'At 0f29b8f the fork built the matrix program in 516.77 ms and upstream took 489.60 ms. Both programs ran in 15.65 ms. This study used GCC 16.2.1 and logical CPU 3.'
+				<pre html:tabindex="0"> readFileSync('src/content/compiler-release.csv', 'utf8').trimEnd()
+			<h2 className="section" id="performance"> 'Frontend compile times'
+			<p> 'On 22 November we isolated the analyzer changes in c95493e. Each compiler used the 0f29b8f standard library. Fifteen alternating pairs used fresh processes on an Intel Core i5-10400, with both revisions taking turns at the same path. The table gives median wall times.'
+			<div className="table-wrap" html:role="region" aria-label="Median frontend wall time in milliseconds" html:tabindex="0">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col"> 'Workload'
+							<th className="num" scope="col"> '0f29b8f (ms)'
+							<th className="num" scope="col"> 'Analyzer update (ms)'
+							<th className="num" scope="col"> 'Old / new'
+					<tbody>
+						for row in frontendTimings
+							<tr>
+								<th scope="row"> row[0]
+								<td className="num"> row[1]
+								<td className="num"> row[2]
+								<td className="num"> row[3]
+			<p> 'All four C workloads emitted identical bytes across revisions. The syntax-only control took about the same time. In the separate 21 November study, skipping the backend on syntax checks and indexing line breaks improved different workloads.'
+			<p className="upstream-links">
+				<a href="/nelua/assets/core-shootout.zip"> '22 November frontend samples (ZIP)'
+				<a href="/nelua/assets/frontend-20261121/samples.csv"> '21 November startup and source-location comparison (CSV)'
+				<a href="/nelua/assets/frontend-20261121/method.txt"> '21 November method and reproduction'
 			<h2 className="section"> "How changes are gated"
 			<dl className="kv">
 				<dt> "Specs"

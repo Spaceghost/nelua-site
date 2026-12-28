@@ -1,17 +1,37 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
+import { firmware } from '../project-results.imba'
 export const title = 'neboot · Cascadia’s UEFI boot menu · Nelua at spacegho.st'
 export const description = 'Neboot is a UEFI boot menu written in Nelua. Boot Cascadia on x86-64 or build and test the AArch64 menu and chainloader.'
 
 export def body
 	<div className="boot-lab boot-lab-neboot">
-		<section className="boot-lab-hero" aria-labelledby="boot-title">
-			<div className="boot-lab-intro">
-				<p className="boot-lab-kicker"> 'Core / UEFI'
-				<h1 id="boot-title"> 'neboot'
-				<p className="boot-lab-lead"> 'A boot menu before Linux.'
-				<p> 'A UEFI application written in Nelua. Start Cascadia with Theseus Init, choose OpenRC recovery, or launch a second EFI application from the same disk.'
-				<div className="boot-lab-actions">
-					<a className="button boot-lab-primary" href="#run"> 'Run it in QEMU'
-					<a className="boot-lab-link" href="#browser-boot"> 'See the boot proof'
+		intro({
+			name: 'neboot'
+			titleId: 'boot-title'
+			kicker: 'Core · UEFI boot menu'
+			title: 'A boot menu'
+			accent: 'before Linux.'
+			summary: 'Choose how to start Cascadia. Neboot lets you boot Linux with Theseus Init, enter OpenRC recovery or launch another EFI application on the same disk.'
+			primary: ['#run','Run in QEMU']
+			secondary: ['#browser-boot','See boot test','screen']
+		})
+		results(firmware())
+		choices('Where can I boot it?', [
+			['#ovmf','x86-64 firmware','Follow a tested path from the UEFI menu through a second EFI application to a Linux shell.']
+			['#aarch64','ARM64 firmware','Try the verified Fedora kernel handoff. The complete ARM64 Cascadia boot still needs testing.']
+			['#browser-boot','Browser prototype','Inspect the native capture and boot log. The browser version has yet to complete a verified boot.']
+		])
+		<section className="boot-lab-proof" aria-labelledby="browser-boot">
+			<div>
+				<p className="boot-lab-label"> 'Recorded test · native QEMU'
+				<h2 className="section" id="browser-boot"> 'From firmware to a shell'
+				<p> 'OVMF started neboot from an EFI disk. The menu launched the second EFI application, then booted Linux to a working Theseus/Nebox shell. The native capture is the guest’s virtual VGA output.'
+				<div className="boot-lab-notes">
+					<h3> 'Browser prototype'
+					<p> 'The browser build uses QEMU Wasm with the same EFI disk, not direct Linux boot. An end-to-end browser boot is not verified, so there is no browser launch button yet.'
+					<p className="boot-lab-source-links">
+						<a href="./browser-proof/native-serial.txt"> 'Read native serial evidence'
+						<a href="./browser-proof/provenance.txt"> 'See source pins and hashes'
 			<figure className="boot-lab-figure">
 				<div className="boot-lab-screenhead"><span> 'From the firmware'
 				<a className="boot-lab-image" href="./browser-proof/native-firmware.png" aria-label="Open the full native firmware capture">
@@ -22,18 +42,6 @@ export def body
 			<a href="#ovmf"> 'Native OVMF results'
 			<a href="#aarch64"> 'AArch64 firmware'
 			<a href="/nelua/init/"> 'Meet Theseus Init'
-		<section className="boot-lab-proof" aria-labelledby="browser-boot">
-			<div>
-				<p className="boot-lab-label"> 'Recorded test · native QEMU'
-				<h2 className="section" id="browser-boot"> 'From firmware to a shell'
-				<p> 'OVMF started neboot from an EFI disk. The menu launched the second EFI application, then booted Linux to a working Theseus/Nebox shell. The native capture above is the guest’s virtual VGA output.'
-			<div className="boot-lab-notes">
-				<h3> 'Browser prototype'
-				<p> 'The browser build uses QEMU Wasm with the same EFI disk, not direct Linux boot. An end-to-end browser boot is not verified, so there is no browser launch button yet.'
-				<p className="boot-lab-source-links">
-					<a href="./browser-proof/native-serial.txt"> 'Read native serial evidence'
-					<a href="./browser-proof/provenance.txt"> 'See source pins and hashes'
-
 		<h2 className="section" id="efi-boot-time"> 'Time through the Core boot menu'
 		<p> 'On 22 November 2026 four QEMU 10.2.2 TCG boots on an i7-11700F reached the Core menu in a median 1.35 s. Selecting the first entry took 4.00 s to reach the marker before StartImage. The median from that marker to a shell command identifying Theseus as PID 1 was 28.30 s. Each run started with fresh EFI variables and powered off successfully.'
 		<p> 'This disk was rebuilt with neboot b8c56a8, necc 7ed048c, nelinker a349c2a, the core-dev-2026.11.20 release kernel and gzip initramfs. The four handoff-to-command intervals varied substantially on this host.'
@@ -58,13 +66,13 @@ export def body
 			<code> 'NECC_SYSROOT'
 			' to the SDK directory.'
 		<p> 'Stage an x86-64 EFI-stub kernel and its matching Cascadia initramfs. Replace the example paths with your local files.'
-		<pre><code> 'make stage KERNEL=/path/to/vmlinuz INITRD=/path/to/initramfs'
+		snippet('Shell', 'make stage KERNEL=/path/to/vmlinuz INITRD=/path/to/initramfs')
 		<details>
 			<summary> 'Starting from a Cascadia ISO'
 			<p> 'With xorriso installed, this command extracts both boot files from the same verified local ISO and stages them in build/esp.'
-			<pre><code> 'make stage-iso ISO=/path/to/cascadia-native-x86_64.iso'
+			snippet('Shell', 'make stage-iso ISO=/path/to/cascadia-native-x86_64.iso')
 		<p> 'Open the serial menu. The script uses Python 3, sfdisk and mtools to prepare a temporary disk, then boots it with QEMU and x86-64 OVMF.'
-		<pre><code> 'python3 tests/smoke-ovmf.py --esp build/esp --interactive'
+		snippet('Shell', 'python3 tests/smoke-ovmf.py --esp build/esp --interactive')
 		<ul>
 			<li>
 				<kbd> '1'
@@ -98,7 +106,7 @@ export def body
 				' to select software emulation explicitly.'
 		<h2 className="section" id="verify"> 'Repeat the two-boot test'
 		<p> 'With the boot files staged, run the automated check from the same checkout. It tests the child application, repeats with the child missing, and checks PID 1 after each Linux boot. The Theseus guest also makes an HTTPS request to example.com.'
-		<pre><code> 'python3 tests/smoke-ovmf.py --esp build/esp --logs build/logs --check-internet'
+		snippet('Shell', 'python3 tests/smoke-ovmf.py --esp build/esp --logs build/logs --check-internet')
 		<p>
 			'Compare the PASS lines with the '
 			<a href="#ovmf"> 'recorded OVMF results'

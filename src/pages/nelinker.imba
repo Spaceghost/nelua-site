@@ -1,3 +1,4 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
 import { readFileSync } from 'node:fs'
 export const title = 'nelinker · Static ELF linker · Nelua at spacegho.st'
 export const description = 'Link x86-64 and AArch64 ELF objects and static archives into Linux executables, or link PE32+ UEFI applications for either architecture.'
@@ -21,24 +22,41 @@ const nelinkerPassRows = [
 	["Whole interpreter", "TinyCC", "7.02", "7.15", "5,364", "5,420"]
 ]
 
+def linkView label, caption, index
+	const row = timings[index]
+	const [outside, ms] = row[3].split(' · ')
+	return {
+		label, caption
+		rows: [['Distro build',row[2]],['Native build',row[1]],[outside,ms]]
+		note: 'Median of 23 warm rounds on an i7-11700F. Both builds use nelinker a349c2a. The third row is the fastest qualifying external linker.'
+	}
+
 export def body
 	<div className="page-content">
-		<section className="hero">
-			<p className="eyebrow"> 'Core · the linker'
-			<h1> 'nelinker'
-			<p className="tagline"> 'A static linker written in Nelua for x86-64 and AArch64 Linux executables and UEFI applications.'
-			<p className="blurb"> 'Give it object files and Unix archives. It resolves symbols, applies relocations and writes an executable. The same linker performs the final link of both itself and the necc compiler driver.'
-			<p><a href="https://github.com/Spaceghost/nelinker"> 'nelinker source on GitHub'
-			<div className="actions">
-				<a className="button" href="#archive"> 'Link an archive'
-				<a className="text-link" href="#benchmarks"> 'Compare link times'
-		<h2 className="section" id="aarch64"> 'AArch64 Linux'
-		<p> 'The AArch64 mode links fixed-address static ELF executables. In Fedora Incus under QEMU, it linked and ran a program that used separate object files, archive extraction, branches, a global offset table and relocated data.'
-		<pre><code> 'nelinker --aarch64 -o program start.o libprogram.a'
-		<p> 'Nelinker also relinked Nelibc’s freestanding AArch64 test. It ran preinit and init constructors, initialized aligned thread-local storage, and confirmed isolation in a worker thread.'
-		<p><a href="https://github.com/Spaceghost/nelinker/tree/46c05bb#aarch64-static-elf"> 'Build and test AArch64 Nelinker'
-		<p> 'With the same linker, combine --aarch64 and --efi-app to write a relocatable PE32+ EFI application.'
-		<p><a href="/nelua/neboot/#aarch64"> 'See the Nelinker-built Neboot firmware test'
+		intro({
+			name: 'nelinker'
+			kicker: 'Core · Static linker'
+			title: 'Object files in.'
+			accent: 'One binary out.'
+			summary: 'Combine object files and libraries into a Linux executable or a UEFI application. Nelinker resolves symbols and writes the final image for x86-64 or ARM64.'
+			primary: ['#archive','Link an archive']
+			secondary: ['#benchmarks','Benchmarks']
+		})
+		results({
+			title: 'Static link time'
+			date: 'Linux · 22 Nov 2026'
+			more: ['#benchmarks','All link times and sizes']
+			views: [
+				linkView('257 objects','To link 257 object files with the distro build',1)
+				linkView('Symbols','To resolve 8,192 distinct symbols with the distro build',3)
+				linkView('Archive','To link all 256 archive members with the distro build',9)
+			]
+		})
+		choices('Which output do you need?', [
+			['#archive','An x86-64 program','Start with two small assembly files. Watch the linker pull a function out of an archive and use it.']
+			['#aarch64','An ARM64 program','Use the AArch64 flag to link static Linux programs, including code with thread-local storage.']
+			['#uefi','A firmware image','Turn freestanding ELF objects into an EFI application that the firmware can relocate.']
+		])
 		<h2 className="section" id="archive"> 'Link an archive'
 		<p>
 			'Save '
@@ -48,8 +66,7 @@ export def body
 			' in the same directory. The entry point calls '
 			<code> 'answer'
 			' and passes its return value to the Linux exit syscall. With GNU binutils and nelinker on your PATH, build the two objects and put the provider in an archive.'
-		<pre>
-			<code> 'as --64 -o start.o start.s\nas --64 -o answer.o answer.s\nar rcs libanswer.a answer.o\nnelinker -t -o demo start.o libanswer.a\n./demo\necho "$?"'
+		snippet('Shell', 'as --64 -o start.o start.s\nas --64 -o answer.o answer.s\nar rcs libanswer.a answer.o\nnelinker -t -o demo start.o libanswer.a\n./demo\necho "$?"')
 		<p>
 			'The link trace includes '
 			<code> 'libanswer.a(answer.o)'
@@ -59,6 +76,8 @@ export def body
 			<code> '--end-group'
 			' around archives that depend on one another.'
 		<h2 className="section" id="inputs"> 'Supported inputs'
+		<p className="blurb"> 'Give it object files and Unix archives. It resolves symbols, applies relocations and writes an executable. The same linker performs the final link of both itself and the necc compiler driver.'
+		<p><a href="https://github.com/Spaceghost/nelinker"> 'nelinker source on GitHub'
 		<p> 'The default Linux mode produces fixed-address static executables from x86-64 ELF objects. It reads regular GNU/SysV and BSD archives, resolves strong and weak symbols, and supports static GOT entries and local-exec TLS. PIE, shared libraries, thin archives, LTO and custom linker scripts are outside the current scope.'
 		<p>
 			'For C or Nelua programs using '
@@ -66,6 +85,13 @@ export def body
 			', let '
 			<a href="/nelua/necc/#linker"> 'necc invoke nelinker'
 			'. The driver supplies the SDK libraries and their relocation conventions.'
+		<h2 className="section" id="aarch64"> 'AArch64 Linux'
+		<p> 'The AArch64 mode links fixed-address static ELF executables. In Fedora Incus under QEMU, it linked and ran a program that used separate object files, archive extraction, branches, a global offset table and relocated data.'
+		snippet('Shell', 'nelinker --aarch64 -o program start.o libprogram.a')
+		<p> 'Nelinker also relinked Nelibc’s freestanding AArch64 test. It ran preinit and init constructors, initialized aligned thread-local storage, and confirmed isolation in a worker thread.'
+		<p><a href="https://github.com/Spaceghost/nelinker/tree/46c05bb#aarch64-static-elf"> 'Build and test AArch64 Nelinker'
+		<p> 'With the same linker, combine --aarch64 and --efi-app to write a relocatable PE32+ EFI application.'
+		<p><a href="/nelua/neboot/#aarch64"> 'See the Nelinker-built Neboot firmware test'
 		<h2 className="section" id="uefi"> 'Link a PE32+ EFI application'
 		<p>
 			'With '
@@ -73,8 +99,7 @@ export def body
 			', nelinker reads freestanding x86-64 ELF objects and static archives and writes a PE32+ EFI application. The entry symbol defaults to '
 			<code> 'efi_main'
 			'. This command links the neboot menu with a preferred load address of 4 GiB.'
-		<pre>
-			<code> 'nelinker --efi-app --image-base 0x100000000 -e efi_main -o BOOTX64.EFI menu.o'
+		snippet('Shell', 'nelinker --efi-app --image-base 0x100000000 -e efi_main -o BOOTX64.EFI menu.o')
 		<p>
 			'The linker records 64-bit absolute image pointers as '
 			<code> 'DIR64'
@@ -89,7 +114,7 @@ export def body
 			<time html:datetime="2026-11-22"> '22 November 2026'
 			', the faster of two nelinker builds beat the fastest qualifying external linker in 11 of 11 workloads. Both builds used nelinker a349c2a. The native necc backend built one binary and the SDK TinyCC backend built the other.'
 		<p> 'Every median covers 23 shuffled warm rounds on logical CPU 5 of an i7-11700F. Each executable had to return 42 within one second. Across both nelinker builds and seven external linkers, 93 of 99 combinations qualified. Only SDK TinyCC and the two nelinker builds qualified on the whole-SDK allocator.'
-		<div className="table-wrap" role="region" aria-label="Median elapsed link time and executable size" html:tabindex="0">
+		<div className="table-wrap" html:role="region" aria-label="Median elapsed link time and executable size" html:tabindex="0">
 			<table>
 				<thead>
 					<tr>
@@ -115,7 +140,7 @@ export def body
 			<a href="/nelua/assets/linker-20261121/replay.tar.gz"> 'Replay the link inputs'
 		<h3 id="link-memory"> "Link time and peak resident memory"
 		<p> "On 22 November 2026 a native necc build of nelinker a349c2a linked a real SDK member and a complete Lua interpreter. Time and maximum resident set size came from separate invocations with identical inputs."
-		<div className="table-wrap">
+		<div className="table-wrap" html:tabindex="0">
 			<table>
 				<thead>
 					<tr>
@@ -138,9 +163,9 @@ export def body
 		<details id="link-samples">
 			<summary> 'Individual link times, peak memory and file sizes'
 			<p> 'SDK archive member'
-			<pre> readFileSync('src/content/linker-current.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/linker-current.csv', 'utf8').trimEnd()
 			<p> 'Whole interpreter'
-			<pre> readFileSync('src/content/linker-vm-current.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/linker-vm-current.csv', 'utf8').trimEnd()
 		<p className="upstream-links">
 			<a href="/nelua/assets/ecosystem-20261121/replay.tar.gz"> 'Replay scripts'
 		<h3> 'Creating an archive'
@@ -151,7 +176,7 @@ export def body
 		<p> 'Archive creation used 31 interleaved warm runs on one Intel Core i5-10400 core. GNU ar listed the members, nm read their index, and both nelinker and GNU ld linked a program that returned 42.'
 		<details>
 			<summary> '22 November archive creation and lookup samples'
-			<pre> readFileSync('src/content/build-archive.csv', 'utf8').trimEnd()
+			<pre html:tabindex="0"> readFileSync('src/content/build-archive.csv', 'utf8').trimEnd()
 		<p className="upstream-links">
 			<a href="/nelua/assets/build-tools-20261121/archive.csv"> '21 November archive samples (CSV)'
 			<a href="/nelua/assets/build-tools-20261121/method.txt"> 'Archive writer method'

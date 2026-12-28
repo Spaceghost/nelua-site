@@ -1,3 +1,6 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
+import { parseCatalog } from '../applet-catalog.mjs'
+import { catalogGroup } from '../project-results.imba'
 import { readFileSync } from 'node:fs'
 
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
@@ -16,68 +19,69 @@ const groups = [
 	{ range: 'U – Z', names: 'umount uname unexpand uniq unix2dos unlink uptime users usleep uuidgen vdir wc which who whoami xargs yes ypdomainname zcat' }
 ]
 
+const inventory = parseCatalog(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8'))
+
 export def body
 	<div className="nebox-guide">
-		<header className="ng-hero">
-			<div>
-				<p className="ng-crumb">
-					<a href="/nelua/#core"> 'Core'
-					<span aria-hidden="true"> ' / '
-					'Userland'
-				<h1> 'nebox'
-				<p className="ng-intro"> 'A Unix toolbox written in Nelua.'
-				<p className="ng-deck">
-					'One static x86-64 binary carries 146 executable applets, including a POSIX shell. Pass a command to '
-					<code> 'nebox'
-					' or run it through a link named after the applet.'
-				<nav className="ng-actions" aria-label="Explore Nebox">
-					<a className="button" href="#applets"> 'Browse applets'
-					<a href="#applet-coverage"> 'Check coverage'
-			<figure className="ng-terminal">
-				<figcaption>
-					<span> 'Shell session'
-					<span> 'x86-64'
-				<pre>
-					<code>
-						<span className="ng-command"> "$ nebox --list | nebox wc -l\n"
-						<span className="ng-output"> "146\n\n"
-						<span className="ng-command"> "$ nebox sh -c 'command -v cd'\n"
-						<span className="ng-output"> "cd"
-		<section className="ng-section ng-coverage" aria-labelledby="applet-coverage">
+		intro({
+			name: 'nebox'
+			kicker: 'Core · Unix tools'
+			title: 'Unix tools,'
+			accent: 'one binary.'
+			summary: 'Carry 146 commands in a single static x86‑64 executable. Use Nebox to work with text, manage files or start an interactive POSIX shell.'
+			primary: ['#applets','Browse applets']
+			secondary: ['#multicall','Benchmarks']
+		})
+		results({
+			id: 'applet-coverage'
+			title: 'Command coverage'
+			date: 'x86-64 · 14 Dec 2026'
+			more: ['/nelua/nebox/applet-coverage/','Find a command']
+			views: [
+				catalogGroup(inventory,'All names',null,'One square per upstream name across BusyBox and Toybox. The covered names include 134 executables and 22 shell builtins.')
+				catalogGroup(inventory,'Both lists','both','Command names that BusyBox and Toybox both declare. Nebox must support each required way to run a command.')
+				catalogGroup(inventory,'BusyBox only','busybox','Commands in BusyBox 1.38.0 that Toybox 0.8.15 does not list.')
+				catalogGroup(inventory,'Toybox only','toybox','Commands unique to Toybox 0.8.15 in this comparison, including shell builtins.')
+			]
+		})
+		choices('How do I use Nebox?', [
+			['#applets','Run one command','Pass a name to nebox, or create links so you can type each command directly.']
+			['/nelua/nebox/nsh/','Start a shell','Get history search and completion through nsh, included in the same binary.']
+			['#build','Build a toolbox','Compile the standalone executable and check how its commands behave.']
+		])
+		<section className="ng-section ng-how" aria-labelledby="inventory">
 			<div className="ng-section-head">
-				<h2 id="applet-coverage"> 'BusyBox and Toybox coverage'
+				<h2 id="inventory"> 'BusyBox and Toybox coverage'
 				<p className="ng-revision">
 					<time datetime="2026-12-14"> 'Verified 2026-12-14'
 					' · '
 					<code> '6b5535b'
-			<div className="ng-meter-panel">
-				<div className="ng-reading">
-					<div className="ng-number">
-						<strong> '156'
-						<span> ' / 524'
-					<p> 'upstream command names covered'
-				<div className="ng-breakdown">
-					<meter min="0" max="524" value="156" aria-label="Upstream command names covered"> '156 of 524'
-					<dl>
-						<div>
-							<dt> 'Executables'
-							<dd> '134'
-						<div>
-							<dt> 'Shell builtins'
-							<dd> '22'
-						<div>
-							<dt> 'Still missing'
-							<dd> '368'
-			<div className="ng-coverage-note">
-				<p>
-					'The catalog combines BusyBox 1.38.0 and Toybox 0.8.15. A name counts when Nebox supports each way upstream invokes it. The check reads '
-					<code> '--list'
-					' for executables and uses '
-					<code> 'command -v'
-					' inside the Nebox shell with external commands off its search path.'
-				<div className="ng-links">
-					<a href="/nelua/nebox/applet-coverage/"> 'Browse the full command table'
-					<a href="/nelua/nebox/applet-coverage.txt"> 'Plain text'
+			<div className="ng-example">
+				<div>
+					<p>
+						'The standalone binary includes 12 commands outside the upstream catalogs. Shell builtins count toward '
+						<a href="#applet-coverage"> 'command coverage'
+						' but do not appear in the list of executables.'
+					<div className="ng-coverage-note">
+						<p>
+							'The catalog combines BusyBox 1.38.0 and Toybox 0.8.15. A name counts when Nebox supports each way upstream invokes it. The check reads '
+							<code> '--list'
+							' for executables and uses '
+							<code> 'command -v'
+							' inside the Nebox shell with external commands off its search path.'
+						<div className="ng-links">
+							<a href="/nelua/nebox/applet-coverage/"> 'Browse the full command table'
+							<a href="/nelua/nebox/applet-coverage.txt"> 'Plain text'
+				<figure className="ng-terminal">
+					<figcaption>
+						<span> 'Shell session'
+						<span> 'x86-64'
+					<pre>
+						<code>
+							<span className="ng-command"> "$ nebox --list | nebox wc -l\n"
+							<span className="ng-output"> "146\n\n"
+							<span className="ng-command"> "$ nebox sh -c 'command -v cd'\n"
+							<span className="ng-output"> "cd"
 		<section className="ng-section" aria-labelledby="applets">
 			<div className="ng-section-head">
 				<h2 id="applets"> 'Standalone applets'
@@ -108,7 +112,7 @@ export def body
 			<h2 id="multicall"> 'Nebox, GNU, BusyBox, Toybox and RustBox'
 			<p> '14 December 2026 · median milliseconds per process over 20 measured rounds on one i7-9700K core. Each tool received the same input. A time appears only when its output and exit status matched the reference. Lower is faster.'
 			<p> 'Nebox led 16 of the 19 workloads. GNU led line counting and sorting, and Toybox decoded gzip fastest. In head-to-head comparisons, Nebox finished ahead of RustBox on 16 of 16 matching workloads, BusyBox on 19 of 19, Toybox on 18 of 19, and GNU on 13 of 16.'
-			<div className="table-wrap">
+			<div className="table-wrap" html:tabindex="0">
 				<table>
 					<thead>
 						<tr>
@@ -168,8 +172,7 @@ export def body
 					<div className="ng-links">
 						<a href="https://github.com/Spaceghost/nebox"> 'Nebox repository'
 						<a href="https://github.com/Spaceghost/nebox/blob/master/tests/run.sh"> 'Conformance suite'
-				<pre>
-					<code> "git clone https://github.com/Spaceghost/nelibc\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox nebox nebuild NELIBC=../nelibc\nmake -C nebox NELIBC=../nelibc test"
+				snippet('Shell', "git clone https://github.com/Spaceghost/nelibc\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox nebox nebuild NELIBC=../nelibc\nmake -C nebox NELIBC=../nelibc test")
 
 			<p>
 				'On AArch64 Linux, Make selects GCC and the standalone Nelibc archive for both Nebox and nebuild. The Fedora build was tested in an AArch64 guest, where the Nebox shell ran commands and nebuild built a target and reused it on the next run. '
@@ -183,7 +186,7 @@ export def body
 		<section className="ng-section" aria-labelledby="line-count">
 			<h2 id="line-count"> 'Counting lines in Nelibc source'
 			<p> '22 November 2026 · median elapsed milliseconds across 15 measured rounds on an i5-10400. Each process read the same 1,965,199-byte file. The line-only path now counts newline bytes directly.'
-			<div className="table-wrap">
+			<div className="table-wrap" html:tabindex="0">
 				<table>
 					<thead>
 						<tr>
@@ -215,3 +218,4 @@ export def body
 export def footerLinks
 	<div className="footer-links">
 		<a href="https://github.com/Spaceghost/nebox"> 'Spaceghost/nebox'
+		<a href="/nelua/#core"> 'Core projects'

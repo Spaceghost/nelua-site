@@ -1,12 +1,56 @@
+import { intro, results, choices, snippet } from '../project-guide.imba'
+import { shellWorkload } from '../project-results.imba'
 export const title = "nsh · the Nelua shell · spacegho.st/nelua"
 export const description = "nsh is nebox's interactive POSIX shell, written in Nelua on nelibc: a line editor with history search and completion, error recovery, and the full POSIX command language checked against dash, in one static binary with no host libc."
 
 export def body
 	<div className="page-content">
-		<section className="hero">
-			<p className="eyebrow"> "nebox · the shell"
-			<h1> "nsh"
-			<p className="tagline"> "A POSIX shell to live in, written in Nelua all the way down to the C library."
+		intro({
+			name: 'nsh'
+			kicker: 'Core · Nebox shell'
+			title: 'A POSIX shell'
+			accent: 'with history.'
+			summary: 'Run scripts, search command history and edit a line with vi keys. The nsh shell ships inside Nebox and runs without a system C library.'
+			primary: ['#session','See a session']
+			secondary: ['#install','Install nsh','screen']
+		})
+		results({
+			title: 'Shell timings'
+			date: 'Linux · 14 Dec 2026'
+			more: ['#shell-loops','All shell results']
+			views: [
+				shellWorkload('counter','Counter','For nsh to count to 2,000','Four of eleven shells on an i7-9700K. Bars show median time for the same loop. Lower is faster.')
+				shellWorkload('catalog','Catalog','For nsh to process the short command catalog','Four of ten shells that printed the expected total on the i7-9700K. Lower is faster.')
+			]
+		})
+		choices('What can I do at the prompt?', [
+			['#session','Recall a command','Follow an example that reuses an earlier command and edits it before running it again.']
+			['#keys','Edit with shortcuts','Navigate a line, complete a path or search your history without reaching for a mouse.']
+			['#install','Set up your shell','Build the static applet, choose your startup file and switch between vi and Emacs editing.']
+		])
+		<div className="page-details">
+			<h2 className="section" id="session"> 'Reuse a command'
+			<p> 'Press the Up arrow to recall the previous command. Press Backspace twice, type 24 and press Enter to run the edited line.'
+			<figure className="shell-example" aria-labelledby="shell-title">
+				<figcaption>
+					<span id="shell-title"> 'nsh · Example session'
+					<button type="button" id="replay" html:hidden="" aria-controls="screen"> 'Replay'
+				<div id="screen">
+					<p>
+						<span> '$ '
+						'echo 42'
+						<kbd> 'Enter'
+					<p> '42'
+					<p>
+						<kbd> '↑'
+						<kbd> 'Backspace × 2'
+						'Type 24'
+					<p>
+						<span> '$ '
+						'echo 24'
+						<kbd> 'Enter'
+					<p> '24'
+			<h2 className="section"> 'How nsh fits into Nebox'
 			<p className="blurb">
 				<code> "nsh"
 				" is the interactive side of "
@@ -29,45 +73,11 @@ export def body
 					" pseudo-terminal sessions"
 				<span>
 					<strong> "1,788,432 bytes"
-					" for all 89 applets"
+					" for all 89 applets in this November build"
 				<span>
 					<strong> "nm -u"
 					" empty"
 				<span> "recorded 2026-11-07"
-		<div className="page-details">
-			<h2 className="section" id="shell-loops"> "A 2,000-iteration shell loop"
-			<p> "On 14 December 2026, nsh counted to 2,000 in 2.344 ms, down from 9.31 ms on the previous build. It had the lowest median of eleven shells. Dash took 3.239 ms, BusyBox ash 3.352 ms, GNU Bash 7.388 ms, Toybox sh 22.798 ms and RustBox sh 43.316 ms. Each process started fresh, ran the script and printed its answer."
-			<p> "The shorter catalog also exercises case patterns, variable lengths and arithmetic. Ten shells printed the expected total of 336. The nsh median was 0.790 ms, BusyBox ash 0.847 ms and GNU Bash 1.708 ms. RustBox exited on the catalog script."
-			<p> "Both builds used the same compiler and libc on one pinned i7-9700K core. The shell now reuses parsed assignment boundaries and expands common quoted variables and arithmetic assignments without building temporary field buffers."
-			<p className="upstream-links">
-				<a href="/nelua/shootouts/#nsh-counter"> "All eleven counter timings"
-				<a href="/nelua/shootouts/#nsh-catalog"> "Catalog timings"
-				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-counter/samples.csv"> "Counter before the change (CSV)"
-				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-catalog/samples.csv"> "Catalog before the change (CSV)"
-				<a href="https://github.com/evaitl/rustbox/issues/4"> "RustBox catalog issue"
-			<h2 className="section" id="shell-time"> "Shell startup and catalog processing"
-			<p> "On 22 November 2026 a fresh Nebox shell printed 42 in 0.36 ms versus 0.52 ms for Debian dash. Reading the 439-line BusyBox applet catalog with shell builtins and counting its five sha-prefixed names took 8.83 ms versus 4.46 ms. Both figures are medians of 12 interleaved rounds on the same i5-10400."
-			<p className="upstream-links">
-				<a href="/nelua/assets/core-shootout.zip"> "Individual timings (ZIP)"
-				<a href="/nelua/assets/ecosystem-20261121/shell.py"> "Replay script"
-				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> "21 November quartiles and ranges"
-			<h2 className="section" id="session"> "A session"
-			<p className="lead">
-				"A replay of a real "
-				<code> "nsh"
-				" session, recorded on a pseudo-terminal from the build that the tests ran on (only the home directory's path is shortened to "
-				<code> "/home/demo"
-				"). Keys pressed are shown as chips."
-			<div className="term" html:role="region" html:aria-label="Replay of an nsh session">
-				<div className="term-bar">
-					<span className="dot">
-					<span className="dot">
-					<span className="dot">
-					<span className="title"> "nsh — /home/demo"
-					<button html:type="button" html:id="replay"> "Replay"
-				<pre className="term-body" html:id="screen" html:aria-live="off">
-			<noscript>
-				<p className="note"> "The replay needs JavaScript; the transcript is below."
 			<h2 className="section"> "What it does"
 			<div className="grid">
 				<article className="card card-core">
@@ -176,8 +186,7 @@ export def body
 				<code> "ulimit -a"
 				" to see all limits. Changes apply to the current shell and its children."
 			<h2 className="section" id="install"> "Install"
-			<pre>
-				<code> "git clone https://github.com/Spaceghost/nelibc\nmake -C nelibc lib-standalone-zig\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox NELIBC=../nelibc           # build/nebox, one static binary\nln -s \"$PWD/nebox/build/nebox\" ~/.local/bin/nsh\nnsh"
+			snippet('Shell', "git clone https://github.com/Spaceghost/nelibc\nmake -C nelibc lib-standalone-zig\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox NELIBC=../nelibc           # build/nebox, one static binary\nln -s \"$PWD/nebox/build/nebox\" ~/.local/bin/nsh\nnsh")
 			<p className="note">
 				"Configuration goes in "
 				<code> "~/.config/nsh/rc"
@@ -204,6 +213,22 @@ export def body
 					" enables vi editing. Press Escape for command mode. Move, recall history, delete, change, yank, put or undo. "
 					<code> "set -o emacs"
 					" restores Emacs keys."
+			<h2 className="section" id="shell-loops"> "A 2,000-iteration shell loop"
+			<p> "On 14 December 2026, nsh counted to 2,000 in 2.344 ms, down from 9.31 ms on the previous build. It had the lowest median of eleven shells. Dash took 3.239 ms, BusyBox ash 3.352 ms, GNU Bash 7.388 ms, Toybox sh 22.798 ms and RustBox sh 43.316 ms. Each process started fresh, ran the script and printed its answer."
+			<p> "The shorter catalog also exercises case patterns, variable lengths and arithmetic. Ten shells printed the expected total of 336. The nsh median was 0.790 ms, BusyBox ash 0.847 ms and GNU Bash 1.708 ms. RustBox exited on the catalog script."
+			<p> "Both builds used the same compiler and libc on one pinned i7-9700K core. The shell now reuses parsed assignment boundaries and expands common quoted variables and arithmetic assignments without building temporary field buffers."
+			<p className="upstream-links">
+				<a href="/nelua/shootouts/#nsh-counter"> "All eleven counter timings"
+				<a href="/nelua/shootouts/#nsh-catalog"> "Catalog timings"
+				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-counter/samples.csv"> "Counter before the change (CSV)"
+				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-catalog/samples.csv"> "Catalog before the change (CSV)"
+				<a href="https://github.com/evaitl/rustbox/issues/4"> "RustBox catalog issue"
+			<h2 className="section" id="shell-time"> "Shell startup and catalog processing"
+			<p> "On 22 November 2026 a fresh Nebox shell printed 42 in 0.36 ms versus 0.52 ms for Debian dash. Reading the 439-line BusyBox applet catalog with shell builtins and counting its five sha-prefixed names took 8.83 ms versus 4.46 ms. Both figures are medians of 12 interleaved rounds on the same i5-10400."
+			<p className="upstream-links">
+				<a href="/nelua/assets/core-shootout.zip"> "Individual timings (ZIP)"
+				<a href="/nelua/assets/ecosystem-20261121/shell.py"> "Replay script"
+				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> "21 November quartiles and ranges"
 			<div className="actions">
 				<a className="button" html:href="https://github.com/Spaceghost/nebox/tree/master/src/nebox/sh"> "Shell source"
 				" "

@@ -1,3 +1,4 @@
+import { chapter } from '../project-guide.imba'
 import { parseCatalog } from '../applet-catalog.mjs'
 
 export const title = 'Nebox applet coverage · Nelua'
@@ -9,10 +10,14 @@ def cell value
 export def body source
 	const catalog = parseCatalog(source)
 	<article className="coverage-page">
-		<header className="coverage-heading">
-			<a href="/nelua/nebox/"> '← Nebox'
-			<h1> 'Applet coverage'
-			<p> "Every command name in BusyBox {catalog.busyboxVersion} or Toybox {catalog.toyboxVersion}, including aliases and optional applets."
+		chapter({
+			name: 'nebox'
+			back: ['/nelua/nebox/','Nebox']
+			title: 'Which commands'
+			accent: 'are available?'
+			summary: "Check every command name declared by BusyBox {catalog.busyboxVersion} or Toybox {catalog.toyboxVersion}, including aliases and optional applets."
+		})
+		<div className="coverage-heading">
 			<dl className="coverage-totals">
 				for item in catalog.totals
 					<div>

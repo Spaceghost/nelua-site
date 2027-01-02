@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 
 const stamp = '20270102'
 export const base = "/nelua/assets/comparison-{stamp}-locales/"
-export const formatBase = "/nelua/assets/comparison-{stamp}/"
+# The before/after formatting experiment keeps its own source pair and date.
+export const formatBase = '/nelua/assets/comparison-20270102/'
 const current = JSON.parse(readFileSync('public/nelua/assets/nelibc-current.json', 'utf8'))
 assert.match(current.directory, /^nelibc-[a-f0-9]{7,40}$/)
 export const ftlcBase = "/nelua/assets/{current.directory}/"
@@ -56,6 +57,7 @@ export const formatMeta = manifest(formatBase)
 export const ftlc = manifest(ftlcBase)
 export const date = meta.date_utc.slice(0,10)
 assert.equal(date.replaceAll('-', ''), stamp)
+assert.equal(formatBase, "/nelua/assets/comparison-{formatMeta.date_utc.slice(0,10).replaceAll('-', '')}/")
 export const timingDate = ftlc.date_utc.slice(0,10)
 assert.ok(ftlc.source_base.startsWith(current.directory.slice(7)))
 const formatDate = do(value) new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })

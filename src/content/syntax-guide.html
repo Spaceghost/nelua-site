@@ -430,7 +430,7 @@ try CUDA on a parallel workload.</p>
 </tr>
 <tr>
 <td>Use a Bend library</td>
-<td><a href="#use-bend-libraries-from-nelua">Local modules and BendHub packages</a></td>
+<td><a href="#use-bend-libraries-from-nelua">Local modules</a> or <a href="#sha-256-from-bendhub">SHA-256 from BendHub</a></td>
 <td>CPU</td>
 </tr>
 <tr>
@@ -575,7 +575,7 @@ print(answer)
 <p>From the compiler checkout, run <code>./nelua --cc clang local_library.nelua</code>.
 The program prints <code>42</code>. If you move both files into a subdirectory, change
 the path on the command line. The import stays relative to the Nelua file.</p>
-<h4 class="section" id="import-a-package-from-bendhub">Import a package from BendHub</h4>
+<h4 class="section" id="sha-256-from-bendhub">SHA-256 from BendHub</h4>
 <p>Save this example as <code>library.nelua</code>. It uses the SHA-256 module from
 <code>bend-collections</code> version <code>1.0.0.0</code>. The <code>bytes</code> parameter preserves the
 exact contents of the Nelua string, including zero bytes. The wrapper

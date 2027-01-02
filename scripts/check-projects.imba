@@ -26,6 +26,9 @@ for prefix in ['','nelua/']
 			const code = block.split('</pre>')[0].match(/<code[^>]*>([^<]+)<\/code>$/)
 			assert.ok(code, "Code is empty or contains markup in {file}")
 		if name == 'compiler/bend2'
+			assert.ok(ids.includes('laws') and ids.includes('proof-comparison'), file)
+			for part in ['handwritten.nelua','main.nelua','LAWS.nelua','PROOF.nelua']
+				assert.ok(html.includes('<span>' + part + '</span>'), "Missing {part} in {file}")
 			for key in ['twice','sha','ecdsa']
 				const options = Array.from(html.matchAll(/<input [^>]*class="project-radio"[^>]*>/g)).filter(do(m) m[0].includes('name="' + key + '"'))
 				assert.equal(options.length, 2, "Missing {key} example in {file}")

@@ -92,3 +92,61 @@ assert(sum_squares(4) == 14)
 local result = sum_squares(4096)
 assert(result == 1423267840)
 print(result)`;
+
+export const handwritten = `#syntax 'syntax.bend2'
+
+bend2 (choose(boolean, uint32, uint32):
+       uint32) verify [=[
+import Base
+
+def choose(flag: Bool, x: U32, y: U32) -> U32:
+  match flag:
+    case True{}:
+      x
+    case False{}:
+      y
+
+law same_choice:
+  for +flag: Bool
+  for +x: U32
+  {choose(flag, x, x) == x : U32}
+
+def same_choice(flag, x):
+  match flag:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+]=]
+
+assert(choose(false, 3, 7) == 7)
+print(choose(true, 42, 42))`;
+
+export const verified = `#syntax 'syntax.bend2'
+
+bend2 nelua (choose) verify do
+  local function choose(flag: boolean,
+      x: uint32, y: uint32): uint32
+    if flag then
+      return x
+    else
+      return y
+    end
+  end
+end
+
+assert(choose(false, 3, 7) == 7)
+print(choose(true, 42, 42))`;
+
+export const laws = `local function same_choice(
+    flag: boolean, x: uint32): boolean
+  return choose(flag, x, x) == x
+end`;
+
+export const proof = `local function same_choice(flag, x)
+  if flag then
+    return refl()
+  else
+    return refl()
+  end
+end`;

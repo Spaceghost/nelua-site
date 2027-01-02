@@ -79,6 +79,7 @@ export def body
 			<p className="small muted">
 				'Use the fork’s C backend on Linux with the Bend version required by your checkout (2.0.40 at 3c6ac095). For GPU dispatch, build with Clang 19 or newer and CUDA 12 or 13 headers. Automatic mode falls back to CPU when CUDA is unavailable. The sum wraps at 32 bits.'
 			<p className="meta">
+				<a href="/nelua/compiler/bend2/#laws"> 'Check laws and proofs'
 				<a href="/nelua/compiler/bend2/#imports"> 'Import SHA-256 and ECDSA P-256'
 				<a href="/nelua/compiler/bend2/#dispatch"> 'Force CPU or GPU'
 				<a href="https://github.com/Spaceghost/nelua/tree/master/examples/bend2"> 'Example programs'

@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const stamp = '20270102'
-export const base = "/nelua/assets/comparison-{stamp}/"
+export const base = "/nelua/assets/comparison-{stamp}-locales/"
+export const formatBase = "/nelua/assets/comparison-{stamp}/"
 const current = JSON.parse(readFileSync('public/nelua/assets/nelibc-current.json', 'utf8'))
 assert.match(current.directory, /^nelibc-[a-f0-9]{7,40}$/)
 export const ftlcBase = "/nelua/assets/{current.directory}/"
@@ -32,12 +33,17 @@ export def outcome row
 	return 'slower' if row.ratio_max < 1
 	'overlap'
 
-def manifest path
+def manifest path, census = false
 	const data = read(path + 'manifest.json')
 	assert.ok(Number.isFinite(Date.parse(data.date_utc)))
 	assert.match(data.source_base, /^[a-f0-9]{40}$/)
 	assert.equal(data.cpu, 0)
-	for name in ['summary.json', 'summary.csv', 'raw.csv', 'checks.json', 'coverage.json', 'conformance.json', 'deltas.json']
+	const required = ['checks.json', 'coverage.json', 'conformance.json', 'deltas.json']
+	if census
+		required.push('standalone.json', 'fedora.json', 'monetary-bak.csv', 'monetary-fedora.csv')
+	else
+		required.push('summary.json', 'summary.csv', 'raw.csv')
+	for name in required
 		assert.ok(data.files_sha256[name], "No digest for {path}{name}")
 	for name in Object.keys(data.files_sha256)
 		assert.match(name, /^[a-z0-9-]+[.](json|csv)$/)
@@ -45,7 +51,8 @@ def manifest path
 		assert.equal(digest, data.files_sha256[name], "Data changed in {path}{name}")
 	data
 
-export const meta = manifest(base)
+export const meta = manifest(base, true)
+export const formatMeta = manifest(formatBase)
 export const ftlc = manifest(ftlcBase)
 export const date = meta.date_utc.slice(0,10)
 assert.equal(date.replaceAll('-', ''), stamp)
@@ -53,10 +60,11 @@ export const timingDate = ftlc.date_utc.slice(0,10)
 assert.ok(ftlc.source_base.startsWith(current.directory.slice(7)))
 const formatDate = do(value) new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 export const when = formatDate(meta.date_utc)
+export const formatWhen = formatDate(formatMeta.date_utc)
 export const timingWhen = formatDate(ftlc.date_utc)
 export const commit = meta.source_commit
 export const machine = (ftlc.host_label || 'bak') + ' · ' + ftlc.cpu_model.replaceAll('(R)', '').replaceAll('(TM)', '').split(' CPU @')[0] + ' · CPU ' + ftlc.cpu
-export const pairs = meta.pairs
+export const pairs = ftlc.pairs
 export const coverage = read(base + 'coverage.json')
 export const corpus = read(base + 'conformance.json')
 export const changes = read(base + 'deltas.json')
@@ -75,7 +83,7 @@ assert.equal(commit, meta.source_base)
 assert.equal(commit, explorer.source_commit)
 assert.equal(date, explorer.generated)
 assert.equal(explorer.comparison, base + 'coverage.json')
-assert.equal(ftlc.pairs, pairs)
+assert.ok(Number.isInteger(pairs) and pairs > 0)
 assert.match(ftlc.benchmark_sha256, /^[a-f0-9]{64}$/)
 export const paired = ftlc.other
 const version = /^ftlc ([0-9.]+) /.exec(ftlc.compiler_versions.ftlc)
@@ -87,11 +95,20 @@ for key in ['source_base', 'benchmark_sha256', 'pairs', 'cpu', 'cpu_model']
 for name in ['other-summary.json', 'other-summary.csv', 'other-raw.csv', 'other-checks.json']
 	assert.ok(ftlc.files_sha256[name])
 assert.equal(ftlc.nelua_commit, meta.nelua_commit)
-assert.equal(ftlc.reference_sha256, meta.reference_sha256)
+# The timing pointer can advance independently of the static census.
+for snapshot in [ftlc, meta]
+	assert.match(snapshot.reference_sha256, /^[a-f0-9]{64}$/)
+if ftlc.source_base == commit
+	assert.equal(ftlc.reference_sha256, meta.reference_sha256)
 assert.equal(meta.explorer_sha256, createHash('sha256').update(file('/nelua/assets/nelibc-coverage-profiles.json')).digest('hex'))
-assert.ok(meta.files_sha256['standalone.json'] and meta.files_sha256['format-15.csv'])
-assert.equal(meta.format_comparison.after, commit)
-assert.equal(meta.format_comparison.cpu, meta.cpu)
+assert.ok(formatMeta.files_sha256['format-15.csv'])
+assert.equal(formatMeta.format_comparison.after, formatMeta.source_commit)
+assert.equal(formatMeta.format_comparison.cpu, formatMeta.cpu)
+assert.equal(formatMeta.explorer_sha256, createHash('sha256').update(file(formatBase + 'explorer.json')).digest('hex'))
+assert.match(meta.standalone_commit, /^[a-f0-9]{40}$/)
+assert.equal(meta.monetary.source_commit, meta.standalone_commit)
+assert.ok(Number.isInteger(meta.monetary.samples) and meta.monetary.samples > 0)
+assert.deepEqual(meta.monetary.hosts.map(do(host) host.id), ['fedora','bak'])
 assert.equal(meta.libc_test_commit, corpus.libc_test_commit)
 assert.equal(ftlc.libc_test_commit, corpus.libc_test_commit)
 assert.ok(checks > 0 and planned > 0)
@@ -210,17 +227,19 @@ assert.equal(oldNames.size + added.length, profiles[0].owned)
 export const previousMissing = total - oldNames.size
 
 # Only plain identifiers and integers occur in the profile shootout CSV.
-export def sampleMedians path, samples
+export def sampleMedians path, samples, expectedCpu = meta.cpu
 	const lines = file(path).trim().split(/\r?\n/)
 	assert.equal(lines.shift(), 'case,profile,cpu,sample,calls,elapsed_ns,checksum')
 	const timings = new Map
 	const checks = new Map
 	for line in lines
-		const [name, id, cpu, sample, calls, elapsed, checksum] = line.split(',')
+		const fields = line.split(',')
+		assert.equal(fields.length, 7)
+		const [name, id, cpu, sample, calls, elapsed, checksum] = fields
 		const key = name + '/' + id
 		const value = Number(elapsed) / Number(calls)
 		const index = Number(sample)
-		assert.ok(cpu == String(meta.cpu) and Number.isFinite(value) and value > 0 and Number(calls) > 0)
+		assert.ok(cpu == String(expectedCpu) and Number.isFinite(value) and value > 0 and Number(calls) > 0)
 		assert.ok(Number.isInteger(index) and index >= 1 and index <= samples and checksum)
 		const expected = calls + '/' + checksum
 		checks.set(name, expected) unless checks.has(name)
@@ -238,12 +257,7 @@ export def sampleMedians path, samples
 
 # These test programs use only the standalone headers and archive. Keep
 # their pass counts separate from the matched hybrid runtime pairs.
-const standaloneChecks = read(base + 'standalone.json')
-assert.equal(standaloneChecks.source_commit, commit)
-assert.equal(standaloneChecks.date, date)
-assert.equal(standaloneChecks.libc_test_commit, corpus.libc_test_commit)
-export const standalone = ['gcc','zig'].map(do(id)
-	const result = standaloneChecks.profiles[id]
+def standaloneResult result, id
 	const score = do(suite)
 		const names = Object.keys(suite)
 		const issues = names.filter(do(name) suite[name] != 'pass').map(do(name) {name, status: suite[name]})
@@ -253,6 +267,23 @@ export const standalone = ['gcc','zig'].map(do(id)
 	assert.equal(runtime.total, planned)
 	assert.equal(api.total, 78)
 	assert.ok(Number.isInteger(result.headers) and result.headers > 0)
-	{ id, label: id == 'gcc' ? 'GCC' : 'Zig', headers: result.headers, runtime, api })
-assert.deepEqual(standalone[0].runtime, standalone[1].runtime)
-assert.equal(standalone[0].headers, standalone[1].headers)
+	{ id, label: id == 'gcc' ? 'GCC' : 'Zig', headers: result.headers, runtime, api }
+
+def standaloneHost host, filename
+	const data = read(base + filename)
+	assert.equal(data.host, host)
+	assert.equal(data.source_commit, meta.standalone_commit)
+	assert.equal(data.date, date)
+	assert.equal(data.libc_test_commit, corpus.libc_test_commit)
+	const results = ['gcc','zig'].map(do(id) standaloneResult(data.profiles[id], id))
+	assert.deepEqual(results[0].runtime, results[1].runtime)
+	assert.equal(results[0].headers, results[1].headers)
+	results
+
+export const standalone = standaloneHost('bak', 'standalone.json')
+export const fedora = standaloneHost('fedora', 'fedora.json')
+for compiler, i in standalone
+	assert.equal(fedora[i].headers, compiler.headers)
+	assert.deepEqual(fedora[i].api, compiler.api)
+	const failing = do(result) result.runtime.issues.map(do(issue) issue.name)
+	assert.deepEqual(failing(fedora[i]).sort(), [...failing(compiler), 'regression/statvfs'].sort())

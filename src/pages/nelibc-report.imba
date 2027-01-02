@@ -156,9 +156,10 @@ export def availability
 export def standaloneTests
 	const common = run.standalone[0]
 	const tests = common.runtime
+	const fedora = run.fedora[0].runtime
 	const crashes = tests.issues.filter(do(item) item.status == 'crash').length
 	<div id="standalone-tests">
-		<p className="chart-label"> "Standalone Linux x86-64 · {run.when}"
+		<p className="chart-label"> "Standalone Linux x86-64 · bak · {run.when}"
 		<div className="test-rows panel">
 			<article className="test-pair">
 				<h3> 'Runtime tests'
@@ -178,6 +179,10 @@ export def standaloneTests
 						track(compiler.api.passed,compiler.api.total,'owned')
 						<b> "{compiler.api.passed} / {compiler.api.total}"
 				<p> 'Can a C program use the types, constants and declarations it expects?'
+		<p className="chart-note">
+			"On Fedora 44 both compilers passed {fedora.passed} of {fedora.total} runtime tests. The extra failure, "
+			<code> 'regression/statvfs'
+			', expects a nonzero file count. On this Btrfs root, glibc and Nelibc both reported zero. The API and header results matched bak.'
 		<details>
 			<summary> 'Which standalone tests still fail?'
 			<p> "Of the {tests.issues.length} dynamic loading tests, {crashes} crashed and {tests.issues.length - crashes} returned a failure in each build."
@@ -198,7 +203,10 @@ export def standaloneTests
 				'The two compilers test the same interfaces. Zig also rejects a switch on a Boolean in the '
 				<code> 'iso646'
 				' test.'
-			<a href=(run.base + 'standalone.json')> 'Download all standalone outcomes (JSON)'
+			<p className="upstream-links">
+				<a href=(run.base + 'standalone.json')> 'bak outcomes (JSON)'
+				<a href=(run.base + 'fedora.json')> 'Fedora outcomes (JSON)'
+				<a href="https://github.com/Spaceghost/nelibc/commit/{run.meta.standalone_commit}"> "Runtime {run.meta.standalone_commit.slice(0,7)}"
 
 export def conformance
 	<section className="chapter" id="conformance">
@@ -440,20 +448,22 @@ const files = [
 	['other-raw.csv', 'Raw paired runs', run.ftlcBase]
 	['other-checks.json', 'Program checks', run.ftlcBase]
 	['conformance.json', 'Hybrid libc-test cases']
-	['standalone.json', 'Standalone tests']
+	['standalone.json', 'Standalone · bak']
+	['fedora.json', 'Standalone · Fedora']
 	['deltas.json', 'Changes in pass status']
 	['coverage.json', 'Export census']
 	['manifest.json', 'Timing manifest', run.ftlcBase]
 	['reproduce.md', 'Reproduce timings', run.ftlcBase]
 	['manifest.json', 'Coverage manifest']
 	['reproduce.md', 'Reproduce coverage tests']
+	['manifest.json', 'Earlier message timings', run.formatBase]
 ]
 
 export def evidence
 	<div>
 		<p className="chapter-label"> 'Evidence'
 		<h2> 'Download the data'
-		<p className="lead"> "The runtime comparison ran on {run.timingDate} UTC on {run.machine}. Timing, compiler and FTLC results use Nelibc {run.paired.source_base.slice(0,7)}. Other coverage and conformance results use {run.commit.slice(0,7)} from {run.when}."
+		<p className="lead"> "Runtime pairs, compiler builds and FTLC use Nelibc {run.paired.source_base.slice(0,7)} from {run.timingWhen}. The {run.when} coverage scan and paired tests use {run.commit.slice(0,7)}. Standalone tests and price timings use {run.meta.standalone_commit.slice(0,7)} on Fedora and bak."
 		<p className="upstream-links">
 			<a href="https://github.com/Spaceghost/nelibc/tree/{run.commit}/benchmarks/comparison"> "Coverage {run.commit.slice(0,8)}"
 			<a href="https://github.com/Spaceghost/nelibc/tree/{run.paired.source_base}/benchmarks/comparison"> "Timings {run.paired.source_base.slice(0,8)}"

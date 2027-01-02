@@ -6,7 +6,7 @@ import * as run from '../nelibc-data.imba'
 export const title = "nelibc · A C library written in Nelua"
 export const description = "Build Linux programs with Nelibc for x86-64, AArch64 or ARMv7-A. Compare compiler build times, C API coverage and runtime results with FTLC, glibc, musl and Cosmopolitan."
 
-const tested = recent.source
+const tested = 'https://github.com/Spaceghost/nelibc/blob/4cea1be5f9d1d01b82de9bf2b534563d31cf0252'
 const gate = recent.gate
 const quickstart = recent.guide
 const standaloneReport = 'https://github.com/Spaceghost/nelibc/blob/bd50cd8ea92f3a560065ea6f0fc795bfb7307ff9/benchmarks/results/2026-12-27-bak/README.md'
@@ -262,6 +262,13 @@ export def body report
 							' and '
 							<code> 'ns_parserr'
 							'. The records refer to the original packet. Keep that buffer alive until you finish reading them.'
+						<dt> <a href="#receipt"> 'Prices and translations'
+						<dd>
+							'Use '
+							<code> 'strfmon_l'
+							' to format an amount and '
+							<code> 'catgets'
+							' to translate a message. Select the language per thread.'
 						<dt> <a href=(quickstart + '#run-a-child-on-a-pseudo-terminal')> 'Terminal sessions'
 						<dd>
 							<code> 'forkpty'
@@ -296,13 +303,13 @@ export def body report
 				<details id="linux-arm64" className="arm64-results">
 					<summary>
 						<span> 'Linux AArch64'
-						<span> 'Static archive · 24 checks under QEMU'
+						<span> 'Static archive · 26 checks under QEMU'
 					<p className="lead"> 'GCC builds a static archive with AArch64 startup code and Linux system calls. Nebox and nebuild both link against it.'
 					<pre html:tabindex="0" html:role="region" aria-label="AArch64 archive command"><code> 'make lib-standalone-aarch64-gcc'
 					<p>
 						'The '
 						<a href=(gate + '#arm-targets')> '2 January 2027 QEMU run'
-						' passed 24 targets, including startup, C11 threads, signal delivery, message catalogs, system logging, UTF-8 formatting and binary128 I/O. This run used user-mode emulation on x86-64.'
+						' passed 26 targets, including startup, C11 threads, signals, message catalogs, language selection, currency formatting and binary128 I/O. This run used user-mode emulation on x86-64.'
 					<dl className="arm64-measurements">
 						<div>
 							<dt> 'Binary64 remainder operations'
@@ -345,7 +352,7 @@ export def body report
 			<p className="micro">
 				<a href=gate> '2 Jan 2027 · standalone Linux x86-64 · test report ↗'
 			<details>
-				<summary> 'Compiler, Bend, runtime and CI checks'
+				<summary> 'Compiler, host runtime and CI checks'
 				<p className="lead">
 					'On 2 January 2027 the build on bak used '
 					<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> 'Spaceghost’s Nelua fork at 3c6ac095'
@@ -356,10 +363,10 @@ export def body report
 					<dt> 'Compiler on Nelibc'
 					<dd>
 						'The Lua interpreter linked against standalone Zig with no undefined symbols. It ran the Nelua compiler, which built a fresh standalone archive and passed the standalone smoke test. '
-						<a href=(gate + '#nelua-bootstrap')> 'Compiler and interpreter checks'
+						<a href=(tested + '/docs/integration-gate-20270102.md#nelua-bootstrap')> 'Compiler and interpreter checks'
 					<dt> 'Host profile'
 					<dd>
-						'Bend’s unmodified runtime ran its hello program and worker pool. The pool returned 65,536 with three worker lanes. The generated C snapshots matched all 1,842 global symbol names and kinds in the GCC and Zig host archives.'
+						'The host supplies memory, a console and a clock through callbacks. GCC and Zig rebuilt the library from generated C. The snapshots matched all 1,842 global symbol names and kinds in the corresponding host archives.'
 					<dt> 'Hybrid checks'
 					<dd>
 						'The GCC and Zig targets recorded 28 and 32 expected failure entries respectively. Those lists include API build failures. The '
@@ -368,7 +375,7 @@ export def body report
 				<p className="note"> 'The spawn RESETIDS check skipped an unavailable user namespace mapping. QEMU returned ENOSYS for epoll_pwait2, so the AArch64 run could only check the error path.'
 				<p className="upstream-links">
 					<a href=gate> 'Commands, revisions and limitations'
-					<a href="https://github.com/Spaceghost/nelibc/actions/runs/53272659842"> 'Fedora CI at 48e9117'
+					<a href="https://github.com/Spaceghost/nelibc/actions/workflows/host.yml"> 'Fedora CI runs'
 					<a href=(tested + '/docs/libc-test.md')> 'How libc-test runs'
 		<section className="chapter" id="evidence">
 			charts.evidence()

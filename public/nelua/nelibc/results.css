@@ -271,7 +271,113 @@
 
 .lib-guide .change-list a {	font-weight: 600;}
 
-.lib-guide .demo-output code span {	color: #83efe7;}
+.lib-guide .receipt-picker label {	flex: 1 1 auto;
+	padding: 9px 5px;}
+
+.lib-guide .receipt-stage {	margin-top: 12px;
+	display: grid;
+	place-items: center;
+	background: radial-gradient(#c6d6ff 1px, transparent 1px) 0 0 / 14px 14px #eef3ff;
+	padding: clamp(16px, 2.6vw, 30px);
+	border-radius: 16px;}
+
+.lib-guide .receipt-slip {	width: min(100%, 23rem);
+	border: 1px solid #dce3f3;
+	padding: clamp(14px, 2vw, 24px);
+	border-radius: 6px;
+	background: hsla(0.00,0.00%,100.00%,100%);
+	box-shadow: 0 2px 4px lch(18.52 43.73 287.16 / 0.04), 0 10px 24px lch(18.52 43.73 287.16 / 0.07);}
+
+.lib-guide .receipt-slip dl {	margin: 0;
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+	border-bottom: 1px dashed #b8c5dc;
+	padding-bottom: 15px;}
+
+.lib-guide .receipt-slip dt {	font-size: .84rem;
+	color: var(--muted);
+	letter-spacing: normal;}
+
+.lib-guide .receipt-slip dd {	margin: 0;
+	color: var(--text);
+	font-family: ui-monospace, monospace;
+	font-weight: 500;
+	font-size: clamp(.76rem, 1.15vw, .9rem);
+	line-height: 1.5;}
+
+.lib-guide .receipt-slip samp {	display: block;
+	text-align: center;
+	padding-top: 15px;
+	color: var(--ok);
+	letter-spacing: -.045em;
+	font-family: ui-monospace, monospace;
+	font-weight: 650;
+	font-size: clamp(1.32rem, 2.3vw, 1.9rem);
+	line-height: 1.25;}
+
+.lib-guide .receipt-note {	color: var(--muted);
+	font-size: .96rem;
+	margin: 16px 0 0;
+	min-height: 3.25em;}
+
+.lib-guide #receipt details {	margin-top: 12px;}
+
+.lib-guide #money {	margin-top: 44px;}
+
+.lib-guide .money-picker {	background: hsla(0.00,0.00%,100.00%,100%);
+	border-radius: 18px;
+	border: 1px solid var(--line);
+	padding: var(--inset);}
+
+.lib-guide .money-stats {	table-layout: fixed;
+	width: 100%;
+	min-width: 0;
+	margin: 0 0 16px;}
+
+.lib-guide .money-stats caption {	padding: 16px 0;}
+
+.lib-guide .money-stats td,.lib-guide .money-stats th {	text-align: right;
+	vertical-align: middle;
+	padding: 12px clamp(6px, 1.2vw, 18px);}
+
+.lib-guide .money-stats th:first-child {	text-align: left;
+	width: 18%;}
+
+.lib-guide .money-stats .meter {	height: 7px;
+	margin-top: 6px;}
+
+@media (max-width:36rem){
+	.lib-guide .money-picker {
+		padding: 11px;
+	}
+}
+
+@media (max-width:36rem){
+	.lib-guide .money-stats td {
+		font-size: clamp(.76rem, 3.5vw, .9rem);
+		padding: 10px 3px;
+	}
+}
+
+@media (max-width:36rem){
+	.lib-guide .money-stats th {
+		font-size: clamp(.76rem, 3.5vw, .9rem);
+		padding: 10px 3px;
+	}
+}
+
+@media (max-width:36rem){
+	.lib-guide .money-stats caption {
+		font-size: .84rem;
+	}
+}
+
+@media (max-width:36rem){
+	.lib-guide .money-stats th:first-child {
+		width: 21%;
+	}
+}
 
 .lib-guide .change-trend {	padding: 20px 24px;
 	background: hsla(0.00,0.00%,100.00%,100%);

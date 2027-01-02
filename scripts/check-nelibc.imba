@@ -19,6 +19,13 @@ for prefix in ['/','/nelua/']
 	assert.ok(html.includes(report.when) and html.includes(report.commit), 'Missing evidence in ' + path)
 	assert.ok(html.includes('data-added="' + report.added.join(' ') + '"'), 'Missing addition filter')
 	assert.ok(html.includes('data-names="' + ftlc.coverage.names.join(' ') + '"'), 'Missing FTLC names')
+	for name in ['strfmon','strfmon_l']
+		assert.ok(report.added.includes(name), name)
+	for text in ['Total 1234.50', 'Summe 1.234,50 €', 'Summe 1234.50', 'examples/receipt.c', 'LC_MONETARY=C', report.meta.standalone_commit]
+		assert.ok(html.includes(text), text)
+	assert.equal(html.split('class="money-stats"').length - 1, report.meta.monetary.hosts.length)
+	for host in report.meta.monetary.hosts
+		assert.ok(html.includes('monetary-' + host.id + '.csv'))
 	assert.equal(coverage.source_commit, report.commit)
 	assert.equal(coverage.comparison, report.base.replace('/nelua/', prefix) + 'coverage.json')
 	for item in Array.from(html.matchAll(/\s(?:href|src)="([^"]+)"/g), do(m) m[1])
@@ -33,7 +40,7 @@ for prefix in ['/','/nelua/']
 		for match in Array.from(html.matchAll(new RegExp(' ' + attr + '="([^"]+)"','g')))
 			assert.ok(ids.includes(match[1]), "Missing {attr} target {match[1]}")
 	const radios = Array.from(html.matchAll(/<input [^>]*type="radio"[^>]*>/g), do(m) m[0])
-	for group in ['build-mode','census-mode','timing-mode','format-mode','compiler-mode']
+	for group in ['build-mode','census-mode','timing-mode','format-mode','compiler-mode','receipt-mode','money-mode']
 		const inputs = radios.filter(do(tag) tag.includes('name="' + group + '"'))
 		assert.ok(inputs.length >= 2, group)
 		assert.equal(inputs.filter(do(tag) tag.includes(' checked=')).length, 1, group)

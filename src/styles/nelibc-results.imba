@@ -260,8 +260,114 @@ global css .lib-guide .change-list li
 global css .lib-guide .change-list a
 	raw-font-weight: 600
 
-global css .lib-guide .demo-output code span
-	raw-color: #83efe7
+global css .lib-guide .receipt-picker label
+	raw-flex: 1 1 auto
+	raw-padding: 9px 5px
+
+global css .lib-guide .receipt-stage
+	raw-margin-top: 12px
+	raw-display: grid
+	raw-place-items: center
+	raw-background: radial-gradient(#c6d6ff 1px, transparent 1px) 0 0 / 14px 14px #eef3ff
+	raw-padding: clamp(16px, 2.6vw, 30px)
+	raw-border-radius: 16px
+
+global css .lib-guide .receipt-slip
+	raw-width: min(100%, 23rem)
+	raw-border: 1px solid #dce3f3
+	raw-padding: clamp(14px, 2vw, 24px)
+	raw-border-radius: 6px
+	raw-background: white
+	raw-box-shadow: 0 2px 4px #14296b0a, 0 10px 24px #14296b12
+
+global css .lib-guide .receipt-slip dl
+	raw-margin: 0
+	raw-display: flex
+	raw-gap: 8px
+	raw-justify-content: space-between
+	raw-border-bottom: 1px dashed #b8c5dc
+	raw-padding-bottom: 15px
+
+global css .lib-guide .receipt-slip dt
+	raw-font-size: .84rem
+	raw-color: var(--muted)
+	raw-letter-spacing: normal
+
+global css .lib-guide .receipt-slip dd
+	raw-margin: 0
+	raw-color: var(--text)
+	raw-font-family: ui-monospace, monospace
+	raw-font-weight: 500
+	raw-font-size: clamp(.76rem, 1.15vw, .9rem)
+	raw-line-height: 1.5
+
+global css .lib-guide .receipt-slip samp
+	raw-display: block
+	raw-text-align: center
+	raw-padding-top: 15px
+	raw-color: var(--ok)
+	raw-letter-spacing: -.045em
+	raw-font-family: ui-monospace, monospace
+	raw-font-weight: 650
+	raw-font-size: clamp(1.32rem, 2.3vw, 1.9rem)
+	raw-line-height: 1.25
+
+global css .lib-guide .receipt-note
+	raw-color: var(--muted)
+	raw-font-size: .96rem
+	raw-margin: 16px 0 0
+	raw-min-height: 3.25em
+
+global css .lib-guide #receipt details
+	raw-margin-top: 12px
+
+global css .lib-guide #money
+	raw-margin-top: 44px
+
+global css .lib-guide .money-picker
+	raw-background: white
+	raw-border-radius: 18px
+	raw-border: 1px solid var(--line)
+	raw-padding: var(--inset)
+
+global css .lib-guide .money-stats
+	raw-table-layout: fixed
+	raw-width: 100%
+	raw-min-width: 0
+	raw-margin: 0 0 16px
+
+global css .lib-guide .money-stats caption
+	raw-padding: 16px 0
+
+global css .lib-guide .money-stats td, .lib-guide .money-stats th
+	raw-text-align: right
+	raw-vertical-align: middle
+	raw-padding: 12px clamp(6px, 1.2vw, 18px)
+
+global css .lib-guide .money-stats th@first-child
+	raw-text-align: left
+	raw-width: 18%
+
+global css .lib-guide .money-stats .meter
+	raw-height: 7px
+	raw-margin-top: 6px
+
+global css .lib-guide .money-picker@media(max-width:36rem)
+	raw-padding: 11px
+
+global css .lib-guide .money-stats td@media(max-width:36rem)
+	raw-font-size: clamp(.76rem, 3.5vw, .9rem)
+	raw-padding: 10px 3px
+
+global css .lib-guide .money-stats th@media(max-width:36rem)
+	raw-font-size: clamp(.76rem, 3.5vw, .9rem)
+	raw-padding: 10px 3px
+
+global css .lib-guide .money-stats caption@media(max-width:36rem)
+	raw-font-size: .84rem
+
+global css .lib-guide .money-stats th@first-child@media(max-width:36rem)
+	raw-width: 21%
 
 global css .lib-guide .change-trend
 	raw-padding: 20px 24px

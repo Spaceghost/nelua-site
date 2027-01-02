@@ -1,0 +1,68 @@
+{
+  "date": "2027-01-02",
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "affinity": [
+    3
+  ],
+  "baseline_revision": "2379b70d88d5a317df5dd3c4dc963dedbb10fc09",
+  "nebox_revision": "0cf88bc0f9d3c07b755b724659e42afd17aa719e",
+  "binaries": {
+    "nebox": "938c39978fab4d33c1428a5eab887c25f67ee9394cdacd94dadf5a07939a1cef",
+    "baseline": "5795397817ab0f6991656585362a823daad3efb18f1c0496eede6c62dafaf75e",
+    "dash": "f5adb8bf0100ed0f8c7782ca5f92814e9229525a4b4e0d401cf3bea09ac960a6",
+    "wc": "7480f7cb7110af0f45b6e04b50f8d1fb2c6392cf911cb3a28c516ef1b725823e"
+  },
+  "inputs": {
+    "corpus.nelua": {
+      "bytes": 1965199,
+      "sha256": "edc71e2ae6ec70c67eddf93ad5422b4d3527292f2f3f6af50c200bba02f007df"
+    },
+    "busybox-1.38.0.txt": {
+      "bytes": 3097,
+      "sha256": "58a0a534cb67366161b2de63dd5e8097ee536d141ecaaa6bd6b51665baaa7237"
+    }
+  },
+  "tests": {
+    "wc": {
+      "rounds": 15,
+      "warmups": 1,
+      "medians_ms": {
+        "-l": {
+          "GNU": 1.191343,
+          "after": 0.895563,
+          "before": 1.155815
+        },
+        "-lc": {
+          "GNU": 1.163294,
+          "after": 0.878573,
+          "before": 1.162951
+        },
+        "-w": {
+          "GNU": 14.149782,
+          "after": 5.229248,
+          "before": 6.636218
+        }
+      },
+      "csv_sha256": "6f3418ee03ce1dd437af0d00b3e0302c99a62159d4207f4852e84ea45f3cfd91",
+      "script_sha256": "daf93c0a1ee87a995d6f3e41531cd411d696988f0e0357ad1e7527e29aec6576"
+    },
+    "shell": {
+      "rounds": 12,
+      "warmups": 1,
+      "medians_ms": {
+        "launch": {
+          "updated": 0.5726169999999999,
+          "dash": 0.716117,
+          "previous": 0.553152
+        },
+        "catalog": {
+          "updated": 2.083208,
+          "dash": 2.7457525,
+          "previous": 3.9519915
+        }
+      },
+      "csv_sha256": "e0b93dccd034d3d2c18f3423d8f8561bf02290050cc13df66a4d547595adda30",
+      "script_sha256": "f67b210d1f28aea47abbccdb3a109d29022fa38ec408266d3210b1fafeeeb230"
+    }
+  }
+}

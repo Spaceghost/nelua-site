@@ -449,7 +449,7 @@ try CUDA on a parallel workload.</p>
 </tr>
 <tr>
 <td>Use a Bend library</td>
-<td><a href="#use-bend-libraries-from-nelua">Local modules</a> or <a href="#sha-256-from-bendhub">SHA-256 from BendHub</a></td>
+<td><a href="#use-bend-libraries-from-nelua">Local modules</a>, <a href="#sha-256-from-bendhub">SHA-256</a> or <a href="#verify-ecdsa-p-256-signatures">ECDSA P-256</a></td>
 <td>CPU</td>
 </tr>
 <tr>
@@ -623,6 +623,48 @@ with this line. Keep the module path and alias unchanged.</p>
 </code></pre>
 <p>Review the package and its imports before building. A content hash identifies
 the selected code. It does not establish that the code is safe to run.</p>
+<h4 class="section" id="verify-ecdsa-p-256-signatures">Verify ECDSA P-256 signatures</h4>
+<p>Save this example as <code>p256.nelua</code>. It uses <code>element-crypto@0.1.0.1</code>, which
+imports <code>element-math@0.1.0.1</code>. Both are BendHub packages. The example only
+needs a public key, a signature and the message.</p>
+<p>The <a href="https://www.rfc-editor.org/rfc/rfc6979.html#appendix-A.2.5">RFC 6979 test vector</a>
+uses the message <code>sample</code> with SHA-256. Each <code>hex&quot;…&quot;</code> literal decodes
+32 big-endian bytes. Pass the public key coordinates <code>x</code> and <code>y</code> and the
+signature components <code>r</code> and <code>s</code> separately. Pass the original message as
+the last argument because <code>Ecdsa.verify</code> hashes it internally.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.literals&#39;
+#syntax &#39;syntax.bend2&#39;
+
+bend2 (verify_p256(bytes, bytes, bytes, bytes, bytes): uint32) [=[
+import Base
+import element-crypto@0.1.0.1/ecdsa.bend as Ecdsa
+import element-crypto@0.1.0.1/hash.bend as Hash
+
+def as_u32(ok: Bool) -&gt; U32:
+  match ok:
+    case True{}:
+      1
+    case False{}:
+      0
+
+def verify_p256(x: List&lt;&amp;2, U32&gt;, y: List&lt;&amp;2, U32&gt;, r: List&lt;&amp;2, U32&gt;,
+                s: List&lt;&amp;2, U32&gt;, msg: List&lt;&amp;2, U32&gt;) -&gt; U32:
+  as_u32(Ecdsa.verify(Ecdsa.p256(), Hash.HSha256{}, x, y, r, s, msg))
+]=]
+
+local x = hex&quot;60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6&quot;
+local y = hex&quot;7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299&quot;
+local r = hex&quot;EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716&quot;
+local s = hex&quot;F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8&quot;
+
+assert(verify_p256(x, y, r, s, &#39;sample&#39;) == 1)
+assert(verify_p256(x, y, r, s, &#39;Sample&#39;) == 0)
+print(&#39;P-256 checks passed&#39;)
+</code></pre>
+<p>Run <code>./nelua --cc clang p256.nelua</code>. The wrapper converts Bend&#39;s <code>Bool</code>
+to a <code>uint32</code> for Nelua. The first call returns <code>1</code> for the signed message.
+Changing just the first letter makes the second call return <code>0</code>.
+If both assertions pass, the program prints <code>P-256 checks passed</code>.</p>
 <h3 class="section" id="call-nelua-from-bend">Call Nelua from Bend</h3>
 <p>Suppose a Bend computation needs a value owned by your application.
 Export a Nelua function with a stable C name, then register an IO effect

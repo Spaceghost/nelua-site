@@ -28,12 +28,31 @@ export def body
 		<p id="bench-status" role="status"> 'Loading the latest measurements…'
 		<div id="bench-data" hidden=true>
 			<nav className="jump-links" aria-label="Benchmark sections">
-				<a href="#spotlight"> 'Overview'
+				<a href="#overview"> 'Overview'
+				<a href="#spotlight"> 'GCC example'
 				<a href="#x86_64"> 'x86-64'
 				<a href="#aarch64"> 'ARM64'
 				<a href="#ftlc"> 'FTLC'
 				<a href="#armv7"> 'ARMv7'
 				<a href="#method"> 'Method'
+			<div className="bench-panel" id="overview">
+				<div className="bench-heading">
+					<div>
+						<h2> 'How often does Nelibc beat glibc?'
+						<p id="spread-scope">
+					<span> 'x86-64 + ARM64'
+				<div id="spread-total">
+				<div id="spread-key">
+				<p id="spread-explain">
+				<div id="spread-functions">
+				<details className="bench-drill">
+					<summary> 'Break down by build'
+					<div id="spread-builds">
+				<p className="spread-foot">
+					<a href="#ftlc"> 'FTLC'
+					' ran without a glibc baseline. '
+					<a href="#armv7"> 'ARMv7'
+					' ran correctness checks only. Neither contributes to the comparison.'
 			<div className="bench-panel" id="spotlight">
 				<div className="bench-heading">
 					<div>

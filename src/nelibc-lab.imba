@@ -207,6 +207,78 @@ def platform key, group
 			details.append(node('h4', section), grid(group, "{targets[key]} · {fn} · {section}", cells))
 		panel.append(details)
 
+# A case has a fixed weight regardless of its runtime. Match glibc only
+# inside the same runner and never count absent timings as losses.
+const outcomes = ['win', 'close', 'loss', 'missing']
+const categories = ['≥5% less time', 'Under 5% apart', '≥5% more time', 'No comparison']
+
+def tally
+	{win: 0, close: 0, loss: 0, missing: 0}
+
+def countBar totals
+	const total = outcomes.reduce((do(n,key) n + totals[key]), 0)
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+	svg.setAttribute('aria-hidden', 'true')
+	svg.setAttribute('viewBox', "0 0 {total} 1")
+	svg.setAttribute('preserveAspectRatio', 'none')
+	let x = 0
+	for key in outcomes
+		const rect = document.createElementNS(svg.namespaceURI, 'rect')
+		rect.setAttribute('class', key)
+		rect.setAttribute('x', x)
+		rect.setAttribute('width', totals[key])
+		rect.setAttribute('height', 1)
+		svg.append(rect)
+		x += totals[key]
+	svg
+
+def countRow title, totals
+	const line = node('div', '', 'spread-row')
+	line.append(node('strong', title), countBar(totals))
+	const counts = node('div', '', 'spread-counts')
+	for key,i in outcomes
+		const cell = node('span', totals[key].toLocaleString('en-US'), key)
+		cell.title = categories[i]
+		cell.setAttribute('aria-label', "{categories[i]} · {totals[key]}")
+		counts.append(cell)
+	line.append(counts)
+	line
+
+def overview
+	const overall = tally()
+	const functions = Object.keys(meanings)
+	const byFunction = Object.fromEntries(functions.map(do(fn) [fn, tally()]))
+	const builds = el('spread-builds')
+	let profiles = 0
+	for key in ['x86_64', 'aarch64']
+		const group = report.groups[key]
+		const baseline = group.entries.glibc
+		builds.append(node('h3', targets[key] + ' · ' + group.cpu))
+		for name in Object.keys(group.entries)
+			continue if name == 'glibc'
+			profiles++
+			const counts = tally()
+			for fn in functions
+				for alignment in ['aligned','misaligned']
+					for bytes in sizes
+						const row = measurement('', '', group.entries[name], fn, bytes, baseline, alignment)
+						counts[row.state]++
+						byFunction[fn][row.state]++
+						overall[row.state]++
+			builds.append(countRow(label(name), counts))
+	const total = overall.win + overall.close + overall.loss + overall.missing
+	const compared = total - overall.missing
+	el('spread-scope').textContent = "{profiles} builds · {functions.length} functions · {sizes.length} sizes · 2 alignments"
+	el('spread-total').append(countBar(overall))
+	for key,i in outcomes
+		const card = node('div', '', key)
+		card.append(node('b', overall[key].toLocaleString('en-US')), node('span', categories[i]))
+		el('spread-key').append(card)
+	for fn in functions
+		el('spread-functions').append(countRow(fn, byFunction[fn]))
+	const fmt = do(n) n.toLocaleString('en-US')
+	el('spread-explain').textContent = "Each bar counts cases, with one vote per build, function, size and alignment. {fmt(compared)} of {fmt(total)} cases have timings for both libraries on the same CPU. Gray marks unavailable or excluded results."
+
 def start
 	try
 		const runs = await readData('runs.json')
@@ -220,6 +292,7 @@ def start
 		el('run-link').href = "https://github.com/Spaceghost/nelibc/actions/runs/{run}/attempts/{attempt}"
 		el('report-link').href = latest.id + '.json'
 		summary()
+		overview()
 		spotlight(report.groups.x86_64)
 		for key in Object.keys(targets)
 			platform(key, report.groups[key])

@@ -461,3 +461,143 @@ global css .heat thead th
 
 global css .heat thead tr th@first-child
 	raw-z-index: 3
+global css #spread-total svg
+	raw-display: block
+	raw-width: 100%
+	raw-border-radius: 6px
+	raw-overflow: hidden
+
+global css .spread-row svg
+	raw-display: block
+	raw-width: 100%
+	raw-border-radius: 6px
+	raw-overflow: hidden
+
+global css #spread-total svg
+	raw-height: 28px
+
+global css #overview .win
+	raw---series: #087d66
+
+global css #overview .loss
+	raw---series: #d05536
+
+global css #overview .close
+	raw---series: #416be0
+
+global css #overview .missing
+	raw---series: #bac6da
+
+global css #overview rect
+	raw-fill: var(--series)
+
+global css #spread-key
+	raw-display: grid
+	raw-grid-template-columns: repeat(4,minmax(0,1fr))
+	raw-gap: 14px
+	raw-margin: 14px 0 20px
+
+global css #spread-key div
+	raw-display: flex
+	raw-align-items: center
+	raw-gap: 10px
+	raw-color: var(--tone)
+	raw-padding: 8px 12px
+	raw-background: var(--tint)
+	raw-border-radius: 10px
+	raw-font-size: .86rem
+	raw-font-weight: 600
+	raw-border-left: 5px solid var(--series)
+
+global css #spread-key b
+	raw-color: inherit
+	raw-font-size: 1.5rem
+	raw-letter-spacing: -.035em
+
+global css #spread-explain
+	raw-color: var(--muted)
+	raw-font-size: .95rem
+	raw-line-height: 1.5
+	raw-margin: 12px 0 18px
+	raw-max-width: 86ch
+
+global css .spread-foot
+	raw-color: var(--muted)
+	raw-font-size: .95rem
+	raw-line-height: 1.5
+	raw-margin: 12px 0 18px
+	raw-max-width: 86ch
+
+global css #spread-functions
+	raw-margin-bottom: 20px
+
+global css .spread-row
+	raw-display: grid
+	raw-grid-template-columns: 10rem minmax(0,1fr) 15rem
+	raw-align-items: center
+	raw-gap: 20px
+	raw-padding: 9px 0
+	raw-border-top: 1px solid #e4ebf7
+
+global css .spread-row strong
+	raw-font-size: .94rem
+	raw-overflow-wrap: anywhere
+
+global css .spread-row svg
+	raw-height: 18px
+
+global css .spread-counts
+	raw-display: grid
+	raw-grid-template-columns: repeat(4,1fr)
+	raw-gap: 5px
+
+global css .spread-counts span
+	raw-color: var(--tone)
+	raw-background: var(--tint)
+	raw-border-radius: 6px
+	raw-font-weight: 650
+	raw-text-align: center
+	raw-font-size: .85rem
+	raw-padding: 3px 0
+
+global css #spread-builds h3
+	raw-font-size: 1rem
+	raw-line-height: 1.5
+
+global css #spread-key@media(max-width:920px)
+	raw-grid-template-columns: repeat(2,minmax(0,1fr))
+	raw-gap: 8px
+
+global css .spread-row@media(max-width:820px)
+	raw-grid-template-columns: 7.5rem minmax(0,1fr) 11rem
+	raw-gap: 10px
+
+global css .spread-row@media(max-width:660px)
+	raw-grid-template-columns: minmax(0,1fr) 10.5rem
+	raw-gap: 6px
+	raw-padding: 12px 0
+
+global css .spread-row svg@media(max-width:660px)
+	raw-grid-column: span 2
+	raw-grid-row: 2
+	raw-height: 14px
+
+global css .spread-counts@media(max-width:660px)
+	raw-grid-column: 2
+	raw-grid-row: 1
+
+global css .spread-counts span@media(max-width:660px)
+	raw-font-size: .76rem
+
+global css #spread-key div@media(max-width:540px)
+	raw-flex-direction: column
+	raw-align-items: start
+	raw-gap: 0
+	raw-font-size: .77rem
+	raw-padding: 6px 8px
+
+global css .spread-row@media(max-width:375px)
+	raw-grid-template-columns: minmax(0,1fr) 8.6rem
+
+global css .spread-counts@media(max-width:375px)
+	raw-gap: 2px

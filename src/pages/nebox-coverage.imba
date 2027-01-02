@@ -1,5 +1,5 @@
 import { chapter } from '../project-guide.imba'
-import { parseCatalog } from '../applet-catalog.mjs'
+import { parseCatalog, verification } from '../applet-catalog.mjs'
 
 export const title = 'Nebox applet coverage · Nelua'
 export const description = 'Check which BusyBox and Toybox commands Nebox provides as executables or shell builtins.'
@@ -24,8 +24,8 @@ export def body source
 						<dt> item.label
 						<dd> item.count
 			<p className="coverage-evidence">
-				'Verified 14 December 2026 · '
-				<a href="https://github.com/Spaceghost/nebox/commit/6b5535b2a56b55cf0c103784ec1e09599a260622"> 'Nebox 6b5535b'
+				"Verified {verification.label} · "
+				<a href="https://github.com/Spaceghost/nebox/commit/{verification.revision}"> "Nebox {verification.revision.slice(0,7)}"
 				' · '
 				<a href="/nelua/nebox/applet-coverage.txt"> 'Plain text'
 		<section aria-labelledby="commands">

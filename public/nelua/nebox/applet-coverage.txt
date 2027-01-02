@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 125 | 147 | 272 |
+| Both projects | 132 | 140 | 272 |
 | BusyBox only | 5 | 162 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 156 | 368 | 524 |
+| Union | 163 | 361 | 524 |
 
 ## Applet names
 
@@ -78,7 +78,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `continue` |  | shell | — | Builtin |
 | `count` |  | yes | Missing | — |
 | `cp` | yes | yes | Registered | — |
-| `cpio` | yes | yes | Missing | — |
+| `cpio` | yes | yes | Registered | — |
 | `crc32` | yes | yes | Registered | — |
 | `crond` | yes | yes | Registered | — |
 | `crontab` | yes | yes | Missing | — |
@@ -107,7 +107,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `dhcprelay` | yes |  | Missing | — |
 | `diff` | yes | yes | Registered | — |
 | `dirname` | yes | yes | Registered | — |
-| `dmesg` | yes | yes | Missing | — |
+| `dmesg` | yes | yes | Registered | — |
 | `dnsd` | yes |  | Missing | — |
 | `dnsdomainname` | yes | yes | Registered | — |
 | `dos2unix` | yes | yes | Registered | — |
@@ -249,7 +249,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `loadkmap` | yes |  | Missing | — |
 | `local` |  | shell | — | Builtin |
 | `log` |  | yes | Missing | — |
-| `logger` | yes | yes | Missing | — |
+| `logger` | yes | yes | Registered | — |
 | `login` | yes | yes | Missing | — |
 | `logname` | yes | yes | Registered | — |
 | `logpath` |  | yes | Missing | — |
@@ -330,13 +330,13 @@ A dash in a Nebox column means neither upstream requires that form.
 | `passwd` | yes | yes | Missing | — |
 | `paste` | yes | yes | Registered | — |
 | `patch` | yes | yes | Registered | — |
-| `pgrep` | yes | yes | Missing | — |
+| `pgrep` | yes | yes | Registered | — |
 | `pidof` | yes | yes | Registered | — |
 | `ping` | yes | yes | Missing | — |
 | `ping6` | yes | yes | Missing | — |
 | `pipe_progress` | yes |  | Missing | — |
 | `pivot_root` | yes | yes | Missing | — |
-| `pkill` | yes | yes | Missing | — |
+| `pkill` | yes | yes | Registered | — |
 | `pmap` | yes | yes | Missing | — |
 | `popmaildir` | yes |  | Missing | — |
 | `poweroff` | yes | yes | Missing | — |
@@ -344,7 +344,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `printenv` | yes | yes | Registered | — |
 | `printf` | yes | yes | Registered | — |
 | `prlimit` |  | yes | Missing | — |
-| `ps` | yes | yes | Missing | — |
+| `ps` | yes | yes | Registered | — |
 | `pscan` | yes |  | Missing | — |
 | `pstree` | yes |  | Missing | — |
 | `pwd` | yes | yes | Registered | — |
@@ -461,7 +461,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `tftpd` | yes | yes | Missing | — |
 | `time` | yes | yes | Missing | — |
 | `timeout` | yes | yes | Registered | — |
-| `top` | yes | yes | Missing | — |
+| `top` | yes | yes | Registered | — |
 | `touch` | yes | yes | Registered | — |
 | `toysh` |  | yes | Missing | — |
 | `tr` | yes | yes | Registered | — |

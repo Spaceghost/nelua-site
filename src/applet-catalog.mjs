@@ -1,4 +1,10 @@
 // The plain-text inventory is published verbatim from the Nebox runtime check.
+export const verification = {
+  date: '2027-01-02',
+  label: '2 January 2027',
+  revision: '6021f3edfbb2db6ce65696c2040bdc43eaf390a5',
+};
+
 export function parseCatalog(source) {
   const versions = source.match(/BusyBox ([\d.]+) or Toybox ([\d.]+),/);
   const union = source.match(/^\| Union \| (\d+) \| (\d+) \| (\d+) \|$/m);
@@ -26,5 +32,19 @@ export function parseCatalog(source) {
     { label: 'Covered', count: covered },
     { label: 'Missing', count: missing },
   ];
-  return { busyboxVersion: versions[1], toyboxVersion: versions[2], rows, extras, totals };
+  // The standalone directory includes the additional Nebox executables.
+  // Shell-only builtins belong in the upstream coverage table.
+  const registered = rows.filter(row => row.executable === 'Registered');
+  const applets = [...registered.map(row => row.name), ...extras].sort();
+  const groups = [
+    ['[ – C', '[abc'], ['D – G', 'defg'], ['H – M', 'hijklm'],
+    ['N – R', 'nopqr'], ['S – T', 'st'], ['U – Z', 'uvwxyz'],
+  ].map(([range, initials]) => ({ range, names: applets.filter(name => initials.includes(name[0])) }));
+  if (new Set(applets).size !== applets.length || groups.flatMap(g => g.names).length !== applets.length) {
+    throw new Error('Duplicate or ungrouped Nebox executable');
+  }
+  const executables = registered.filter(row => row.status === 'covered').length;
+  const builtins = rows.filter(row => row.status === 'covered' && row.shell === 'Builtin').length;
+  return { busyboxVersion: versions[1], toyboxVersion: versions[2], rows, extras, totals,
+    applets, groups, executables, builtins };
 }

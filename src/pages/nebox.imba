@@ -1,25 +1,17 @@
 import { intro, results, choices, snippet } from '../project-guide.imba'
-import { parseCatalog } from '../applet-catalog.mjs'
+import { parseCatalog, verification } from '../applet-catalog.mjs'
 import { catalogGroup } from '../project-results.imba'
 import { readFileSync } from 'node:fs'
 
+const inventory = parseCatalog(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8'))
+const count = inventory.applets.length
+
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
-export const description = 'Nebox is a native Nelua userland. Browse its 146 standalone applets, try its shell, and check command coverage against BusyBox and Toybox.'
+export const description = "Nebox is a native Nelua userland. Browse its {count} standalone applets, try its shell, and check command coverage against BusyBox and Toybox."
 
 const multicallAsset = '/nelua/assets/shootouts/20261214/6b5535b/multicall.json'
 const multicall = JSON.parse(readFileSync('public' + multicallAsset, 'utf8'))
 const contenders = ['nebox', 'gnu', 'busybox', 'toybox', 'rustbox']
-
-const groups = [
-	{ range: '[ – C', names: '[ arch awk b2sum base32 base64 basenc basename cat chgrp chmod chown chroot cksum clear cmp comm cp crc32 crond csplit cut' }
-	{ range: 'D – G', names: 'date dd df diff dir dircolors dirname dnsdomainname domainname dos2unix du echo egrep env expand expr factor false fgrep find fmt fold free fsync getty grep groups gunzip gzip' }
-	{ range: 'H – M', names: 'hd head hexdump hostid hostname id install join kill link ln logname ls lsmod mcookie md5sum mkdir mkfifo mknod mktemp mount mountpoint mv' }
-	{ range: 'N – R', names: 'nice nisdomainname nl nohup nproc nsh od paste patch pathchk pidof pinky printenv printf pwd pwdx readlink realpath rev rm rmdir run-parts' }
-	{ range: 'S – T', names: 'sed seq setsid sh sha1sum sha224sum sha256sum sha384sum sha512sum shuf sleep sort split stat strings sum sync syslogd tac tail tar tee test timeout touch tr true truncate tsort tty ttysize' }
-	{ range: 'U – Z', names: 'umount uname unexpand uniq unix2dos unlink uptime users usleep uuidgen vdir wc which who whoami xargs yes ypdomainname zcat' }
-]
-
-const inventory = parseCatalog(readFileSync('public/nelua/nebox/applet-coverage.txt', 'utf8'))
 
 export def body
 	<div className="nebox-guide">
@@ -28,17 +20,17 @@ export def body
 			kicker: 'Core · Unix tools'
 			title: 'Unix tools,'
 			accent: 'one binary.'
-			summary: 'Carry 146 commands in a single static x86‑64 executable. Use Nebox to work with text, manage files or start an interactive POSIX shell.'
+			summary: "Carry {count} commands in a single static x86‑64 executable. Use Nebox to work with text, monitor processes, manage files or start an interactive POSIX shell."
 			primary: ['#applets','Browse applets']
 			secondary: ['#multicall','Benchmarks']
 		})
 		results({
 			id: 'applet-coverage'
 			title: 'Command coverage'
-			date: 'x86-64 · 14 Dec 2026'
+			date: "x86-64 · {verification.label}"
 			more: ['/nelua/nebox/applet-coverage/','Find a command']
 			views: [
-				catalogGroup(inventory,'All names',null,'One square per upstream name across BusyBox and Toybox. The covered names include 134 executables and 22 shell builtins.')
+				catalogGroup(inventory,'All names',null,"One square per upstream name across BusyBox and Toybox. The covered names include {inventory.executables} executables and {inventory.builtins} shell builtins.")
 				catalogGroup(inventory,'Both lists','both','Command names that BusyBox and Toybox both declare. Nebox must support each required way to run a command.')
 				catalogGroup(inventory,'BusyBox only','busybox','Commands in BusyBox 1.38.0 that Toybox 0.8.15 does not list.')
 				catalogGroup(inventory,'Toybox only','toybox','Commands unique to Toybox 0.8.15 in this comparison, including shell builtins.')
@@ -53,13 +45,13 @@ export def body
 			<div className="ng-section-head">
 				<h2 id="inventory"> 'BusyBox and Toybox coverage'
 				<p className="ng-revision">
-					<time datetime="2026-12-14"> 'Verified 2026-12-14'
+					<time html:datetime=verification.date> "Verified {verification.date}"
 					' · '
-					<code> '6b5535b'
+					<a href="https://github.com/Spaceghost/nebox/commit/{verification.revision}"> verification.revision.slice(0,7)
 			<div className="ng-example">
 				<div>
 					<p>
-						'The standalone binary includes 12 commands outside the upstream catalogs. Shell builtins count toward '
+						"The standalone binary includes {inventory.extras.length} commands outside the upstream catalogs. Shell builtins count toward "
 						<a href="#applet-coverage"> 'command coverage'
 						' but do not appear in the list of executables.'
 					<div className="ng-coverage-note">
@@ -79,7 +71,7 @@ export def body
 					<pre>
 						<code>
 							<span className="ng-command"> "$ nebox --list | nebox wc -l\n"
-							<span className="ng-output"> "146\n\n"
+							<span className="ng-output"> "{count}\n\n"
 							<span className="ng-command"> "$ nebox sh -c 'command -v cd'\n"
 							<span className="ng-output"> "cd"
 		<section className="ng-section" aria-labelledby="applets">
@@ -87,20 +79,20 @@ export def body
 				<h2 id="applets"> 'Standalone applets'
 				<code className="ng-invocation"> 'nebox --list'
 			<p className="ng-copy">
-				'The standalone build lists 146 commands, including 12 outside the two upstream catalogs. Use '
+				"The standalone build lists {count} commands, including {inventory.extras.length} outside the two upstream catalogs. Use "
 				<code> 'nebox --install [-s] DIR'
 				' to create a link for each applet.'
 			<div className="ng-directory">
-				for group in groups
+				for group in inventory.groups
 					<div className="ng-group">
 						<h3> group.range
 						<ul className="ng-names">
-							for name in group.names.split(' ')
+							for name in group.names
 								<li> name
 			<div className="ng-footnotes">
 				<p>
-					<strong> 'Since the November count. '
-					'crc32, crond, dos2unix, getty, mountpoint, run-parts, syslogd and unix2dos.'
+					<strong> 'New in the January build. '
+					'Inspect processes with ps and top, find or signal them with pgrep and pkill, send local messages with logger, and read the kernel log with dmesg. The new cpio applet handles newc initramfs archives.'
 				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
@@ -154,7 +146,7 @@ export def body
 				<article>
 					<h3> 'Archives and checksums'
 					<p>
-						'Create or extract a tar archive, compress a stream with gzip, or write decompressed data to standard output with zcat. Use '
+						'Pack or extract tar and newc cpio archives, compress a stream with gzip, or write decompressed data to standard output with zcat. Use '
 						<code> 'sha256sum'
 						' to verify a file.'
 			<details className="ng-details" id="known-limits">
@@ -169,9 +161,10 @@ export def body
 						'Nebox links against '
 						<a href="/nelua/nelibc/"> 'nelibc’s standalone archive'
 						'. The conformance suite checks command output, exit status and changes to the filesystem. The coverage check tests which commands can be invoked.'
+					<p> "On {verification.label}, the static x86-64 build passed 1,601 checks in tests/run.sh. The executable was 3,455,032 bytes."
 					<div className="ng-links">
 						<a href="https://github.com/Spaceghost/nebox"> 'Nebox repository'
-						<a href="https://github.com/Spaceghost/nebox/blob/master/tests/run.sh"> 'Conformance suite'
+						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/tests/run.sh"> 'Conformance suite'
 				snippet('Shell', "git clone https://github.com/Spaceghost/nelibc\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox nebox nebuild NELIBC=../nelibc\nmake -C nebox NELIBC=../nelibc test")
 
 			<p>

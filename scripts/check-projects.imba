@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const projects = ['compiler','nebox','nebox/nsh','neboot','necc','nelinker','nebuild','init']
-const chapters = ['compiler/comptime','compiler/syntax-extensions','nebox/applet-coverage']
+const chapters = ['compiler/bend2','compiler/comptime','compiler/syntax-extensions','nebox/applet-coverage']
 let figures = 0
 let views = 0
 for prefix in ['','nelua/']
@@ -25,6 +25,20 @@ for prefix in ['','nelua/']
 		for block in html.split('<div class="project-snippet">').slice(1)
 			const code = block.split('</pre>')[0].match(/<code[^>]*>([^<]+)<\/code>$/)
 			assert.ok(code, "Code is empty or contains markup in {file}")
+		if name == 'compiler/bend2'
+			for key in ['twice','sha','ecdsa']
+				const options = Array.from(html.matchAll(/<input [^>]*class="project-radio"[^>]*>/g)).filter(do(m) m[0].includes('name="' + key + '"'))
+				assert.equal(options.length, 2, "Missing {key} example in {file}")
+				assert.equal(options.filter(do(m) m[0].includes(' checked=')).length, 1, file)
+				for option, i in options
+					const panel = key + '-panel-' + i
+					assert.ok(html.includes('for="' + key + '-' + i + '"'), file)
+					assert.ok(option[0].includes('aria-controls="' + panel + '"') and ids.includes(panel), file)
+			for match in Array.from(html.matchAll(/<a [^>]*href="(\/[^"]+)"/g))
+				const [path, hash] = match[1].split('#')
+				const dest = readFileSync('build/site' + path + 'index.html', 'utf8')
+				if hash
+					assert.ok(dest.includes(' id="' + hash + '"'), "Missing {match[1]} in {file}")
 		continue if chapters.includes(name)
 		const inputs = Array.from(html.matchAll(/<input [^>]*class="project-radio"[^>]*>/g), do(m) m[0])
 		assert.ok(inputs.length > 0, "Missing results in {file}")

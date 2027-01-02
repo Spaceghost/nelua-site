@@ -8,6 +8,7 @@ import * as performancePage from './pages/performance.imba'
 import * as shootouts from './pages/shootouts.imba'
 import * as compiler from './pages/compiler.imba'
 import * as comptime from './pages/comptime.imba'
+import * as bend2 from './pages/bend2.imba'
 import * as syntaxGuide from './pages/syntax-guide.imba'
 import * as nelibc from './pages/nelibc.imba'
 import * as benchLab from './pages/nelibc-performance.imba'
@@ -106,6 +107,7 @@ const pages = [
 	{ source: shootouts, path: '/nelua/shootouts/', active: '/nelua/performance/', body: shootouts.body(), stylesheet: '/nelua/assets/shootouts.css', scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: compiler, ...project, path: '/nelua/compiler/', body: compiler.body() }
 	{ source: comptime, ...project, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
+	{ source: bend2, ...project, path: '/nelua/compiler/bend2/', active: '/nelua/compiler/', body: bend2.body() }
 	{ source: syntaxGuide, ...project, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
 	{ source: benchLab, path: '/nelua/nelibc/performance/', active: '/nelua/nelibc/', body: benchLab.body(), stylesheet: '/nelua/nelibc/results.css', extraStylesheets: ['/nelua/nelibc/lab.css'], scripts: ['/nelua/nelibc/lab.js'] }
 	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({

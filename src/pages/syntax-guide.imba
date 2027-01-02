@@ -18,7 +18,7 @@ export def body guide, toc
 				<a className="button button-ghost" html:href="#write-an-inline-extension"> "Write an extension"
 				<a className="button button-ghost" href="#embed-bend2"> 'Embed Bend2'
 			<p>
-				<a href="/nelua/compiler/#bend2"> 'See a Nelua reduction with automatic CUDA dispatch'
+				<a href="/nelua/compiler/bend2/"> 'Bend2 guide with copyable library and CUDA examples'
 				' · '
 				<a href="/nelua/examples/life/"> 'Try Bend JS, Imba, Wasm and WebGPU'
 		<div className="guide-layout">

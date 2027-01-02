@@ -58,7 +58,7 @@ export def body
 				<article className="card card-core">
 					<h3> 'Nelua → Bend'
 					<p> 'Call a function by name. Pass a number by value or copy text, bytes or a vector across the boundary.'
-					<a href="/nelua/compiler/syntax-extensions/#call-bend-from-nelua"> 'Start with a CPU call →'
+					<a href="/nelua/compiler/bend2/"> 'Open the Bend2 guide →'
 				<article className="card card-core">
 					<h3> 'Bend → Nelua'
 					<p> 'Let Bend ask your application for a value. A short C adapter connects a Bend IO effect to an exported Nelua function.'
@@ -79,8 +79,8 @@ export def body
 			<p className="small muted">
 				'Use the fork’s C backend on Linux with the Bend version required by your checkout (2.0.40 at 3c6ac095). For GPU dispatch, build with Clang 19 or newer and CUDA 12 or 13 headers. Automatic mode falls back to CPU when CUDA is unavailable. The sum wraps at 32 bits.'
 			<p className="meta">
-				<a href="/nelua/compiler/syntax-extensions/#write-nelua-and-run-it-through-bend2"> 'Supported Nelua syntax'
-				<a href="/nelua/compiler/syntax-extensions/#automatic-cpu-and-gpu-dispatch"> 'Force CPU or GPU'
+				<a href="/nelua/compiler/bend2/#imports"> 'Import SHA-256 and ECDSA P-256'
+				<a href="/nelua/compiler/bend2/#dispatch"> 'Force CPU or GPU'
 				<a href="https://github.com/Spaceghost/nelua/tree/master/examples/bend2"> 'Example programs'
 			<h2 className="section" id="compiler-fork"> 'How the fork tracks upstream'
 			<p className="blurb">

@@ -16,6 +16,7 @@ const projects = {
 			['#features', 'Features']
 			['#install', 'Install']
 			['/nelua/compiler/comptime/', 'Comptime']
+			['/nelua/compiler/bend2/', 'Bend2']
 			['/nelua/compiler/syntax-extensions/', 'Syntax']
 			['#ftlc', 'FTLC']
 		]

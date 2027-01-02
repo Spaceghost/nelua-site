@@ -23,6 +23,7 @@ export const documents = [
 
 export const advancedGuides = [
   { title: 'Compile-time evaluation', path: '/nelua/compiler/comptime/', description: 'Build static values with ordinary Nelua functions and inspect the resulting C.' },
+  { title: 'Bend2 in Nelua', path: '/nelua/compiler/bend2/', description: 'Compare two ways to call Bend, use BendHub libraries and run a parallel sum on CPU or CUDA.' },
   { title: 'Syntax extensions', path: '/nelua/compiler/syntax-extensions/', description: 'Load file-local syntax, compose a pack, or build an extension.' },
   { title: 'Example workshop', path: '/nelua/examples/workshop/', description: 'Run browser examples, inspect generated C, and call Nelua from a C host.' },
 ];

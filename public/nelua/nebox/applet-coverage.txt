@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 135 | 137 | 272 |
+| Both projects | 140 | 132 | 272 |
 | BusyBox only | 12 | 155 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 173 | 351 | 524 |
+| Union | 178 | 346 | 524 |
 
 ## Applet names
 
@@ -186,7 +186,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `groups` | yes | yes | Registered | — |
 | `gunzip` | yes | yes | Registered | — |
 | `gzip` | yes | yes | Registered | — |
-| `halt` | yes | yes | Missing | — |
+| `halt` | yes | yes | Registered | — |
 | `hd` | yes | yes | Registered | — |
 | `hdparm` | yes |  | Missing | — |
 | `head` | yes | yes | Registered | — |
@@ -335,11 +335,11 @@ A dash in a Nebox column means neither upstream requires that form.
 | `ping` | yes | yes | Missing | — |
 | `ping6` | yes | yes | Missing | — |
 | `pipe_progress` | yes |  | Missing | — |
-| `pivot_root` | yes | yes | Missing | — |
+| `pivot_root` | yes | yes | Registered | — |
 | `pkill` | yes | yes | Registered | — |
 | `pmap` | yes | yes | Missing | — |
 | `popmaildir` | yes |  | Missing | — |
-| `poweroff` | yes | yes | Missing | — |
+| `poweroff` | yes | yes | Registered | — |
 | `powertop` | yes |  | Missing | — |
 | `printenv` | yes | yes | Registered | — |
 | `printf` | yes | yes | Registered | — |
@@ -358,7 +358,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `readlink` | yes | yes | Registered | — |
 | `readprofile` | yes |  | Missing | — |
 | `realpath` | yes | yes | Registered | — |
-| `reboot` | yes | yes | Missing | — |
+| `reboot` | yes | yes | Registered | — |
 | `reformime` | yes |  | Missing | — |
 | `remove-shell` | yes |  | Missing | — |
 | `renice` | yes | yes | Missing | — |
@@ -443,7 +443,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `svok` | yes |  | Missing | — |
 | `swapoff` | yes | yes | Missing | — |
 | `swapon` | yes | yes | Missing | — |
-| `switch_root` | yes | yes | Missing | — |
+| `switch_root` | yes | yes | Registered | — |
 | `sync` | yes | yes | Registered | — |
 | `sysctl` | yes | yes | Missing | — |
 | `syslogd` | yes | yes | Registered | — |

@@ -97,6 +97,10 @@ export def body
 					<strong> 'Archives. '
 					'Build a newc initramfs with cpio, extract ZIP files with unzip, and read or write gzip, bzip2, xz and LZMA streams. Use xzcat to send decompressed data to a pipe.'
 				<p>
+					<strong> 'Boot and shutdown. '
+					'Use switch_root to hand off from an initramfs to the installed system, or pivot_root to move the old root to another mount point. The reboot, poweroff and halt commands expect an init that understands BusyBox signals. '
+					<a href="https://github.com/Spaceghost/nebox/blob/bcd81891f06623fbcba5d2b5830556b234ab297e/tests/lifecycle.py"> 'See the diskless QEMU tests.'
+				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
 					' build adds '

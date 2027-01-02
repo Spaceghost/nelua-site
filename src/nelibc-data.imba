@@ -1,4 +1,4 @@
-# One dated run feeds the library page, its search index and /performance/.
+# Coverage and timing snapshots have independent dates and source revisions.
 # Check the published inputs before turning them into charts.
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -6,7 +6,9 @@ import assert from 'node:assert/strict'
 
 const stamp = '20270102'
 export const base = "/nelua/assets/comparison-{stamp}/"
-export const ftlcBase = "/nelua/assets/nelibc-48e9117/"
+const current = JSON.parse(readFileSync('public/nelua/assets/nelibc-current.json', 'utf8'))
+assert.match(current.directory, /^nelibc-[a-f0-9]{7,40}$/)
+export const ftlcBase = "/nelua/assets/{current.directory}/"
 
 export def file path
 	readFileSync('public' + path, 'utf8')
@@ -32,7 +34,7 @@ export def outcome row
 
 def manifest path
 	const data = read(path + 'manifest.json')
-	assert.equal(data.date_utc.slice(0,10).replaceAll('-', ''), stamp)
+	assert.ok(Number.isFinite(Date.parse(data.date_utc)))
 	assert.match(data.source_base, /^[a-f0-9]{40}$/)
 	assert.equal(data.cpu, 0)
 	for name in ['summary.json', 'summary.csv', 'raw.csv', 'checks.json', 'coverage.json', 'conformance.json', 'deltas.json']
@@ -46,9 +48,14 @@ def manifest path
 export const meta = manifest(base)
 export const ftlc = manifest(ftlcBase)
 export const date = meta.date_utc.slice(0,10)
-export const when = new Date(meta.date_utc).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+assert.equal(date.replaceAll('-', ''), stamp)
+export const timingDate = ftlc.date_utc.slice(0,10)
+assert.ok(ftlc.source_base.startsWith(current.directory.slice(7)))
+const formatDate = do(value) new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+export const when = formatDate(meta.date_utc)
+export const timingWhen = formatDate(ftlc.date_utc)
 export const commit = meta.source_commit
-export const machine = meta.host_label + ' · ' + meta.cpu_model.replaceAll('(R)', '').replaceAll('(TM)', '').split(' CPU @')[0] + ' · CPU ' + meta.cpu
+export const machine = (ftlc.host_label || 'bak') + ' · ' + ftlc.cpu_model.replaceAll('(R)', '').replaceAll('(TM)', '').split(' CPU @')[0] + ' · CPU ' + ftlc.cpu
 export const pairs = meta.pairs
 export const coverage = read(base + 'coverage.json')
 export const corpus = read(base + 'conformance.json')
@@ -57,7 +64,8 @@ export const explorer = read('/nelua/assets/nelibc-coverage-profiles.json')
 export const inventory = explorer.inventories.find(do(item) item.id == 'musl-1.2.5')
 export const total = inventory.indices.length
 export const programs = read(base + 'checks.json')
-export const checks = programs['glibc-nelibc'].result.checks
+const timingChecks = read(ftlcBase + 'other-checks.json')
+export const checks = timingChecks['glibc-nelibc'].result.checks
 export const planned = corpus.profiles['glibc-nelibc'].planned
 export const labels = {standalone: 'Standalone', glibc: 'glibc', musl: 'musl / Zig', cosmopolitan: 'Cosmopolitan', ftlc: 'FTLC'}
 export const hybrids = ['glibc', 'musl', 'cosmopolitan']
@@ -68,11 +76,12 @@ assert.equal(commit, explorer.source_commit)
 assert.equal(date, explorer.generated)
 assert.equal(explorer.comparison, base + 'coverage.json')
 assert.equal(ftlc.pairs, pairs)
-assert.equal(ftlc.cpu_model, meta.cpu_model)
-assert.equal(ftlc.benchmark_sha256, meta.benchmark_sha256)
+assert.match(ftlc.benchmark_sha256, /^[a-f0-9]{64}$/)
 export const paired = ftlc.other
-assert.equal(ftlc.compiler_versions.ftlc, 'ftlc 0.6.2 (x64-linux)')
-assert.equal(paired.date_utc.slice(0,10), date)
+const version = /^ftlc ([0-9.]+) /.exec(ftlc.compiler_versions.ftlc)
+assert.ok(version)
+export const ftlcVersion = version[1]
+assert.ok(Math.abs(Date.parse(paired.date_utc) - Date.parse(ftlc.date_utc)) < 3600000)
 for key in ['source_base', 'benchmark_sha256', 'pairs', 'cpu', 'cpu_model']
 	assert.equal(paired[key], ftlc[key])
 for name in ['other-summary.json', 'other-summary.csv', 'other-raw.csv', 'other-checks.json']
@@ -119,12 +128,11 @@ export def validateCorpus data, id, outcomes
 	assert.equal(Object.values(totals.counts).reduce((do(a,b) a + b), 0), planned)
 	totals.counts
 
-export def checkConsumer record
+export def checkConsumer record, expected = checks
 	assert.equal(record.exit, 0)
 	assert.equal(record.result.failures, 0)
-	assert.equal(record.result.checks, checks)
+	assert.equal(record.result.checks, expected)
 
-const timingChecks = read(ftlcBase + 'other-checks.json')
 for id in hybrids
 	checkConsumer(timingChecks[id + '-baseline'])
 	checkConsumer(timingChecks[id + '-nelibc'])
@@ -136,7 +144,7 @@ export const tests = hybrids.map(do(id)
 		const outcomes = {}
 		for name in Object.keys(results)
 			outcomes[name] = results[name].status
-		checkConsumer(programs[key])
+		checkConsumer(programs[key], programs['glibc-nelibc'].result.checks)
 		{ outcomes, counts: validateCorpus(corpus, key, outcomes) })
 	const [before, after] = builds
 	const cases = Object.keys(before.outcomes)

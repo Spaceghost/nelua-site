@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import * as report from './nelibc-data.imba'
 
 export const base = report.ftlcBase
-export const date = report.date
+export const date = report.timingDate
+export const machine = report.machine
+export const version = report.ftlcVersion
 export const revision = report.ftlc.source_base
 export const pairs = report.pairs
 export const checkCount = report.count(report.checks)
@@ -13,8 +15,9 @@ assert.equal(run.archive_sha256.ftlc, report.ftlc.archive_sha256.ftlc)
 assert.equal(run.archive_sha256.gcc, report.paired.archive_sha256.glibc)
 assert.equal(run.archive_sha256['zig-musl'], report.paired.archive_sha256.musl)
 assert.equal(run.archive_sha256.cosmo, report.paired.archive_sha256.cosmopolitan)
-assert.equal(run.source_sha256, report.meta.benchmark_sha256)
-assert.equal(run.date_utc.slice(0,10), date)
+assert.equal(run.source_sha256, report.ftlc.benchmark_sha256)
+export const buildDate = run.date_utc.slice(0,10)
+assert.ok(Math.abs(Date.parse(run.date_utc) - Date.parse(report.ftlc.date_utc)) < 3600000)
 const records = report.read(base + 'checks.json')
 report.checkConsumer(records['ftlc-baseline'])
 report.checkConsumer(records['ftlc-nelibc'])
@@ -78,7 +81,7 @@ export const compilers = profiles.map(do(profile)
 	assert.equal(samples.length, rounds)
 	assert.equal(new Set(samples.map(do(row) row.round)).size, rounds)
 	for row in samples
-		assert.ok(Number.isInteger(row.round) and row.round >= 1 and row.round <= rounds and row.cpu == report.meta.cpu)
+		assert.ok(Number.isInteger(row.round) and row.round >= 1 and row.round <= rounds and row.cpu == report.ftlc.cpu)
 		assert.ok(Number.isInteger(row.order) and row.order >= 1 and row.order <= profiles.length)
 		assert.ok(row.ms > 0 and row.bytes > 0 and row.checks == report.checks)
 	const ms = samples.map(do(row) row.ms)

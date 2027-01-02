@@ -374,7 +374,7 @@ export def performance
 			'These pairs compare the same C program with and without Nelibc on one x86-64 machine. For memory tests by CPU, buffer size and alignment, open the '
 			<a href="/nelua/nelibc/performance/"> 'libcBench dashboard'
 			'.'
-		<p className="chart-label"> "{run.machine} · {run.when} · Nelibc {run.paired.source_base.slice(0,7)} · FTLC 0.6.2 · {run.pairs} paired rounds"
+		<p className="chart-label"> "{run.machine} · {run.timingWhen} · Nelibc {run.paired.source_base.slice(0,7)} · FTLC {run.ftlcVersion} · {run.pairs} paired rounds"
 		<div className="panel">
 			<fieldset className="switcher timing-mode">
 				<legend className="visually-hidden"> 'Choose a workload'
@@ -429,7 +429,7 @@ export def evidence
 	<div>
 		<p className="chapter-label"> 'Evidence'
 		<h2> 'Download the data'
-		<p className="lead"> "The runtime comparison ran on {run.date} UTC on {run.machine}. Timing, compiler and FTLC results use Nelibc {run.paired.source_base.slice(0,7)}. Other coverage and conformance results use {run.commit.slice(0,7)}."
+		<p className="lead"> "The runtime comparison ran on {run.timingDate} UTC on {run.machine}. Timing, compiler and FTLC results use Nelibc {run.paired.source_base.slice(0,7)}. Other coverage and conformance results use {run.commit.slice(0,7)} from {run.when}."
 		<p className="upstream-links">
 			<a href="https://github.com/Spaceghost/nelibc/tree/{run.commit}/benchmarks/comparison"> "Coverage {run.commit.slice(0,8)}"
 			<a href="https://github.com/Spaceghost/nelibc/tree/{run.paired.source_base}/benchmarks/comparison"> "Timings {run.paired.source_base.slice(0,8)}"
@@ -495,7 +495,7 @@ export def overview
 							"{group.label} · "
 							<strong> "{run.timing(group.id, 'parse-record', 0).speedup.toFixed(2)}×"
 				<a href="/nelua/nelibc/#performance"> 'Timings and ranges'
-		<p className="small muted"> "{run.when} · {run.machine} · {run.pairs} paired rounds per case"
+		<p className="small muted"> "{run.timingWhen} · {run.machine} · {run.pairs} paired rounds per case"
 		<div className="actions">
 			<a className="button" href="/nelua/nelibc/#all-results"> "Browse {run.results.length} results"
 			<a className="button button-ghost" href="/nelua/nelibc/#formatting"> 'Standalone timings'

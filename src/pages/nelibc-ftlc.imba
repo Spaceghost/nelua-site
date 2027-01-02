@@ -44,7 +44,7 @@ export def profile
 					<a href="/nelua/compiler/#ftlc"> 'Call Nelibc from Nelua'
 					<a href="#compilers"> 'Compare compilers ↓'
 			<aside className="panel ftlc-scores" aria-label="FTLC coverage and tests">
-				<p className="chapter-label"> "Static results · FTLC 0.6.2 · {run.date}"
+				<p className="chapter-label"> "Static results · FTLC {run.version} · {run.date}"
 				<div className="ftlc-score">
 					<h3> 'Names in the archive'
 					<strong> "{run.coverage.count} / {formatCount(run.coverage.total)}"
@@ -98,7 +98,7 @@ export def profile
 				"Of {run.results.total} cases, {run.results.faster} were faster with Nelibc every round, {run.results.slower} were slower every round and {run.results.overlap} had overlapping results. "
 				<a href="#benchmark-results" id="ftlc-results"> 'See all FTLC timings →'
 			<p className="chart-note">
-				"bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC · {run.pairs} alternating pairs. Percentages show the median change in time across pairs. FTLC keeps builtins enabled. Each result measures the linked program."
+				"{run.machine} · {run.date} UTC · {run.pairs} alternating pairs. Percentages show the median change in time across pairs. FTLC keeps builtins enabled. Each result measures the linked program."
 		<p className="upstream-links" id="ftlc-data">
 			<a href=guide> 'FTLC setup'
 			<a href=report> 'Measurement method'
@@ -135,7 +135,7 @@ export def builds
 									<small> "{compiler.runtime} · {compiler.linkage}"
 								meter(value, metric.max, compiler.id == 'ftlc' ? 'fill-owned' : 'fill-compiler')
 								<span> "{formatMeasure(i == 0 ? value : value / 1024)} {metric.unit}"
-			<p className="chart-note"> "bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC. Builds used different runtimes and compiler defaults. TinyCC compiled the C source and Zig cc linked it."
+			<p className="chart-note"> "{run.machine} · {run.buildDate} UTC. Builds used different runtimes and compiler defaults. TinyCC compiled the C source and Zig cc linked it."
 		<details>
 			<summary> 'Versions, ranges and build method'
 			<p> 'Each round started with a fresh copy of the same C file. We rotated the build order, kept the toolchain caches warm and excluded one warm-up round. Timing started at the compiler invocation and stopped when the linker finished.'

@@ -228,7 +228,25 @@
 .ng-speeds p {	margin: .65rem 0 0;
 	max-width: 88ch;}
 
-.ng-switch {	margin-top: 1.1rem;}
+.ng-filter-set {	margin-top: 1.1rem;}
+
+.ng-switch {	flex: 0 0 100%;
+	min-width: 0;
+	margin-top: .1rem;}
+
+.ng-filter-set .ng-compare-label {	min-width: 7rem;}
+
+#nb-show-slower:checked ~ .ng-switch .ng-faster,#nb-show-slower:checked ~ .ng-switch .ng-equal {	display: none;}
+
+#nb-show-faster:checked ~ .ng-switch .ng-slower,#nb-show-faster:checked ~ .ng-switch .ng-equal {	display: none;}
+
+#nb-show-shell:checked ~ .ng-switch .ng-command-test {	display: none;}
+
+#nb-show-core:checked ~ .ng-switch .ng-added,#nb-show-added:checked ~ .ng-switch .ng-core {	display: none;}
+
+.ng-empty {	display: none;}
+
+#nb-show-slower:checked ~ .ng-switch .ng-no-slow,#nb-show-faster:checked ~ .ng-switch .ng-no-fast {	display: block;}
 
 .ng-compare-label {	padding-right: .35rem;
 	font-weight: 600;}

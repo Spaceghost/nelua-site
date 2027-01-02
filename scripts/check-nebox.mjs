@@ -2,7 +2,7 @@
 // whose radio button is initially off. SVG positions encode log2(speed).
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { comparisons, multicall, revision, runDate, wcComparisons } from '../src/nebox-results.mjs'
+import { comparisons, filters, multicall, revision, runDate, wcComparisons } from '../src/nebox-results.mjs'
 
 for (const prefix of ['', 'nelua/']) {
   const file = 'build/site/' + prefix + 'nebox/index.html'
@@ -12,6 +12,13 @@ for (const prefix of ['', 'nelua/']) {
   assert.equal(inputs.length, comparisons.length)
   assert.equal(inputs.filter(tag => tag.includes(' checked=')).length, 1)
   assert.ok(inputs[0].includes('id="nb-fastest"') && inputs[0].includes(' checked='))
+  for (const filter of filters) {
+    assert.ok(html.includes('id="nb-show-' + filter.id + '"'))
+    assert.ok(html.includes('for="nb-show-' + filter.id + '"'))
+  }
+  const mismatches = Object.values(multicall.cases).flatMap(test => Object.values(test.outcomes))
+    .filter(outcome => outcome.state === 'mismatch')
+  assert.equal((html.match(/>Mismatch<\/td>/g) ?? []).length, mismatches.length)
   let bars = 0
   for (const chart of comparisons) {
     const id = 'nb-chart-' + chart.id
@@ -21,11 +28,14 @@ for (const prefix of ['', 'nelua/']) {
     const workloads = Object.values(multicall.cases)
     const expected = workloads.filter(c => chart.id === 'fastest' || chart.id in c.median_ms)
     assert.equal(entries.length, expected.length, id)
-    const step = 1000 / (chart.ticks.length - 1)
+    assert.ok(chart.ticks.length <= 7 && chart.ticks.some(tick => tick.label === '1×'))
+    const step = 1000 / ((chart.ticks.length - 1) * chart.step)
+    for (const note of chart.notes) assert.ok(panel.includes(note), note)
     let last = 0
     for (const entry of entries) {
       const name = entry.match(/<strong>([^<]+)<\/strong>/)[1]
       const times = multicall.cases[name].median_ms
+      assert.equal(entry.split('"')[0].includes('ng-script'), multicall.cases[name].argv[0] === 'sh')
       const rival = chart.id === 'fastest'
         ? Math.min(...Object.entries(times).filter(([k]) => !['baseline', 'nebox'].includes(k)).map(([, t]) => t))
         : times[chart.id]

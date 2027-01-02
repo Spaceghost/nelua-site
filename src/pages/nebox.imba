@@ -9,50 +9,59 @@ const count = inventory.applets.length
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
 export const description = "Nebox is a native Nelua userland. Browse its {count} standalone applets, try its shell, and check command coverage against BusyBox and Toybox."
 
-import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, comparisons, wcComparisons, closeCalls, gzipResults, gzipInput, gzipSizeNote } from '../nebox-results.mjs'
+import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, coreScore, extraScore, filters, rows, pairs, ms, comparisons, wcComparisons, closeCalls, gzipResults, gzipInput, gzipSizeNote } from '../nebox-results.mjs'
 
 def speedChart
 	<div className="ng-speeds">
-		<p id="nb-scale"> 'At 1× the commands tied. On the right, 2× means Nebox took half as long. On the left, 0.5× means it took twice as long.'
-		<div className="project-switch ng-switch" html:role="group" aria-label="Compare Nebox with" aria-describedby="nb-scale">
-			<span className="ng-compare-label"> 'Compare with'
-			for panel, i in comparisons
-				<input className="project-radio ng-choice" type="radio" name="nb-reference" html:id="nb-{panel.id}" html:checked=(i == 0 ? '' : null) aria-controls="nb-chart-{panel.id}">
-				<label html:for="nb-{panel.id}"> panel.label
-				<section id="nb-chart-{panel.id}" className="project-result ng-view" aria-labelledby="nb-{panel.id}">
-					<div className="ng-key">
-						<span className="ng-key-fast"> "{panel.faster} faster"
-						<span className="ng-key-slow"> "{panel.slower} slower"
-						if panel.equal
-							<span> "{panel.equal} equal"
-						<span className="ng-key-note"> "{panel.results.length} matched · slowest relative speed first"
-					<div className="ng-comparison ng-axis" aria-hidden="true">
-						<span> 'Workload'
-						<div className="ng-ticks">
-							for tick in panel.ticks
-								<span className=(tick.parity ? 'ng-mid' : 'ng-tick')> tick.label
-						<span className="ng-heading"> 'Relative speed'
-						<span className="ng-heading"> 'Nebox / rival (ms)'
-					<ol className="ng-comparisons">
-						for entry in panel.results
-							<li className="ng-comparison ng-{entry.direction}">
-								<span className="ng-workload">
-									<strong> entry.name
-									<span> "vs {entry.other}"
-								<svg html:class="ng-scale" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
-									for tick in panel.ticks
-										<line html:class=(tick.parity ? 'ng-origin' : 'ng-grid') x1=tick.x x2=tick.x y1=0 y2=32 vector-effect="non-scaling-stroke">
-									<rect x=entry.left width=entry.width y=10 height=12>
-									<line html:class="ng-tip" x1=entry.end x2=entry.end y1=8 y2=24 vector-effect="non-scaling-stroke">
-								<span className="ng-ratio">
-									<strong> entry.value
-									<span> entry.delta
-								<span className="ng-millis" aria-label="Nebox {entry.nebox} milliseconds, {entry.other} {entry.reference} milliseconds">
-									<strong> entry.nebox
-									" / {entry.reference}"
-					if panel.excluded
-						<p className="ng-no-result"> "No matching {panel.label} result for {panel.excluded}."
-		<p className="ng-speed-note"> 'Fastest rival selects the quickest verified alternative for each workload. Each tick doubles the relative speed. Percentages show the change in elapsed time.'
+		<p id="nb-scale"> 'At 1× the commands tied. Right of the line, 2× means Nebox took half as long. Left of the line, 0.5× means it took twice as long.'
+		<div className="project-switch ng-filter-set" html:role="group" aria-label="Filter speed comparisons">
+			<span className="ng-compare-label"> 'Show'
+			for option, i in filters
+				<input className="project-radio ng-filter" type="radio" name="nb-filter" html:id="nb-show-{option.id}" html:checked=(i == 0 ? '' : null)>
+				<label html:for="nb-show-{option.id}"> option.label
+			<div className="project-switch ng-switch" html:role="group" aria-label="Compare Nebox with" aria-describedby="nb-scale">
+				<span className="ng-compare-label"> 'Compare with'
+				for panel, i in comparisons
+					<input className="project-radio ng-choice" type="radio" name="nb-reference" html:id="nb-{panel.id}" html:checked=(i == 0 ? '' : null) aria-controls="nb-chart-{panel.id}">
+					<label html:for="nb-{panel.id}"> panel.label
+					<section id="nb-chart-{panel.id}" className="project-result ng-view" aria-labelledby="nb-{panel.id}">
+						<div className="ng-key">
+							<span className="ng-key-fast"> "{panel.faster} faster"
+							<span className="ng-key-slow"> "{panel.slower} slower"
+							if panel.equal
+								<span> "{panel.equal} equal"
+							<span className="ng-key-note"> "{panel.results.length} matched overall · slowest relative speed first"
+						<div className="ng-comparison ng-axis" aria-hidden="true">
+							<span> 'Workload'
+							<div className="ng-ticks">
+								for tick in panel.ticks
+									<span className=(tick.parity ? 'ng-mid' : 'ng-tick')> tick.label
+							<span className="ng-heading"> 'Relative speed'
+							<span className="ng-heading"> 'Nebox / rival (ms)'
+						<ol className="ng-comparisons">
+							for entry in panel.results
+								<li className="ng-comparison ng-{entry.direction} {entry.kind}">
+									<span className="ng-workload">
+										<strong> entry.name
+										<span> "vs {entry.other}"
+									<svg html:class="ng-scale" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
+										for tick in panel.ticks
+											<line html:class=(tick.parity ? 'ng-origin' : 'ng-grid') x1=tick.x x2=tick.x y1=0 y2=32 vector-effect="non-scaling-stroke">
+										<rect x=entry.left width=entry.width y=10 height=12>
+										<line html:class="ng-tip" x1=entry.end x2=entry.end y1=8 y2=24 vector-effect="non-scaling-stroke">
+									<span className="ng-ratio">
+										<strong> entry.value
+										<span> entry.delta
+									<span className="ng-millis" aria-label="Nebox {entry.nebox} milliseconds, {entry.other} {entry.reference} milliseconds">
+										<strong> entry.nebox
+										" / {entry.reference}"
+						if panel.slower == 0
+							<p className="ng-empty ng-no-slow"> 'No slowdowns in these matched tests.'
+						if panel.faster == 0
+							<p className="ng-empty ng-no-fast"> 'No speedups in these matched tests.'
+						for note in panel.notes
+							<p className="ng-no-result"> note
+		<p className="ng-speed-note"> 'Fastest rival selects the quickest verified alternative for each workload. On this logarithmic scale, equal distances mean equal speed ratios. The totals include all matched workloads for the selected rival.'
 
 export def body
 	<div className="nebox-guide">
@@ -147,7 +156,7 @@ export def body
 			<div className="ng-speed-intro">
 				<h2 id="multicall"> 'Speedups and slowdowns'
 				<span> "Nebox {revision} · {runDate}"
-			<p> "Nebox had the lowest median on {led} of {rows.length} workloads against GNU, BusyBox, Toybox and RustBox."
+			<p> "Nebox had the lowest median on {led} of {rows.length} workloads against GNU, BusyBox, Toybox and RustBox. It led on {coreScore} original tests and {extraScore} added tests in this run."
 			if closeCalls
 				<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
 			speedChart()
@@ -191,7 +200,7 @@ export def body
 												<strong> cell.value
 											else
 												cell.value
-				<p> "Bold marks the lowest current median. A dash means no matching run. Only commands with verified output and exit status count. The last column reruns Nebox {previous} alongside {revision}."
+				<p> "Times are in milliseconds. Bold marks the lowest current median. A dash means a command was unavailable. Mismatch means the output or exit status differed from the reference. Only verified results enter the charts. The last column reruns Nebox {previous} alongside {revision}."
 
 				<p>
 					'Nebox finished ahead in these matched comparisons.'
@@ -200,7 +209,8 @@ export def body
 			<p> 'The shell rows use each toolbox’s sh applet and GNU Bash in POSIX mode. The separate shell shootout runs nsh and includes dash, ksh93, mksh, posh, yash and zsh.'
 			<div className="ng-links">
 				<a href=multicallAsset> 'Samples, fixtures, binary hashes and missing commands (JSON)'
-				<a href="https://github.com/Spaceghost/nebox/blob/{source}/tools/compare_multicall.py"> 'Reproduce the comparison'
+				<a href="https://github.com/Spaceghost/nebox/blob/{source}/tools/compare_multicall.py"> 'Reproduce with --suite all'
+				<a href="/nelua/assets/shootouts/20270102/bb70ab5/multicall.json"> 'Earlier 19-workload run'
 				<a href="/nelua/shootouts/#nsh-counter"> 'Compare all eleven shells'
 				<a href="/nelua/assets/shootouts/20261214/6b5535b/multicall.json"> 'December 2026 run'
 		<section className="ng-section" aria-labelledby="compatibility">

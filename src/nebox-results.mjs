@@ -45,7 +45,23 @@ export const catalog = verified('nsh-catalog')
 export const wc = verified('nebox-wc')
 
 export const contenders = ['nebox', 'gnu', 'busybox', 'toybox', 'rustbox']
+// A workload belongs to the earlier suite only if its command and input
+// still match. Compare the cohorts on the current run, on the same CPU.
+const original = read('public/nelua/assets/shootouts/20270102/bb70ab5/multicall.json')
+const missing = {unavailable: '—', mismatch: 'Mismatch', timeout: 'Timeout'}
 export const rows = Object.entries(multicall.cases).map(([name, test]) => {
+  const cohort = name in original.cases ? 'core' : 'added'
+  if (cohort === 'core') {
+    assert.deepEqual(test.argv, original.cases[name].argv)
+    assert.equal(test.stdin, original.cases[name].stdin)
+    assert.equal(test.reference_sha256, original.cases[name].reference_sha256)
+  }
+  for (const id of [...contenders, 'baseline']) {
+    const status = test.outcomes[id].state
+    assert.equal(id in test.median_ms, status === 'matched')
+    if (status !== 'matched') assert.ok(status in missing)
+  }
+  assert.equal(test.outcomes.nebox.state, 'matched')
   const times = test.median_ms
   for (const [id, ms] of Object.entries(times)) {
     assert.equal(test.outcomes[id].state, 'matched')
@@ -56,13 +72,25 @@ export const rows = Object.entries(multicall.cases).map(([name, test]) => {
     assert.ok(Math.abs(ms - median) < 1e-8)
   }
   const ranked = contenders.filter(k => k in times).sort((a, b) => times[a] - times[b])
+  assert.ok(ranked.length > 1, 'Missing a verified rival for ' + name)
   const best = ranked[0]
   const close = times[ranked[1]] < 1.02 * times[best]
-  return { name, times, best, close, cells: [...contenders, 'baseline'].map(id => ({
-    id, value: times[id]?.toFixed(3) ?? '—', fastest: id === best
+  return { name, times, best, close, cohort, shell: test.argv[0] === 'sh', cells: [...contenders, 'baseline'].map(id => ({
+    id, value: times[id]?.toFixed(3) ?? missing[test.outcomes[id].state], fastest: id === best
   })) }
 })
 export const led = rows.filter(r => r.best === 'nebox').length
+const score = group => {
+  const cohort = rows.filter(r => r.cohort === group)
+  return cohort.filter(r => r.best === 'nebox').length + ' of ' + cohort.length
+}
+export const coreScore = score('core')
+export const extraScore = score('added')
+export const filters = [
+  {id: 'all', label: 'All'}, {id: 'slower', label: 'Slowdowns'},
+  {id: 'faster', label: 'Speedups'}, {id: 'shell', label: 'Shell'},
+  {id: 'core', label: 'Original tests'}, {id: 'added', label: 'Added tests'}
+]
 export const closeCalls = rows.filter(r => r.close).map(r => r.name).join(', ')
 export const pairs = contenders.slice(1).map((id, i) => {
   const matching = rows.filter(row => id in row.times)
@@ -78,32 +106,43 @@ const otherTools = contenders.filter(id => id !== 'nebox')
 
 function comparison(id, label) {
   const results = []
-  const excluded = []
-  for (const {name, times} of rows) {
+  const skipped = {unavailable: [], mismatch: [], timeout: []}
+  for (const {name, times, cohort, shell} of rows) {
     const other = id === 'fastest'
       ? otherTools.filter(k => k in times).sort((a, b) => times[a] - times[b])[0]
       : id
     if (!(other in times)) {
-      excluded.push(name)
+      skipped[multicall.cases[name].outcomes[id].state].push(name)
       continue
     }
     const ratio = times[other] / times.nebox
     const saved = (1 - times.nebox / times[other]) * 100
     const direction = ratio > 1 ? 'faster' : ratio < 1 ? 'slower' : 'equal'
     const pct = Math.abs(saved) < 0.05 ? '<0.1' : Math.abs(saved).toFixed(1)
-    const delta = saved === 0 ? 'Same time' : pct + (saved > 0 ? '% less time' : '% more time')
-    const value = ratio.toFixed(Math.abs(ratio - 1) < 0.01 ? 3 : 2) + '×'
-    results.push({ name, other: names[other], ratio, value, direction, delta,
+    const delta = ratio < 0.25 ? (1 / ratio).toFixed(1) + '× as long'
+      : saved === 0 ? 'Same time' : pct + (saved > 0 ? '% less time' : '% more time')
+    const value = (ratio < 0.1 ? Number(ratio.toPrecision(2)).toString()
+      : ratio.toFixed(Math.abs(ratio - 1) < 0.01 ? 3 : 2)) + '×'
+    const kind = 'ng-' + cohort + (shell ? ' ng-script' : ' ng-command-test')
+    results.push({ name, other: names[other], ratio, value, direction, delta, kind,
       nebox: times.nebox.toFixed(3), reference: times[other].toFixed(3) })
   }
   results.sort((a, b) => a.ratio - b.ratio)
-  const low = Math.min(-1, ...results.map(row => Math.floor(Math.log2(row.ratio))))
-  const high = Math.max(1, ...results.map(row => Math.ceil(Math.log2(row.ratio))))
+  // Keep the 1× grid line and use at most six intervals, even on narrow
+  // screens. Step by whole powers of two so labels never collide.
+  const min = Math.min(-1, ...results.map(row => Math.floor(Math.log2(row.ratio))))
+  const max = Math.max(1, ...results.map(row => Math.ceil(Math.log2(row.ratio))))
+  let step = 1
+  while (Math.ceil(max / step) - Math.floor(min / step) > 6) step++
+  const low = Math.floor(min / step) * step
+  const high = Math.ceil(max / step) * step
   const x = power => (power - low) * 1000 / (high - low)
   const mid = x(0)
-  const ticks = Array.from({length: high - low + 1}, (_, i) => ({
-    label: 2 ** (i + low) + '×', x: x(i + low), parity: i + low === 0
-  }))
+  const ticks = Array.from({length: (high - low) / step + 1}, (_, i) => {
+    const p = low + step * i
+    const label = p < -1 ? '1/' + 2 ** -p : 2 ** p
+    return {label: label + '×', x: x(p), parity: p === 0}
+  })
   for (const row of results) {
     row.end = x(Math.log2(row.ratio))
     row.left = Math.min(mid, row.end)
@@ -112,7 +151,11 @@ function comparison(id, label) {
   const faster = results.filter(r => r.direction === 'faster').length
   const slower = results.filter(r => r.direction === 'slower').length
   const equal = results.length - faster - slower
-  return {id, label, ticks, mid, results, faster, slower, equal, excluded: excluded.join(', ')}
+  const notes = []
+  if (skipped.mismatch.length) notes.push('Output or exit status differed for ' + skipped.mismatch.join(', ') + '.')
+  if (skipped.timeout.length) notes.push('Timed out on ' + skipped.timeout.join(', ') + '.')
+  if (skipped.unavailable.length) notes.push('Unavailable commands prevented a comparison for ' + skipped.unavailable.join(', ') + '.')
+  return {id, label, ticks, step, mid, results, faster, slower, equal, notes}
 }
 
 export const comparisons = Object.entries({ fastest: 'Fastest rival', ...names })

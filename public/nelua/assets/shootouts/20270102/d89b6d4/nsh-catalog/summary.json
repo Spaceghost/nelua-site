@@ -1,0 +1,26 @@
+{
+  "case": "nsh-catalog",
+  "fastest_outside_ms": 0.861226,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 4,
+    "stdout_sha256": "a4b3116b2c9879d49feca51c192ebaf0415d79d7b915f5e6db1e75153d63cda9"
+  },
+  "medians_ms": {
+    "bash": 1.778022,
+    "busybox": 0.861226,
+    "dash": 0.8891515,
+    "ksh93": 1.543911,
+    "mksh": 1.9178085,
+    "nsh": 0.7772075,
+    "posh": 1.8377940000000001,
+    "toybox": 2.631487,
+    "yash": 2.0535550000000002,
+    "zsh": 1.8113175
+  },
+  "nelua_ms": 0.7772075,
+  "outside_over_nelua": 1.108103048413712,
+  "project": "nsh",
+  "rounds": 30,
+  "status": "verified"
+}

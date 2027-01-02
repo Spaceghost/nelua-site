@@ -252,8 +252,34 @@ global css .ng-speeds p
 	raw-margin: .65rem 0 0
 	raw-max-width: 88ch
 
-global css .ng-switch
+global css .ng-filter-set
 	raw-margin-top: 1.1rem
+
+global css .ng-switch
+	raw-flex: 0 0 100%
+	raw-min-width: 0
+	raw-margin-top: .1rem
+
+global css .ng-filter-set .ng-compare-label
+	raw-min-width: 7rem
+
+global css #nb-show-slower@checked ~ .ng-switch .ng-faster,#nb-show-slower@checked ~ .ng-switch .ng-equal
+	raw-display: none
+
+global css #nb-show-faster@checked ~ .ng-switch .ng-slower,#nb-show-faster@checked ~ .ng-switch .ng-equal
+	raw-display: none
+
+global css #nb-show-shell@checked ~ .ng-switch .ng-command-test
+	raw-display: none
+
+global css #nb-show-core@checked ~ .ng-switch .ng-added,#nb-show-added@checked ~ .ng-switch .ng-core
+	raw-display: none
+
+global css .ng-empty
+	raw-display: none
+
+global css #nb-show-slower@checked ~ .ng-switch .ng-no-slow,#nb-show-faster@checked ~ .ng-switch .ng-no-fast
+	raw-display: block
 
 global css .ng-compare-label
 	raw-padding-right: .35rem

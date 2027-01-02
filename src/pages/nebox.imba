@@ -95,7 +95,7 @@ export def body
 					'Inspect processes with ps and top, find or signal them with pgrep and pkill, send local messages with logger, and read the kernel log with dmesg.'
 				<p>
 					<strong> 'Archives. '
-					'Build a newc initramfs with cpio, extract ZIP files with unzip, and work with bzip2 streams using bzip2, bunzip2 and bzcat.'
+					'Build a newc initramfs with cpio, extract ZIP files with unzip, and read or write gzip, bzip2, xz and LZMA streams. Use xzcat to send decompressed data to a pipe.'
 				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
@@ -150,8 +150,8 @@ export def body
 					<h3> 'Archives and checksums'
 					<p>
 						'Use '
-						<code> 'tar -xjf package.tar.bz2'
-						' to extract a bzip2 archive or '
+						<code> 'tar -xJf package.tar.xz'
+						' to extract an xz archive or '
 						<code> 'unzip -t package.zip'
 						' to check a ZIP file. Verify a downloaded file with '
 						<code> 'sha256sum'

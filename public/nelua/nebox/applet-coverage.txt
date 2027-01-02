@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 134 | 138 | 272 |
-| BusyBox only | 7 | 160 | 167 |
+| Both projects | 135 | 137 | 272 |
+| BusyBox only | 12 | 155 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 167 | 357 | 524 |
+| Union | 173 | 351 | 524 |
 
 ## Applet names
 
@@ -266,8 +266,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `lspci` | yes | yes | Missing | — |
 | `lsscsi` | yes |  | Missing | — |
 | `lsusb` | yes | yes | Missing | — |
-| `lzcat` | yes |  | Missing | — |
-| `lzma` | yes |  | Missing | — |
+| `lzcat` | yes |  | Registered | — |
+| `lzma` | yes |  | Registered | — |
 | `lzop` | yes |  | Missing | — |
 | `lzopcat` | yes |  | Missing | — |
 | `makedevs` | yes | yes | Missing | — |
@@ -504,11 +504,11 @@ A dash in a Nebox column means neither upstream requires that form.
 | `unit` | yes |  | Missing | — |
 | `unix2dos` | yes | yes | Registered | — |
 | `unlink` | yes | yes | Registered | — |
-| `unlzma` | yes |  | Missing | — |
+| `unlzma` | yes |  | Registered | — |
 | `unlzop` | yes |  | Missing | — |
 | `unset` |  | shell | — | Builtin |
 | `unshare` | yes | yes | Missing | — |
-| `unxz` | yes |  | Missing | — |
+| `unxz` | yes |  | Registered | — |
 | `unzip` | yes |  | Registered | — |
 | `uptime` | yes | yes | Registered | — |
 | `useradd` |  | yes | Missing | — |
@@ -536,8 +536,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `whois` | yes |  | Missing | — |
 | `xargs` | yes | yes | Registered | — |
 | `xxd` | yes | yes | Missing | — |
-| `xz` | yes |  | Missing | — |
-| `xzcat` | yes | yes | Missing | — |
+| `xz` | yes |  | Registered | — |
+| `xzcat` | yes | yes | Registered | — |
 | `yes` | yes | yes | Registered | — |
 | `zcat` | yes | yes | Registered | — |
 | `zcip` | yes |  | Missing | — |

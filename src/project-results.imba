@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { benchRoot } from './nebox-results.mjs'
 
 # Boot series use different clocks. Keep each interval independent, including
 # the direct-shell control with the same gzip image.
@@ -56,7 +57,7 @@ export def supervisor
 	}
 
 export def shellWorkload name, label, caption, note
-	const path = "public/nelua/assets/shootouts/20261214/6b5535b/nsh-{name}/summary.json"
+	const path = "public{benchRoot}nsh-{name}/summary.json"
 	const run = JSON.parse(readFileSync(path, 'utf8'))
 	if run.status != 'verified'
 		throw new Error("Missing shell verification for {name}")

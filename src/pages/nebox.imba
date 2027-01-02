@@ -9,9 +9,7 @@ const count = inventory.applets.length
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
 export const description = "Nebox is a native Nelua userland. Browse its {count} standalone applets, try its shell, and check command coverage against BusyBox and Toybox."
 
-const multicallAsset = '/nelua/assets/shootouts/20261214/6b5535b/multicall.json'
-const multicall = JSON.parse(readFileSync('public' + multicallAsset, 'utf8'))
-const contenders = ['nebox', 'gnu', 'busybox', 'toybox', 'rustbox']
+import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, wcRows, closeCalls } from '../nebox-results.mjs'
 
 export def body
 	<div className="nebox-guide">
@@ -104,26 +102,38 @@ export def body
 					<a href="https://spacegho.st/cascadia/#system"> 'See what ships in Cascadia.'
 		<section className="ng-section" aria-labelledby="multicall">
 			<h2 id="multicall"> 'Nebox, GNU, BusyBox, Toybox and RustBox'
-			<p> '14 December 2026 · median milliseconds per process over 20 measured rounds on one i7-9700K core. Each tool received the same input. A time appears only when its output and exit status matched the reference. Lower is faster.'
-			<p> 'Nebox led 16 of the 19 workloads. GNU led line counting and sorting, and Toybox decoded gzip fastest. In head-to-head comparisons, Nebox finished ahead of RustBox on 16 of 16 matching workloads, BusyBox on 19 of 19, Toybox on 18 of 19, and GNU on 13 of 16.'
+			<p> "{runDate} · Nebox had the lowest median on {led} of {rows.length} workloads. Each run used one i7-9700K core, two warmups and {multicall.rounds} measured rounds in rotating order. The table shows milliseconds per process. Lower is faster."
+			<p> "Sorting 131,072 records took {ms('sort')} ms, down from {ms('sort', 'baseline')} ms. GNU sort took {ms('sort', 'gnu')} ms. Counting lines in the same file took {ms('wc -l')} ms versus {ms('wc -l', 'gnu')} ms for GNU. For gzip decoding Nebox took {ms('gzip decode')} ms and Toybox took {ms('gzip decode', 'toybox')} ms."
 			<div className="table-wrap" html:tabindex="0">
 				<table>
 					<thead>
 						<tr>
 							<th scope="col"> 'Workload'
-							for label in ['Nebox', 'GNU', 'BusyBox', 'Toybox', 'RustBox']
+							for label in ['Nebox', 'GNU', 'BusyBox', 'Toybox', 'RustBox', "Previous ({previous})"]
 								<th scope="col"> label
 					<tbody>
-						for name in Object.keys(multicall.cases)
+						for row in rows
 							<tr>
-								<th scope="row"> name
-								for id in contenders
-									<td> multicall.cases[name].median_ms[id]?.toFixed(3) or '—'
-			<p> 'The shell rows use each toolbox’s sh applet and GNU Bash in POSIX mode. The dedicated shell comparison also includes dash, ksh93, mksh, posh, yash and zsh. Its catalog workload exercises parameter expansion.'
+								<th scope="row"> row.name
+								for cell in row.cells
+									<td>
+										if cell.fastest
+											<strong> cell.value
+										else
+											cell.value
+			<p> "Bold marks the lowest current median. A dash means no matching run. Only commands with verified output and exit status count. The last column reruns Nebox {previous} alongside {revision}."
+			if closeCalls
+				<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
+			<p>
+				'Nebox finished ahead in these matched comparisons.'
+				for pair in pairs
+					<span> " {pair.name} {pair.ahead}/{pair.matched}."
+			<p> 'The shell rows use each toolbox’s sh applet and GNU Bash in POSIX mode. The separate shell shootout runs nsh and includes dash, ksh93, mksh, posh, yash and zsh.'
 			<div className="ng-links">
 				<a href=multicallAsset> 'Samples, fixtures, binary hashes and missing commands (JSON)'
-				<a href="https://github.com/Spaceghost/nebox/blob/8c47b995fcf51b2f1b0496ea7e00353a2810ae12/tools/compare_multicall.py"> 'Reproduce the comparison'
+				<a href="https://github.com/Spaceghost/nebox/blob/{source}/tools/compare_multicall.py"> 'Reproduce the comparison'
 				<a href="/nelua/shootouts/#nsh-counter"> 'Compare all eleven shells'
+				<a href="/nelua/assets/shootouts/20261214/6b5535b/multicall.json"> 'December 2026 run'
 		<section className="ng-section" aria-labelledby="compatibility">
 			<h2 id="compatibility"> 'Using the toolbox'
 			<div className="ng-features">
@@ -229,34 +239,29 @@ export def body
 
 		<section className="ng-section" aria-labelledby="line-count">
 			<h2 id="line-count"> 'Counting lines in Nelibc source'
-			<p> '22 November 2026 · median elapsed milliseconds across 15 measured rounds on an i5-10400. Each process read the same 1,965,199-byte file. The line-only path now counts newline bytes directly.'
+			<p> "{runDate} · Each process read the same 1,965,199 bytes of Nelibc source from the November comparison. The table shows medians over 15 measured rounds on one i7-9700K core. Both Nebox builds and GNU wc counted 47,135 lines."
 			<div className="table-wrap" html:tabindex="0">
 				<table>
 					<thead>
 						<tr>
-							<th> 'Options'
-							<th> 'Previous Nebox (ms)'
-							<th> 'Updated Nebox (ms)'
-							<th> 'GNU wc 9.1 (ms)'
+							<th scope="col"> 'Options'
+							<th scope="col"> "Nebox {previous} (ms)"
+							<th scope="col"> "Nebox {revision} (ms)"
+							<th scope="col"> 'GNU wc 9.1 (ms)'
 					<tbody>
-						<tr>
-							<th scope="row"> '-l'
-							<td> '5.031'
-							<td> '1.644'
-							<td> '1.045'
-						<tr>
-							<th scope="row"> '-lc'
-							<td> '4.887'
-							<td> '1.697'
-							<td> '1.115'
-						<tr>
-							<th scope="row"> '-w'
-							<td> '5.209'
-							<td> '4.398'
-							<td> '10.254'
+						for row in wcRows
+							<tr>
+								<th scope="row"> row.flag
+								<td> row.before
+								<td> row.after
+								<td> row.gnu
+			<p> 'The six-way wc shootout uses a separate generated text with the same line count. The two files differ in size and contents.'
 			<div className="ng-links">
-				<a href="/nelua/assets/core-shootout.zip"> 'Individual timings and counts (ZIP)'
-				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> '21 November quartiles and ranges'
+				<a href="{benchRoot}wc.csv"> 'Individual timings and counts (CSV)'
+				<a href="{benchRoot}legacy.json"> 'Builds, fixtures and medians'
+				<a href="/nelua/assets/ecosystem-20261121/wc.py"> 'Replay script'
+				<a href="/nelua/shootouts/#nebox-wc"> 'Six-way wc comparison'
+				<a href="/nelua/assets/core-shootout.zip"> 'November samples (ZIP)'
 				<a href="/nelua/assets/ecosystem-20261121/reproduce.txt"> 'Builds and reproduction'
 
 export def footerLinks

@@ -1,0 +1,27 @@
+{
+  "case": "nsh-counter",
+  "fastest_outside_ms": 3.290682,
+  "matching_result": {
+    "exit": 0,
+    "stdout_bytes": 5,
+    "stdout_sha256": "1d8fa3c8ab49d50b30fccbbd901735d5896a5d7959a5ad7ccecb79c1c849cc66"
+  },
+  "medians_ms": {
+    "bash": 7.3591525,
+    "busybox": 3.3950065,
+    "dash": 3.290682,
+    "ksh93": 3.6365115,
+    "mksh": 6.956655,
+    "nsh": 2.397814,
+    "posh": 6.854566999999999,
+    "rustbox": 79.25887800000001,
+    "toybox": 23.191989,
+    "yash": 16.344661000000002,
+    "zsh": 7.6829775
+  },
+  "nelua_ms": 2.397814,
+  "outside_over_nelua": 1.3723674980628189,
+  "project": "nsh",
+  "rounds": 30,
+  "status": "verified"
+}

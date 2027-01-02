@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { runDate, counter, wc, led, rows } from '../nebox-results.mjs'
 export const title = 'Performance and shootouts · Nelua'
 export const description = 'Explore measured slow spots, near ties and wins across Nelua projects, with workloads, samples and historical performance runs.'
 
@@ -11,15 +12,15 @@ const timings = [
 	{ project: "nelinker", path: "nelinker/#benchmarks", task: "Link the full Lua interpreter", time: "7.02 ms", reference: "TinyCC", refTime: "7.15 ms", finding: "Peak memory was nearly identical at 5,364 and 5,420 KiB.", samplePath: "/nelua/nelinker/#link-samples" }
 	{ project: "nebuild", path: "nebuild/#benchmarks", task: "Check an unchanged target among 2,048 rules", time: "3.735 ms", reference: "Ninja", refTime: "3.884 ms", finding: "For 256 rules, nebuild took 0.788 ms and Ninja took 2.464 ms.", samplePath: "/nelua/nebuild/#build-samples" }
 	{ project: "Nelibc", path: "nelibc/#repeated-byte-search", task: "Search 64 KiB of alternating ab for aa with memmem", time: "2.86 µs", reference: "glibc", refTime: "43.11 µs", finding: "The previous Nelibc took 217.42 µs for the same miss.", samplePath: "/nelua/nelibc/#substring-samples" }
-	{ project: "Nebox", path: "nebox/#line-count", task: "Count 47,135 source lines with wc -l", time: "1.64 ms", reference: "GNU wc", refTime: "1.04 ms", finding: "The previous Nebox took 5.03 ms. All runs returned the same count.", samplePath: "/nelua/nebox/#line-count" }
-	{ project: "nsh", path: "nebox/nsh/#shell-time", task: "Run the shell catalog script", time: "8.83 ms", reference: "Debian dash", refTime: "4.46 ms", finding: "Startup alone favored nsh at 0.36 ms versus 0.52 ms.", samplePath: "/nelua/nebox/nsh/#shell-time" }
+	{ project: "Nebox", path: "nebox/#line-count", task: "Count 47,135 source lines with wc -l", time: "1.64 ms", reference: "GNU wc", refTime: "1.04 ms", finding: "The previous Nebox took 5.03 ms. All runs returned the same count.", samplePath: "/nelua/assets/core-shootout.zip" }
+	{ project: "nsh", path: "nebox/nsh/#shell-time", task: "Run the shell catalog script", time: "8.83 ms", reference: "Debian dash", refTime: "4.46 ms", finding: "Startup alone favored nsh at 0.36 ms versus 0.52 ms.", samplePath: "/nelua/assets/core-shootout.zip" }
 ]
 
 export def body comparison
 	<div className="overview">
 		<section className="overview-section" aria-labelledby="shell-loop-comparison">
 			<h2 id="shell-loop-comparison"> 'Shell loops and line counting'
-			<p className="bench-intro"> 'On 14 December 2026, nsh finished a 2,000-iteration counter in 2.344 ms, ahead of all ten other shells tested. The same Nebox binary counted 47,135 lines in 0.770 ms. GNU wc took 0.747 ms. An earlier build had a narrow lead on the same input, so the order changed between runs.'
+			<p className="bench-intro"> "{runDate} · The nsh counter took {counter.nsh.toFixed(3)} ms against {counter.dash.toFixed(3)} ms for dash and {counter.busybox.toFixed(3)} ms for BusyBox ash. Nebox counted 47,135 generated lines in {wc.nebox.toFixed(3)} ms and GNU wc in {wc.gnu.toFixed(3)} ms. Across the separate toolbox comparison, Nebox had the lowest median on {led} of {rows.length} workloads."
 			<div className="bench-sources">
 				<a href="/nelua/nebox/nsh/#shell-loops"> 'What changed in nsh'
 				<a href="/nelua/shootouts/#nsh-counter"> 'Compare the shells'

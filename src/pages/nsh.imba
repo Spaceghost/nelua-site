@@ -1,5 +1,6 @@
 import { intro, results, choices, snippet } from '../project-guide.imba'
 import { shellWorkload } from '../project-results.imba'
+import { runDate, counter, catalog, reader, launch, benchRoot, revision, source } from '../nebox-results.mjs'
 export const title = "nsh · the Nelua shell · spacegho.st/nelua"
 export const description = "nsh is nebox's interactive POSIX shell, written in Nelua on nelibc: a line editor with history search and completion, error recovery, and the full POSIX command language checked against dash, in one static binary with no host libc."
 
@@ -16,7 +17,7 @@ export def body
 		})
 		results({
 			title: 'Shell timings'
-			date: 'Linux · 14 Dec 2026'
+			date: "Linux · {runDate}"
 			more: ['#shell-loops','All shell results']
 			views: [
 				shellWorkload('counter','Counter','For nsh to count to 2,000','Four of eleven shells on an i7-9700K. Bars show median time for the same loop. Lower is faster.')
@@ -221,19 +222,22 @@ export def body
 					<code> "set -o emacs"
 					" restores Emacs keys."
 			<h2 className="section" id="shell-loops"> "A 2,000-iteration shell loop"
-			<p> "On 14 December 2026, nsh counted to 2,000 in 2.344 ms, down from 9.31 ms on the previous build. It had the lowest median of eleven shells. Dash took 3.239 ms, BusyBox ash 3.352 ms, GNU Bash 7.388 ms, Toybox sh 22.798 ms and RustBox sh 43.316 ms. Each process started fresh, ran the script and printed its answer."
-			<p> "The shorter catalog also exercises case patterns, variable lengths and arithmetic. Ten shells printed the expected total of 336. The nsh median was 0.790 ms, BusyBox ash 0.847 ms and GNU Bash 1.708 ms. RustBox exited on the catalog script."
-			<p> "Both builds used the same compiler and libc on one pinned i7-9700K core. The shell now reuses parsed assignment boundaries and expands common quoted variables and arithmetic assignments without building temporary field buffers."
+			<p> "{runDate} · Eleven shells counted to 2,000. The median for nsh was {counter.nsh.toFixed(3)} ms. Dash took {counter.dash.toFixed(3)} ms, BusyBox ash {counter.busybox.toFixed(3)} ms, GNU Bash {counter.bash.toFixed(3)} ms, Toybox sh {counter.toybox.toFixed(3)} ms and RustBox sh {counter.rustbox.toFixed(3)} ms."
+			<p> "Ten shells ran a second script using case patterns, variable lengths and arithmetic to reach 336. The median for nsh was {catalog.nsh.toFixed(3)} ms, BusyBox ash {catalog.busybox.toFixed(3)} ms and GNU Bash {catalog.bash.toFixed(3)} ms."
+			<p> "Each process started fresh on one i7-9700K core and printed the expected result. Both comparisons used Nebox {revision}, two warmups and 30 measured rounds."
 			<p className="upstream-links">
 				<a href="/nelua/shootouts/#nsh-counter"> "All eleven counter timings"
 				<a href="/nelua/shootouts/#nsh-catalog"> "Catalog timings"
-				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-counter/samples.csv"> "Counter before the change (CSV)"
-				<a href="/nelua/assets/shootouts/20261214/baseline/nsh-catalog/samples.csv"> "Catalog before the change (CSV)"
+				<a href="{benchRoot}nsh-counter/samples.csv"> 'Counter samples (CSV)'
+				<a href="{benchRoot}nsh-catalog/samples.csv"> 'Catalog samples (CSV)'
+				<a href="https://github.com/Spaceghost/nebox/commit/{source}"> 'Tested revision'
 				<a href="https://github.com/evaitl/rustbox/issues/4"> "RustBox catalog issue"
 			<h2 className="section" id="shell-time"> "Shell startup and catalog processing"
-			<p> "On 22 November 2026 a fresh Nebox shell printed 42 in 0.36 ms versus 0.52 ms for Debian dash. Reading the 439-line BusyBox applet catalog with shell builtins and counting its five sha-prefixed names took 8.83 ms versus 4.46 ms. Both figures are medians of 12 interleaved rounds on the same i5-10400."
+			<p> "The November replay runs the sh entry point in the same binary. On {runDate}, printing 42 took {launch.updated.toFixed(3)} ms versus {launch.dash.toFixed(3)} ms with dash. Reading the 439-line BusyBox catalog and counting its five sha-prefixed names took {reader.updated.toFixed(3)} ms versus {reader.dash.toFixed(3)} ms. These are medians from 12 interleaved rounds on the same core."
 			<p className="upstream-links">
-				<a href="/nelua/assets/core-shootout.zip"> "Individual timings (ZIP)"
+				<a href="{benchRoot}shell.csv"> "Current samples (CSV)"
+				<a href="{benchRoot}legacy.json"> "Fixture hashes and medians"
+				<a href="/nelua/assets/core-shootout.zip"> "November samples (ZIP)"
 				<a href="/nelua/assets/ecosystem-20261121/shell.py"> "Replay script"
 				<a href="/nelua/assets/ecosystem-20261121/summary.csv"> "21 November quartiles and ranges"
 			<div className="actions">

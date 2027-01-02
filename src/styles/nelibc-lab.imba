@@ -110,7 +110,7 @@ global css .bench-lab select@disabled
 
 global css .bench-controls
 	raw-display: grid
-	raw-grid-template-columns: repeat(5,minmax(0,1fr))
+	raw-grid-template-columns: repeat(4,minmax(0,1fr))
 	raw-gap: 16px
 	raw-background: #edf3ff
 	raw-border: 1px solid #d8e4fd
@@ -150,51 +150,10 @@ global css .bench-heading span
 	raw-color: var(--muted)
 	raw-margin: 0
 
-global css .bench-row small
-	raw-font-size: .86rem
-	raw-color: var(--muted)
-	raw-margin: 0
-
 global css .bench-heading span
 	raw-background: var(--quiet)
 	raw-padding: 6px 12px
 	raw-border-radius: 20px
-
-global css .bench-row
-	raw-display: grid
-	raw-grid-template-columns: 13rem 1fr 6rem 7rem
-	raw-align-items: center
-	raw-gap: 12px
-	raw-min-height: 44px
-	raw-border-top: 1px solid #edf1f7
-	raw-font-size: .95rem
-
-global css .bench-row span
-	raw-font-weight: 600
-	raw-overflow-wrap: anywhere
-
-global css .bench-row b
-	raw-text-align: right
-
-global css .bench-row small
-	raw-text-align: right
-
-global css .bench-track
-	raw-background: #f1f5fe
-	raw-height: 13px
-	raw-border-radius: 4px
-
-global css .bench-track svg
-	raw-display: block
-	raw-width: 100%
-	raw-height: 100%
-	raw-fill: var(--blue)
-
-global css .bench-row.reference svg
-	raw-fill: #7485a4
-
-global css .bench-row@hover
-	raw-background: #f7faff
 
 global css #bench-note
 	raw-margin: 20px 0 0
@@ -206,9 +165,6 @@ global css #bench-note
 
 global css #bench-note.excluded
 	raw-background: #fff5ed
-	raw-color: var(--bad)
-
-global css .bench-row b.excluded
 	raw-color: var(--bad)
 
 global css .bench-method
@@ -242,22 +198,185 @@ global css .bench-controls@media(max-width:740px)
 	raw-gap: 12px
 	raw-padding: 12px
 
-global css .bench-row@media(max-width:740px)
-	raw-grid-template-columns: 1fr auto
-	raw-gap: 5px 12px
-	raw-padding-block: 10px
-
-global css .bench-row b@media(max-width:740px)
-	raw-grid-column: 2
-	raw-grid-row: 1
-
-global css .bench-track@media(max-width:740px)
-	raw-grid-column: 1
-	raw-grid-row: 2
-
-global css .bench-row small@media(max-width:740px)
-	raw-font-size: .76rem
-
 global css .bench-lab select@media(max-width:480px)
 	raw-padding: 9px 4px
 	raw-font-size: .86rem
+
+global css .bench-panel
+	raw-margin-top: 18px
+
+global css .bench-lab [hidden]
+	raw-display: none
+
+global css #bench-summary
+	raw-display: grid
+	raw-grid-template-columns: repeat(4,minmax(0,1fr))
+	raw-gap: 10px
+
+global css #bench-summary div
+	raw-display: flex
+	raw-align-items: center
+	raw-gap: 12px
+	raw-padding: 12px 16px
+	raw-border-radius: 12px
+	raw-background: var(--tint)
+	raw-color: var(--tone)
+	raw-font-weight: 600
+
+global css #bench-summary b
+	raw-color: inherit
+	raw-font-size: 1.7rem
+
+global css .win
+	raw---tone: #006b53
+	raw---tint: #e3f8f1
+
+global css .close
+	raw---tone: #214bb7
+	raw---tint: #eef3ff
+
+global css .loss
+	raw---tone: #ae3626
+	raw---tint: #fff0eb
+
+global css .missing
+	raw---tone: #4a5770
+	raw---tint: #f1f4f9
+
+global css #bench-takeaway
+	raw-line-height: 1.55
+	raw-font-size: 1.05rem
+	raw-max-width: 78ch
+	raw-color: var(--text)
+	raw-margin: 18px 0
+
+global css #history-text
+	raw-line-height: 1.55
+	raw-font-size: 1.05rem
+	raw-max-width: 78ch
+	raw-color: var(--text)
+	raw-margin: 18px 0
+
+global css #size-hint
+	raw-line-height: 1.55
+	raw-font-size: 1.05rem
+	raw-max-width: 78ch
+	raw-color: var(--text)
+	raw-margin: 18px 0
+
+global css .comparison
+	raw-display: grid
+	raw-align-items: center
+	raw-grid-template-columns: minmax(0,1.25fr) 7.5rem 7.5rem minmax(0,1.6fr)
+	raw-gap: 18px
+	raw-padding: 12px 0
+	raw-border-top: 1px solid #e2e9f4
+
+global css .chart-labels
+	raw-display: grid
+	raw-align-items: center
+	raw-grid-template-columns: minmax(0,1.25fr) 7.5rem 7.5rem minmax(0,1.6fr)
+	raw-gap: 18px
+	raw-padding: 12px 0
+	raw-border-top: 1px solid #e2e9f4
+
+global css .chart-labels
+	raw-font-size: .84rem
+	raw-color: var(--muted)
+	raw-font-weight: 600
+
+global css .chart-labels span
+	raw-text-align: right
+
+global css .chart-labels span@first-child
+	raw-text-align: left
+
+global css .case-name
+	raw-font-weight: 650
+	raw-font-size: 1rem
+	raw-overflow-wrap: anywhere
+
+global css .case-name small
+	raw-display: block
+	raw-color: var(--muted)
+	raw-font-size: .84rem
+	raw-font-weight: 400
+
+global css .timing
+	raw-text-align: right
+	raw-font-size: .96rem
+
+global css .timing small
+	raw-display: none
+
+global css .change
+	raw-display: flex
+	raw-align-items: center
+	raw-gap: 10px
+	raw-justify-content: end
+
+global css .change svg
+	raw-background: linear-gradient(to right,#f1f5fc 49.6%,#8091b1 49.6%,#8091b1 50.4%,#f1f5fc 50.4%)
+	raw-width: 100%
+	raw-min-width: 0
+	raw-height: 15px
+	raw-fill: var(--tone)
+	raw-border-radius: 4px
+
+global css .change b
+	raw-color: var(--tone)
+	raw-background: var(--tint)
+	raw-border-radius: 7px
+	raw-min-width: 7.6rem
+	raw-font-size: .9rem
+	raw-text-align: center
+	raw-padding: 5px 6px
+
+global css #build-rows
+	raw-margin-top: 16px
+
+global css .bench-heading label
+	raw-width: min(100%,21rem)
+
+global css #bench-summary@media(max-width:920px)
+	raw-grid-template-columns: repeat(2,minmax(0,1fr))
+
+global css .comparison@media(max-width:920px)
+	raw-grid-template-columns: repeat(2,minmax(0,1fr))
+	raw-gap: 8px 12px
+
+global css .chart-labels@media(max-width:920px)
+	raw-display: none
+
+global css .case-name@media(max-width:920px)
+	raw-grid-column: span 2
+
+global css .timing@media(max-width:920px)
+	raw-text-align: left
+	raw-font-size: .91rem
+
+global css .timing small@media(max-width:920px)
+	raw-display: inline
+	raw-color: var(--muted)
+
+global css .change@media(max-width:920px)
+	raw-grid-column: span 2
+
+global css #bench-summary div@media(max-width:520px)
+	raw-flex-direction: column
+	raw-align-items: start
+	raw-gap: 0
+	raw-font-size: .8rem
+	raw-padding: 8px 12px
+
+global css .bench-panel@media(max-width:520px)
+	raw-padding: 14px
+
+global css .bench-heading h2@media(max-width:520px)
+	raw-font-size: 1.35rem
+
+global css .bench-source@media(max-width:520px)
+	raw-max-width: 100%
+
+global css .bench-source label@media(max-width:520px)
+	raw-width: 100%

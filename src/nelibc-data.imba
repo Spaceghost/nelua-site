@@ -38,7 +38,12 @@ def manifest path, census = false
 	const data = read(path + 'manifest.json')
 	assert.ok(Number.isFinite(Date.parse(data.date_utc)))
 	assert.match(data.source_base, /^[a-f0-9]{40}$/)
-	assert.equal(data.cpu, 0)
+	# Incus can assign a different CPU set to a new paired run.
+	# The other profiles and every build row must agree with this CPU.
+	if path == ftlcBase
+		assert.ok(Number.isSafeInteger(data.cpu) and data.cpu >= 0)
+	else
+		assert.equal(data.cpu, 0)
 	const required = ['checks.json', 'coverage.json', 'conformance.json', 'deltas.json']
 	if census
 		required.push('standalone.json', 'fedora.json', 'monetary-bak.csv', 'monetary-fedora.csv')

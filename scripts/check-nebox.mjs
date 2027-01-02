@@ -42,5 +42,20 @@ for (const prefix of ['', 'nelua/']) {
     }
   }
   assert.equal((html.match(/class="ng-count-bar /g) || []).length, wcComparisons.length * 3)
-  console.log('Checked', file, bars, 'speed ratios and', wcComparisons.length, 'wc comparisons')
+  const measures = html.split('<svg class="ng-encode-bar"').slice(1)
+  const test = multicall.cases['gzip encode']
+  const order = Object.keys(test.median_ms).filter(id => id !== 'baseline')
+    .sort((a, b) => test.median_ms[a] - test.median_ms[b])
+  assert.equal(measures.length, order.length * 2)
+  for (const [i, id] of order.entries()) {
+    const time = test.median_ms[id]
+    const bytes = test.outcomes[id].output_bytes
+    const timeWidth = Number(measures[i * 2].match(/<rect [^>]*width="([^"]+)"/)[1])
+    const sizeWidth = Number(measures[i * 2 + 1].match(/<rect [^>]*width="([^"]+)"/)[1])
+    assert.ok(Math.abs(timeWidth - time / test.median_ms[order.at(-1)] * 1000) < 1e-8)
+    assert.ok(Math.abs(sizeWidth - bytes / Math.max(...order.map(k => test.outcomes[k].output_bytes)) * 1000) < 1e-8)
+    assert.ok(measures[i * 2].includes(time.toFixed(3) + ' ms'))
+    assert.ok(measures[i * 2 + 1].includes(bytes.toLocaleString('en-US') + ' B'))
+  }
+  console.log('Checked', file, bars, 'speed ratios and', wcComparisons.length, 'wc comparisons and', measures.length, 'gzip bars')
 }

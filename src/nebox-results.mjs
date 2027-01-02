@@ -118,6 +118,29 @@ function comparison(id, label) {
 export const comparisons = Object.entries({ fastest: 'Fastest rival', ...names })
   .map(([id, label]) => comparison(id, label))
 
+const encoding = multicall.cases['gzip encode']
+const encoded = contenders.filter(id => id in encoding.median_ms).map(id => {
+  const tool = encoding.outcomes[id]
+  assert.equal(tool.signature, multicall.fixtures.records.sha256)
+  assert.ok(Number.isSafeInteger(tool.output_bytes) && tool.output_bytes > 0)
+  return { id, label: id === 'nebox' ? 'Nebox' : names[id], bytes: tool.output_bytes, time: encoding.median_ms[id] }
+})
+const largest = Math.max(...encoded.map(row => row.bytes))
+const slowest = Math.max(...encoded.map(row => row.time))
+export const gzipInput = multicall.fixtures.records.bytes.toLocaleString('en-US')
+export const gzipResults = encoded.sort((a, b) => a.time - b.time).map(row => ({
+  ...row,
+  timeLabel: row.time.toFixed(3) + ' ms',
+  sizeLabel: row.bytes.toLocaleString('en-US') + ' B',
+  timeWidth: row.time / slowest * 1000,
+  sizeWidth: row.bytes / largest * 1000
+}))
+const lightest = encoded.reduce((a, b) => a.bytes <= b.bytes ? a : b)
+const offset = 100 * (encoded.find(row => row.id === 'nebox').bytes / lightest.bytes - 1)
+export const gzipSizeNote = offset === 0
+  ? 'Nebox produced the smallest file.'
+  : lightest.label + ' produced the smallest file. The Nebox file was ' + offset.toFixed(2) + '% larger.'
+
 export const wcComparisons = wcRows.map(({flag, before, after, gnu}) => {
   const raw = legacy.tests.wc.medians_ms[flag]
   const peak = Math.max(...Object.values(raw))

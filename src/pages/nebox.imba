@@ -9,7 +9,7 @@ const count = inventory.applets.length
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
 export const description = "Nebox is a native Nelua userland. Browse its {count} standalone applets, try its shell, and check command coverage against BusyBox and Toybox."
 
-import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, comparisons, wcComparisons, closeCalls } from '../nebox-results.mjs'
+import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, comparisons, wcComparisons, closeCalls, gzipResults, gzipInput, gzipSizeNote } from '../nebox-results.mjs'
 
 def speedChart
 	<div className="ng-speeds">
@@ -148,9 +148,30 @@ export def body
 				<h2 id="multicall"> 'Speedups and slowdowns'
 				<span> "Nebox {revision} · {runDate}"
 			<p> "Nebox had the lowest median on {led} of {rows.length} workloads against GNU, BusyBox, Toybox and RustBox."
+			if closeCalls
+				<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
 			speedChart()
 			<p> "Each test ran on one i7-9700K core with two warmups and {multicall.rounds} measured rounds in rotating order."
 			<p> "Sorting 131,072 records took {ms('sort')} ms versus {ms('sort', 'baseline')} ms for the previous build. GNU sort took {ms('sort', 'gnu')} ms. Counting lines in the same file took {ms('wc -l')} ms versus {ms('wc -l', 'gnu')} ms for GNU. For gzip decoding Nebox took {ms('gzip decode')} ms and Toybox took {ms('gzip decode', 'toybox')} ms."
+			<section className="ng-encoding" aria-labelledby="nb-encoding">
+				<h3 id="nb-encoding"> 'Gzip time and compressed size'
+				<p> "Each tool compressed the same {gzipInput} bytes with its default settings. We checked every stream by decompressing it. {gzipSizeNote}"
+				<div className="ng-encode-row ng-encode-labels" aria-hidden="true">
+					<span> 'Tool'
+					<span> 'Compression time'
+					<span> 'File size'
+				for entry in gzipResults
+					<div className=(entry.id === 'nebox' ? 'ng-encode-row ng-encode-nebox' : 'ng-encode-row')>
+						<strong> entry.label
+						<div className="ng-encode-measure">
+							<svg html:class="ng-encode-bar" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+								<rect x=0 y=0 width=entry.timeWidth height=10>
+							<span> entry.timeLabel
+						<div className="ng-encode-measure">
+							<svg html:class="ng-encode-bar" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+								<rect x=0 y=0 width=entry.sizeWidth height=10>
+							<span> entry.sizeLabel
+				<p className="ng-speed-note"> 'Shorter bars mean less time or a smaller file. Each scale starts at zero.'
 			<details className="ng-raw">
 				<summary> 'All median times and head-to-head results'
 				<div className="table-wrap" html:tabindex="0">
@@ -171,8 +192,7 @@ export def body
 											else
 												cell.value
 				<p> "Bold marks the lowest current median. A dash means no matching run. Only commands with verified output and exit status count. The last column reruns Nebox {previous} alongside {revision}."
-				if closeCalls
-					<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
+
 				<p>
 					'Nebox finished ahead in these matched comparisons.'
 					for pair in pairs
@@ -288,7 +308,7 @@ export def body
 
 		<section className="ng-section" aria-labelledby="line-count">
 			<h2 id="line-count"> 'Counting lines in Nelibc source'
-			<p> "{runDate} · Each process read the same 1,965,199 bytes of Nelibc source from the November comparison. The table shows medians over 15 measured rounds on one i7-9700K core. Both Nebox builds and GNU wc counted 47,135 lines."
+			<p> "{runDate} · Each process read the same 1,965,199 bytes of Nelibc source from the November comparison. The bars show medians over 15 measured rounds on one i7-9700K core. Both Nebox builds and GNU wc counted 47,135 lines."
 			<div className="ng-counts">
 				for test in wcComparisons
 					<div className="ng-count">

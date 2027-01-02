@@ -383,6 +383,62 @@ global css .ng-raw summary
 	raw-color: var(--accent)
 	raw-font-weight: 600
 
+global css .ng-encoding
+	raw-margin-block: 1.7rem
+	raw-padding-top: 1.15rem
+	raw-border-top: 2px solid var(--line)
+
+global css .ng-encoding h3
+	raw-margin: 0
+	raw-font-size: 1.2rem
+
+global css .ng-encode-row
+	raw-display: grid
+	raw-grid-template-columns: 4.6rem repeat(2,minmax(0,1fr))
+	raw-align-items: center
+	raw-column-gap: clamp(1rem, 4vw, 3.8rem)
+	raw-padding-block: .48rem
+	raw-font-size: .91rem
+
+global css .ng-encode-labels
+	raw-color: var(--muted)
+	raw-font-weight: 550
+	raw-font-size: .84rem
+
+global css .ng-encode-measure
+	raw-display: grid
+	raw-grid-template-columns: minmax(0,1fr) 6.5rem
+	raw-gap: 1rem
+	raw-align-items: center
+	raw-text-align: right
+	raw-font-variant-numeric: tabular-nums
+
+global css .ng-encode-bar
+	raw-display: block
+	raw-width: 100%
+	raw-height: .68rem
+	raw-fill: #5571a9
+
+global css .ng-encode-nebox .ng-encode-bar
+	raw-fill: #00725f
+
+global css .ng-encode-nebox
+	raw-font-weight: 660
+
+global css .ng-encode-measure@media(max-width:700px)
+	raw-grid-template-columns: minmax(0,1fr)
+	raw-gap: .2rem
+	raw-text-align: left
+
+global css .ng-encode-row@media(max-width:530px)
+	raw-grid-template-columns: 3.8rem repeat(2,minmax(0,1fr))
+	raw-column-gap: .65rem
+	raw-font-size: .8rem
+	raw-letter-spacing: -.01em
+
+global css .ng-encode-labels@media(max-width:530px)
+	raw-align-items: end
+
 global css .ng-counts
 	raw-display: grid
 	raw-grid-template-columns: repeat(3, minmax(0,1fr))

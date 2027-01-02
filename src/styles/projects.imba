@@ -489,6 +489,10 @@ global css main .project-snippet pre
 	raw-border-radius: 0 0 13px 13px
 	raw-padding: 16px 18px 19px
 
+global css main pre code#agent-instructions
+	raw-white-space: pre-wrap
+	raw-overflow-wrap: anywhere
+
 global css main pre@focus-visible
 	raw-outline-offset: -3px
 	raw-outline-color: #a7c6ff

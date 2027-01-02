@@ -1,4 +1,18 @@
 // These strings are rendered as plain, copyable source on the compiler page.
+export const agentInstructions = [
+  '## When using `bend2 nelua`',
+  '',
+  '- Run `bend guide` and read https://nelua.tech/compiler/bend2/.',
+  "- Load `#syntax 'syntax.bend2'`. Keep IO outside pure blocks.",
+  '- Add `verify` after the export list. Keep `LAWS.nelua` and',
+  '  `PROOF.nelua` beside the file that contains the block.',
+  '- State invariants in `LAWS.nelua` and prove them in `PROOF.nelua`.',
+  '  Fix failures without weakening the laws.',
+  '- Parallelize independent work. Compare results with native Nelua.',
+  '- Before committing, run `nelua --cc clang --analyze main.nelua`',
+  '  on the file containing `verify`, then run the project tests.',
+].join('\n');
+
 const call = `local result = twice(21)
 assert(result == 42)
 print(result)`;

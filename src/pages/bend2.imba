@@ -1,5 +1,5 @@
 import { chapter, snippet } from '../project-guide.imba'
-import { firstCall, sha, p256, powers, squares, handwritten, verified, laws, proof } from '../bend2-examples.mjs'
+import { agentInstructions, firstCall, sha, p256, powers, squares, handwritten, verified, laws, proof } from '../bend2-examples.mjs'
 import { collections, vectorMain, vectorLaws, vectorProof } from '../bend2-examples.mjs'
 import { flags, rewriteFiles, inductionFiles, witnessFiles } from '../bend2-examples.mjs'
 import { reportIO, callbackHost, callbackEffect, browserRule, loadRules, wasmRules, gpuRules } from '../bend2-examples.mjs'
@@ -49,6 +49,7 @@ export def body
 			<nav className="guide-toc" html:aria-label="Bend2 guide">
 				<p className="eyebrow"> 'On this page'
 				<ol>
+					<li><a href="#agents"> 'Agent instructions'
 					<li><a href="#first-call"> 'Your first call'
 					<li><a href="#types"> 'Types and exports'
 					<li><a href="#operators"> 'Flags and comparisons'
@@ -67,6 +68,18 @@ export def body
 					<li><a href="#interop"> 'IO and callbacks'
 					<li><a href="#bend-in-the-browser"> 'Bend in the browser'
 			<article className="guide-article">
+				<h2 className="section" id="agents"> 'Add instructions to AGENTS.md'
+				<p>
+					'Copy this section into your project’s '
+					<code> 'AGENTS.md'
+					'. Replace '
+					<code> 'main.nelua'
+					' with the path to your '
+					<a href="#laws"> 'verified block'
+					'. In a compiler checkout, use '
+					<code> './nelua'
+					' for the local compiler.'
+				snippet('AGENTS.md', agentInstructions, 'agent-instructions')
 				<h2 className="section" id="first-call"> 'One call, two ways to write it'
 				<p>
 					'Switch between the two definitions of '

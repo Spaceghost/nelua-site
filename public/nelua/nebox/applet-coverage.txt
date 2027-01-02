@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 144 | 128 | 272 |
+| Both projects | 145 | 127 | 272 |
 | BusyBox only | 12 | 155 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 182 | 342 | 524 |
+| Union | 183 | 341 | 524 |
 
 ## Applet names
 
@@ -276,7 +276,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `matchpathcon` | yes |  | Missing | — |
 | `mcookie` |  | yes | Registered | — |
 | `md5sum` | yes | yes | Registered | — |
-| `mdev` | yes | yes | Missing | — |
+| `mdev` | yes | yes | Registered | — |
 | `memeater` |  | yes | Missing | — |
 | `mesg` | yes |  | Missing | — |
 | `microcom` | yes | yes | Missing | — |

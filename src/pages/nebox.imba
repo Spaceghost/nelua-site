@@ -165,15 +165,17 @@ export def body
 					<h3> 'Boot and shutdown'
 					<p>
 						'Build a newc initramfs with cpio and use switch_root to start init on the installed system. The reboot, poweroff and halt commands expect an init that understands BusyBox signals. '
-						<a href="https://github.com/Spaceghost/nebox/blob/19ad154319f909001923291868217d5803384239/tests/lifecycle.py"> 'See the diskless QEMU tests.'
+						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/tests/lifecycle.py"> 'See the diskless QEMU tests.'
 				<article>
-					<h3> 'Kernel modules'
+					<h3> 'Devices and kernel modules'
 					<p>
-						'Inspect a driver with '
+						'Preview device permissions with '
+						<code> 'mdev -ns'
+						' before populating /dev. Inspect a driver with '
 						<code> 'modinfo -F description brd'
 						' or preview its dependencies with '
 						<code> 'modprobe -D brd'
-						'. Both use the kernel tree’s text indexes. Use insmod and rmmod for direct loading and removal.'
+						'. The module tools read text indexes and handle gzip and xz images.'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'
 				<p> 'Standalone locale data covers C, UTF-8 character handling and German collation. Some commands work byte by byte. Account enumeration reads the local databases. The grep -P option requires a build linked with static PCRE2.'

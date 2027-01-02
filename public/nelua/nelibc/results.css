@@ -186,6 +186,140 @@
 		row-gap: .2rem;
 	}
 }
+
+#census-mode-4:checked ~ #census-mode-4-view {	display: block;}
+
+@media (max-width:68rem){
+	.lib-guide .census-mode {
+		margin-top: 12px;
+		justify-content: start;
+	}
+}
+
+@media (max-width:40rem){
+	.lib-guide .census-mode label {
+		padding: 7px 9px;
+	}
+}
+
+.lib-guide .test-changes {	columns: 2 17rem;
+	padding-left: 1.25rem;
+	overflow-wrap: anywhere;}
+
+.lib-guide .timing-group .ratio.overlap {	color: var(--muted);}
+
+.lib-guide .outcome-profiles {	grid-template-columns: repeat(4, minmax(0, 1fr));
+	background: hsla(0.00,0.00%,100.00%,100%);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	margin-top: 1rem;}
+
+.lib-guide .outcome-profiles .key {	gap: .3rem 1rem;
+	flex-direction: column;
+	align-items: start;}
+
+@media (max-width:62rem){
+	.lib-guide .outcome-profiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 1.5rem;
+	}
+}
+
+@media (max-width:62rem){
+	.lib-guide .outcome-profiles .test-pair {
+		padding: 0 18px;
+		border-top: 0;
+	}
+}
+
+@media (max-width:62rem){
+	.lib-guide .outcome-profiles .test-pair:nth-child(odd) {
+		border-left: 0;
+	}
+}
+
+@media (max-width:28rem){
+	.lib-guide .outcome-profiles {
+		grid-template-columns: minmax(0, 1fr);
+		padding-block: 20px;
+	}
+}
+
+@media (max-width:28rem){
+	.lib-guide .outcome-profiles .key {
+		flex-direction: row;
+	}
+}
+
+@media (max-width:28rem){
+	.lib-guide .outcome-profiles .test-pair {
+		border-left: 0;
+	}
+}
+
+.lib-guide .change-grid {	display: grid;
+	grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+	gap: clamp(32px, 6vw, 88px);
+	align-items: start;}
+
+.lib-guide .change-list {	padding: 0;
+	margin: 14px 0 24px;
+	list-style: none;}
+
+.lib-guide .change-list li {	margin-block: 12px;
+	color: var(--muted);}
+
+.lib-guide .change-list a {	font-weight: 600;}
+
+.lib-guide .demo-output code span {	color: #83efe7;}
+
+.lib-guide .change-trend {	padding: 20px 24px;
+	background: hsla(0.00,0.00%,100.00%,100%);
+	margin: 0;
+	border: 1px solid var(--line);
+	border-radius: 16px;}
+
+.lib-guide .change-trend figcaption {	font-size: 1rem;
+	font-weight: 650;
+	color: var(--text);
+	margin: 0 0 12px;}
+
+.lib-guide .change-trend > div {	display: grid;
+	grid-template-columns: 3.6rem minmax(0, 1fr) 2rem;
+	gap: 14px;
+	align-items: center;
+	font-variant-numeric: tabular-nums;
+	font-size: .94rem;
+	margin-block: 6px;}
+
+.lib-guide .change-trend b {	text-align: end;}
+
+.lib-guide .change-trend p {	margin: 12px 0 0;}
+
+@media (max-width:54rem){
+	.lib-guide .change-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 32px;
+	}
+}
+
+@media (max-width:28rem){
+	.lib-guide .change-trend {
+		padding: 14px 16px;
+	}
+}
+
+.lib-guide #standalone-tests .sa-count {	color: var(--text);
+	font-size: clamp(1.9rem, 3vw, 2.6rem);
+	font-weight: 650;
+	line-height: 1.1;
+	letter-spacing: -.05em;
+	margin: 0 0 12px;}
+
+.lib-guide #standalone-tests .sa-probe {	grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+	line-height: 1.85;}
+
+.lib-guide #standalone-tests details {	margin-top: 18px;}
 /* Only /nelibc/ loads this sheet. */
 :root {
   --body: "DM Sans", system-ui, sans-serif;

@@ -118,4 +118,4 @@ export def body comparison
 				<a href=(lifeData + 'reproduce.txt')> 'Fixture, original tool versions and replay commands'
 				<a href=(lifeData + 'replay.tar.gz')> 'Download the benchmark'
 		<section className="overview-section" aria-labelledby="libc-comparison">
-			<div innerHTML=comparison>
+			comparison

@@ -11,6 +11,7 @@ import * as comptime from './pages/comptime.imba'
 import * as syntaxGuide from './pages/syntax-guide.imba'
 import * as nelibc from './pages/nelibc.imba'
 import * as benchLab from './pages/nelibc-performance.imba'
+import * as results from './pages/nelibc-report.imba'
 import * as nebox from './pages/nebox.imba'
 import * as neboxCoverage from './pages/nebox-coverage.imba'
 import * as nsh from './pages/nsh.imba'
@@ -101,17 +102,13 @@ const pages = [
 	{ source: workshop, path: '/nelua/examples/workshop/', body: workshop.body(), stylesheet: '/nelua/examples/workshop/workshop.css', scripts: ['/nelua/examples/workshop/workshop.js'] }
 	{ source: browserLife, path: '/nelua/examples/life/', active: '/nelua/examples/workshop/', body: browserLife.body(), stylesheet: '/nelua/examples/life/lab.css', scripts: ['/nelua/examples/life/board.js'] }
 	{ source: overview, path: '/nelua/', body: overview.body(), stylesheet: '/nelua/assets/language.css', scripts: ['/nelua/assets/source-tabs.js'] }
-	{ source: performancePage, path: '/nelua/performance/', body: combinedPerformance(content('nelibc-overview')), stylesheet: '/nelua/assets/shootouts.css', extraStylesheets: ['/nelua/assets/performance.css'], scripts: ['/nelua/assets/shootouts.js'] }
+	{ source: performancePage, path: '/nelua/performance/', body: combinedPerformance(results.overview()), stylesheet: '/nelua/assets/shootouts.css', extraStylesheets: ['/nelua/assets/performance.css'], scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: shootouts, path: '/nelua/shootouts/', active: '/nelua/performance/', body: shootouts.body(), stylesheet: '/nelua/assets/shootouts.css', scripts: ['/nelua/assets/shootouts.js'] }
 	{ source: compiler, ...project, path: '/nelua/compiler/', body: compiler.body() }
 	{ source: comptime, ...project, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
 	{ source: syntaxGuide, ...project, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
 	{ source: benchLab, path: '/nelua/nelibc/performance/', active: '/nelua/nelibc/', body: benchLab.body(), stylesheet: '/nelua/nelibc/results.css', extraStylesheets: ['/nelua/nelibc/lab.css'], scripts: ['/nelua/nelibc/lab.js'] }
 	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({
-		stats: content('nelibc-stats')
-		availability: content('nelibc-availability')
-		comparison: content('nelibc-comparison')
-		evidence: content('nelibc-evidence')
 		coveragePath: asset('/nelua/assets/nelibc-coverage-profiles.json')
 		stack: asset('/nelua/nelibc/stack.svg')
 	}), stylesheet: '/nelua/nelibc/results.css', scripts: ['/nelua/assets/explorer.js', '/nelua/nelibc/results.js'] }

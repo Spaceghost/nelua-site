@@ -1,0 +1,239 @@
+# One dated run feeds the library page, its search index and /performance/.
+# Check the published inputs before turning them into charts.
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+
+const stamp = '20270102'
+export const base = "/nelua/assets/comparison-{stamp}/"
+export const ftlcBase = "/nelua/assets/ftlc-{stamp}/"
+
+export def file path
+	readFileSync('public' + path, 'utf8')
+
+export def read path
+	JSON.parse(file(path))
+
+export def median values
+	const sorted = values.slice().sort(do(a, b) a - b)
+	const mid = sorted.length / 2
+	(sorted[Math.floor(mid)] + sorted[Math.ceil(mid) - 1]) / 2
+
+export def fixed n
+	n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+
+export def count n
+	n.toLocaleString('en-US')
+
+export def outcome row
+	return 'faster' if row.ratio_min > 1
+	return 'slower' if row.ratio_max < 1
+	'overlap'
+
+def manifest path
+	const data = read(path + 'manifest.json')
+	assert.equal(data.date_utc.slice(0,10).replaceAll('-', ''), stamp)
+	assert.match(data.source_base, /^[a-f0-9]{40}$/)
+	assert.equal(data.cpu, 0)
+	for name in ['summary.json', 'summary.csv', 'raw.csv', 'checks.json', 'coverage.json', 'conformance.json', 'deltas.json']
+		assert.ok(data.files_sha256[name], "No digest for {path}{name}")
+	for name in Object.keys(data.files_sha256)
+		assert.match(name, /^[a-z0-9-]+[.](json|csv)$/)
+		const digest = createHash('sha256').update(file(path + name)).digest('hex')
+		assert.equal(digest, data.files_sha256[name], "Data changed in {path}{name}")
+	data
+
+export const meta = manifest(base)
+export const ftlc = manifest(ftlcBase)
+export const date = meta.date_utc.slice(0,10)
+export const when = new Date(meta.date_utc).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+export const commit = meta.source_commit
+export const machine = meta.host_label + ' · ' + meta.cpu_model.replaceAll('(R)', '').replaceAll('(TM)', '').split(' CPU @')[0] + ' · CPU ' + meta.cpu
+export const pairs = meta.pairs
+export const coverage = read(base + 'coverage.json')
+export const corpus = read(base + 'conformance.json')
+export const changes = read(base + 'deltas.json')
+export const explorer = read('/nelua/assets/nelibc-coverage-profiles.json')
+export const inventory = explorer.inventories.find(do(item) item.id == 'musl-1.2.5')
+export const total = inventory.indices.length
+export const programs = read(base + 'checks.json')
+export const checks = programs['glibc-nelibc'].result.checks
+export const planned = corpus.profiles['glibc-nelibc'].planned
+export const labels = {standalone: 'Standalone', glibc: 'glibc', musl: 'musl / Zig', cosmopolitan: 'Cosmopolitan', ftlc: 'FTLC'}
+export const hybrids = ['glibc', 'musl', 'cosmopolitan']
+export const statuses = {pass: 'Pass', build_failure: 'Build error', link_failure: 'Link error', runtime_failure: 'Runtime failure', timeout: 'Timeout', not_run: 'Not run'}
+
+assert.equal(commit, meta.source_base)
+assert.equal(commit, explorer.source_commit)
+assert.equal(date, explorer.generated)
+assert.equal(explorer.comparison, base + 'coverage.json')
+assert.equal(ftlc.pairs, pairs)
+assert.equal(ftlc.cpu_model, meta.cpu_model)
+assert.equal(ftlc.benchmark_sha256, meta.benchmark_sha256)
+assert.equal(ftlc.source_base, commit)
+assert.equal(ftlc.nelua_commit, meta.nelua_commit)
+assert.equal(ftlc.reference_sha256, meta.reference_sha256)
+assert.equal(meta.explorer_sha256, createHash('sha256').update(file('/nelua/assets/nelibc-coverage-profiles.json')).digest('hex'))
+assert.ok(meta.files_sha256['standalone.json'] and meta.files_sha256['format-15.csv'])
+assert.equal(meta.format_comparison.after, commit)
+assert.equal(meta.format_comparison.cpu, meta.cpu)
+assert.equal(meta.libc_test_commit, corpus.libc_test_commit)
+assert.equal(ftlc.libc_test_commit, corpus.libc_test_commit)
+assert.ok(checks > 0 and planned > 0)
+
+# Verify counts against both the export lists and the explorer's index.
+export const profiles = ['standalone', ...hybrids].map(do(id)
+	const item = coverage[id]
+	const selected = explorer.profiles.find(do(profile) profile.id == id)
+	const name = do(i) explorer.rows[i][0]
+	const direct = new Set(item.exports)
+	const wrapped = new Set(item.wrappers)
+	const all = new Set([...direct, ...wrapped])
+	const names = do(indices) new Set(indices.filter(do(i) inventory.indices.includes(i)).map(name))
+	assert.equal(item.inventory_total, total)
+	assert.equal(direct.size, item.nelibc_exports)
+	assert.equal(all.size, direct.size + wrapped.size)
+	assert.deepEqual(names(selected.owned), direct)
+	assert.deepEqual(names(selected.wrapped or []), wrapped)
+	const runtime = names(selected.runtime)
+	const combined = new Set([...all, ...runtime]).size
+	assert.equal(runtime.size, item.baseline_runtime_exports)
+	assert.equal(combined, item.combined_runtime_exports)
+	assert.deepEqual(new Set([...all].filter(do(name) !runtime.has(name))), new Set(item.added_runtime_exports))
+	{ id, label: labels[id], direct: direct.size, wrappers: wrapped.size, owned: all.size, native: runtime.size, extra: combined - all.size, combined, missing: total - combined })
+
+export def validateCorpus data, id, outcomes
+	const totals = data.profiles[id]
+	const names = Object.keys(outcomes)
+	assert.equal(data.libc_test_commit, corpus.libc_test_commit)
+	assert.equal(totals.planned, planned)
+	assert.equal(names.length, planned)
+	for status in Object.keys(statuses)
+		assert.equal(names.filter(do(test) outcomes[test] == status).length, totals.counts[status], "{id} · {status}")
+	assert.equal(Object.values(totals.counts).reduce((do(a,b) a + b), 0), planned)
+	totals.counts
+
+export def checkConsumer record
+	assert.equal(record.exit, 0)
+	assert.equal(record.result.failures, 0)
+	assert.equal(record.result.checks, checks)
+
+export const tests = hybrids.map(do(id)
+	const builds = ['baseline', 'nelibc'].map(do(kind)
+		const key = id + '-' + kind
+		const results = corpus.tests[key]
+		const outcomes = {}
+		for name in Object.keys(results)
+			outcomes[name] = results[name].status
+		checkConsumer(programs[key])
+		{ outcomes, counts: validateCorpus(corpus, key, outcomes) })
+	const [before, after] = builds
+	const cases = Object.keys(before.outcomes)
+	assert.deepEqual(cases.slice().sort(), Object.keys(after.outcomes).sort())
+	const changed = do(a, b) cases.filter(do(name) a.outcomes[name] == 'pass' and b.outcomes[name] != 'pass').sort()
+	assert.deepEqual(changed(before, after), changes[id].regressions.slice().sort())
+	assert.deepEqual(changed(after, before), changes[id].improvements.slice().sort())
+	{ id, name: labels[id], before: before.counts, after: after.counts, ...changes[id] })
+
+# Recompute each published median and the range of its paired ratios.
+# This CSV contains only compiler identifiers, case names and numbers.
+def checkedTimings path, ids
+	const rows = read(path + 'summary.json')
+	const lines = file(path + 'raw.csv').trim().split(/\r?\n/)
+	assert.equal(lines.shift(), 'profile,implementation,pair,order,case,family,bytes,ns_per_op,iterations')
+	const raw = new Map
+	for line in lines
+		const [id, kind, index, order, key, family, bytes, ns, calls] = line.split(',')
+		const token = [id, kind, index, key, bytes].join('/')
+		assert.equal(order, Number(index) % 2 ? 'baseline/nelibc' : 'nelibc/baseline')
+		assert.ok(ids.includes(id) and !raw.has(token) and Number(ns) > 0 and Number(calls) > 0, token)
+		raw.set(token, Number(ns))
+	for row in rows
+		const token = [row.profile, row.case, row.bytes].join('/')
+		assert.equal(row.pairs, pairs)
+		const samples = do(kind)
+			Array.from({length: pairs}, do(_, i)
+				const name = [row.profile, kind, i + 1, row.case, row.bytes].join('/')
+				const value = raw.get(name)
+				assert.ok(raw.delete(name), "Missing {name}")
+				value)
+		const before = samples('baseline')
+		const after = samples('nelibc')
+		const ratios = before.map(do(value, index) value / after[index])
+		const verify = do(actual, expected)
+			assert.ok(Math.abs(actual - expected) <= expected * 1e-12, "Mismatched timing for {token}")
+		verify(row.baseline_ns, median(before))
+		verify(row.nelibc_ns, median(after))
+		verify(row.speedup, median(ratios))
+		verify(row.ratio_min, Math.min(...ratios))
+		verify(row.ratio_max, Math.max(...ratios))
+	assert.equal(raw.size, 0)
+	rows
+
+export const results = [...checkedTimings(base, hybrids), ...checkedTimings(ftlcBase, ['ftlc'])]
+export const groups = [...hybrids, 'ftlc'].map(do(id)
+	const rows = results.filter(do(row) row.profile == id)
+	const key = do(row) [row.case, row.bytes].join('/')
+	assert.deepEqual(rows.map(key).sort(), results.filter(do(row) row.profile == 'glibc').map(key).sort())
+	const number = do(kind) rows.filter(do(row) outcome(row) == kind).length
+	{ id, label: labels[id], rows, faster: number('faster'), slower: number('slower'), overlap: number('overlap') })
+
+export def timing id, name, size
+	const found = results.find(do(row) row.profile == id and row.case == name and row.bytes == size)
+	assert.ok(found, "Missing {name} {size} for {id}")
+	found
+
+const prior = read('/nelua/assets/comparison-20261227/coverage.json').standalone
+const oldNames = new Set(prior.exports)
+export const added = coverage.standalone.exports.filter(do(name) !oldNames.has(name))
+assert.equal(prior.inventory_total, total)
+assert.equal(oldNames.size + added.length, profiles[0].owned)
+export const previousMissing = total - oldNames.size
+
+# Only plain identifiers and integers occur in the profile shootout CSV.
+export def sampleMedians path, samples
+	const lines = file(path).trim().split(/\r?\n/)
+	assert.equal(lines.shift(), 'case,profile,cpu,sample,calls,elapsed_ns,checksum')
+	const timings = new Map
+	const checks = new Map
+	for line in lines
+		const [name, id, cpu, sample, calls, elapsed, checksum] = line.split(',')
+		const key = name + '/' + id
+		const value = Number(elapsed) / Number(calls)
+		const index = Number(sample)
+		assert.ok(cpu == String(meta.cpu) and Number.isFinite(value) and value > 0 and Number(calls) > 0)
+		assert.ok(Number.isInteger(index) and index >= 1 and index <= samples and checksum)
+		const expected = calls + '/' + checksum
+		checks.set(name, expected) unless checks.has(name)
+		assert.equal(checks.get(name), expected)
+		timings.set(key, new Map) unless timings.has(key)
+		const group = timings.get(key)
+		assert.ok(!group.has(index), "Duplicate sample for {key}")
+		group.set(index, value)
+	for key in Array.from(timings.keys())
+		assert.equal(timings.get(key).size, samples, "Missing samples for {key}")
+	do(name, id)
+		const group = timings.get(name + '/' + id)
+		assert.ok(group, "No timings for {name} / {id}")
+		median(Array.from(group.values()))
+
+# These test programs use only the standalone headers and archive. Keep
+# their pass counts separate from the matched hybrid runtime pairs.
+const standaloneChecks = read(base + 'standalone.json')
+assert.equal(standaloneChecks.source_commit, commit)
+assert.equal(standaloneChecks.date, date)
+assert.equal(standaloneChecks.libc_test_commit, corpus.libc_test_commit)
+export const standalone = ['gcc','zig'].map(do(id)
+	const result = standaloneChecks.profiles[id]
+	const score = do(suite)
+		const names = Object.keys(suite)
+		const issues = names.filter(do(name) suite[name] != 'pass').map(do(name) {name, status: suite[name]})
+		{passed: names.length - issues.length, total:names.length, issues}
+	const runtime = score(result.standalone)
+	const api = score(result.api)
+	assert.equal(runtime.total, planned)
+	assert.equal(api.total, 78)
+	assert.ok(Number.isInteger(result.headers) and result.headers > 0)
+	{ id, label: id == 'gcc' ? 'GCC' : 'Zig', headers: result.headers, runtime, api })
+assert.deepEqual(standalone[0].runtime, standalone[1].runtime)
+assert.equal(standalone[0].headers, standalone[1].headers)

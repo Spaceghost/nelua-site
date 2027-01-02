@@ -4,6 +4,8 @@ const dataLink = document.getElementById('coverage-data')
 const ftlcLink = document.getElementById('ftlc-coverage')
 const coverageURL = dataLink ? dataLink.href : '../assets/nelibc-coverage-profiles.json'
 
+const addedNames = dataLink and dataLink.dataset.added
+const additions = new Set((addedNames or '').split(' ').filter(Boolean))
 const PREVIEW = 8
 const PAGE = 30
 const STATUS_LABELS = {
@@ -36,10 +38,11 @@ tag coverage-explorer
 			link.addEventListener('click', do(e)
 				return if e.ctrlKey or e.metaKey or e.altKey or e.shiftKey
 				profileId = e.currentTarget.dataset.inspect
-				return unless loaded
 				inventoryId = 'musl-1.2.5'
 				clearFilters!
+				status = e.currentTarget.dataset.status or ''
 				status = 'nelibc' if profileId == 'ftlc'
+				return unless loaded
 				refreshHeaders!
 				render!
 			)
@@ -77,6 +80,8 @@ tag coverage-explorer
 			status = 'nelibc' if profileId == 'ftlc'
 			refreshHeaders!
 			loaded = yes
+			const fallback = document.getElementById('added-functions')
+			fallback.hidden = true if fallback and window.location.hash != '#added-functions'
 			for link in document.querySelectorAll('[data-inspect]')
 				link.href = '#explorer'
 		catch e
@@ -130,7 +135,7 @@ tag coverage-explorer
 		members[profileId].wrapped
 
 	def resetProfileFilters
-		status = '' if status == 'wrapped'
+		status = '' if status == 'wrapped' or status == 'added'
 		if profileId == 'ftlc'
 			inventoryId = 'musl-1.2.5'
 			status = '' if status == 'runtime-only'
@@ -138,6 +143,7 @@ tag coverage-explorer
 		resetLimit!
 
 	def resetInventoryFilters
+		status = '' if status == 'added'
 		header = ''
 		resetLimit!
 
@@ -167,6 +173,8 @@ tag coverage-explorer
 			const rowStatus = category(i)
 			if status == 'wrapped'
 				return no unless wrapped.has(i)
+			elif status == 'added'
+				return no unless owned.has(i) and additions.has(row[0])
 			elif status and rowStatus != status
 				return no
 			return no if header and !(row[1] or '').split(';').includes(header)
@@ -217,6 +225,8 @@ tag coverage-explorer
 					<select aria-label="Coverage" bind=status @change=resetLimit>
 						<option value=""> "Every status"
 						<option value="nelibc"> "Nelibc"
+						if additions.size and profileId == 'standalone' and inventoryId == 'musl-1.2.5'
+							<option value="added"> "Added since 27 Dec ({additions.size})"
 						if wrapped.size
 							<option value="wrapped"> "Linker wrappers only"
 						unless archive

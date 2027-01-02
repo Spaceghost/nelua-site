@@ -1,3 +1,4 @@
+import { when as libcDate } from '../nelibc-data.imba'
 import { readFileSync } from 'node:fs'
 
 export const title = 'Nelua performance map · Shootouts'
@@ -273,10 +274,10 @@ export def body
 												if item.id == 'nelibc-memmem'
 													<p className="atlas-subnote"> "Before AVX2, the same Nelibc workload took {nelibcBaseline.medians_ms.nelibc.toFixed(3)} ms. This run took {entry.run.summary.medians_ms.nelibc.toFixed(3)} ms, a {(nelibcBaseline.medians_ms.nelibc / entry.run.summary.medians_ms.nelibc).toFixed(2)}× speedup."
 													<p className="atlas-subnote">
-														'27 December 2026 · '
+														"{libcDate} · "
 														<a href="/nelua/performance/#libc-comparison"> 'Hybrid libc comparisons'
 														' · '
-														<a href="/nelua/nelibc/#standalone-results"> 'Standalone timings'
+														<a href="/nelua/nelibc/#formatting"> 'Standalone timings'
 													<details className="atlas-samples" id="nelibc-pty-helpers">
 														<summary> 'Pseudo-terminal helpers · five functions vs glibc and musl'
 														<p> 'Separate 11 December 2026 function timings on Bak, pinned to CPU 0. Each of five samples makes 50,000 calls per function. These nanoseconds per call use a different method from the process wall times above; posix_openpt also includes closing each descriptor. Relative time is Nelibc ÷ host libc, so below 1× is faster.'

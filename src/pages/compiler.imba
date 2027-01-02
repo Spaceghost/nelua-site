@@ -395,7 +395,7 @@ export def body
 				"Nelibc CI and the Nebox container builds pin the fork at "
 				<code> "dabbd9ef"
 				". The "
-				<a href="/nelua/nelibc/#integration-gate"> "27 December 2026 Nelibc integration run"
+				<a href="/nelua/nelibc/#integration-gate"> "2 January 2027 Nelibc integration run"
 				" also used "
 				<a href="https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618"> "3c6ac095"
 				" and ran the compiler on a Lua interpreter linked against standalone Nelibc."

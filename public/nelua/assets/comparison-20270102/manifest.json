@@ -1,0 +1,385 @@
+{
+  "date_utc": "2027-01-02T07:57:26Z",
+  "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+  "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8
+  ],
+  "cpu": 0,
+  "load_start": [
+    7.208984375,
+    6.06591796875,
+    5.779296875
+  ],
+  "pairs": 7,
+  "profiles": {
+    "glibc": {
+      "cc": [
+        "gcc"
+      ],
+      "flags": [],
+      "archive": "build/libnelibc-gcc.a",
+      "link": [],
+      "version": "glibc 2.36"
+    },
+    "musl": {
+      "cc": [
+        "$ZIG",
+        "cc",
+        "-mcpu=x86_64",
+        "-target",
+        "x86_64-linux-musl"
+      ],
+      "flags": [
+        "-static"
+      ],
+      "archive": "build/libnelibc-zig-musl.a",
+      "link": [
+        "-Wl,-u,nelibc_hybrid_free",
+        "-Wl,--wrap=fread",
+        "-Wl,--wrap=fwrite",
+        "-Wl,--wrap=fflush",
+        "-Wl,--wrap=fileno",
+        "-Wl,--wrap=feof",
+        "-Wl,--wrap=ferror",
+        "-Wl,--wrap=clearerr",
+        "-Wl,--wrap=ungetc",
+        "-Wl,--wrap=freopen",
+        "-Wl,--wrap=fgetpos",
+        "-Wl,--wrap=fsetpos",
+        "-Wl,--wrap=fseek",
+        "-Wl,--wrap=ftell",
+        "-Wl,--wrap=fseeko",
+        "-Wl,--wrap=ftello",
+        "-Wl,--wrap=setvbuf",
+        "-Wl,--wrap=flockfile",
+        "-Wl,--wrap=ftrylockfile",
+        "-Wl,--wrap=funlockfile",
+        "-Wl,--wrap=fclose",
+        "-Wl,--wrap=localeconv",
+        "-Wl,--wrap=setlocale",
+        "-Wl,--wrap=atexit",
+        "-Wl,--wrap=exit",
+        "-Wl,--wrap=free",
+        "-Wl,--wrap=realloc"
+      ],
+      "version": "Zig 0.17.0 bundled musl; see source/toolchain manifest"
+    },
+    "cosmopolitan": {
+      "cc": [
+        "$COSMO_ROOT/bin/x86_64-unknown-cosmo-cc"
+      ],
+      "flags": [],
+      "archive": "build/libnelibc-cosmo.a",
+      "link": [],
+      "version": "4.0.2"
+    }
+  },
+  "commands": [
+    [
+      "gcc",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "-Wl,-Map,$RESULTS/glibc-baseline.map",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/glibc-baseline"
+    ],
+    [
+      "gcc",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "$NELIBC/build/libnelibc-gcc.a",
+      "-Wl,-Map,$RESULTS/glibc-nelibc.map",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/glibc-nelibc"
+    ],
+    [
+      "$ZIG",
+      "cc",
+      "-mcpu=x86_64",
+      "-target",
+      "x86_64-linux-musl",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "-static",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/musl-baseline"
+    ],
+    [
+      "$ZIG",
+      "cc",
+      "-mcpu=x86_64",
+      "-target",
+      "x86_64-linux-musl",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "-static",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "-Wl,-u,nelibc_hybrid_free",
+      "-Wl,--wrap=fread",
+      "-Wl,--wrap=fwrite",
+      "-Wl,--wrap=fflush",
+      "-Wl,--wrap=fileno",
+      "-Wl,--wrap=feof",
+      "-Wl,--wrap=ferror",
+      "-Wl,--wrap=clearerr",
+      "-Wl,--wrap=ungetc",
+      "-Wl,--wrap=freopen",
+      "-Wl,--wrap=fgetpos",
+      "-Wl,--wrap=fsetpos",
+      "-Wl,--wrap=fseek",
+      "-Wl,--wrap=ftell",
+      "-Wl,--wrap=fseeko",
+      "-Wl,--wrap=ftello",
+      "-Wl,--wrap=setvbuf",
+      "-Wl,--wrap=flockfile",
+      "-Wl,--wrap=ftrylockfile",
+      "-Wl,--wrap=funlockfile",
+      "-Wl,--wrap=fclose",
+      "-Wl,--wrap=localeconv",
+      "-Wl,--wrap=setlocale",
+      "-Wl,--wrap=atexit",
+      "-Wl,--wrap=exit",
+      "-Wl,--wrap=free",
+      "-Wl,--wrap=realloc",
+      "$NELIBC/build/libnelibc-zig-musl.a",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/musl-nelibc"
+    ],
+    [
+      "$COSMO_ROOT/bin/x86_64-unknown-cosmo-cc",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "-Wl,-Map,$RESULTS/cosmopolitan-baseline.map",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/cosmopolitan-baseline"
+    ],
+    [
+      "$COSMO_ROOT/bin/x86_64-unknown-cosmo-cc",
+      "-O2",
+      "-fno-builtin",
+      "-fno-stack-protector",
+      "-fno-sanitize=all",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "$NELIBC/build/libnelibc-cosmo.a",
+      "-Wl,-Map,$RESULTS/cosmopolitan-nelibc.map",
+      "-lm",
+      "-pthread",
+      "-o",
+      "$RESULTS/cosmopolitan-nelibc"
+    ]
+  ],
+  "source_base": "6138a501110859166af571f349f3aa043da7944b",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+  "compiler_versions": {
+    "glibc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "musl": "clang version 22.1.8",
+    "cosmopolitan": "x86_64-unknown-cosmo-cc (GCC) 14.1.0"
+  },
+  "archive_sha256": {
+    "glibc": "190a7dc758509947f1d83a96bef39de185e1ad925c103770ea3d9cead3f2e9d3",
+    "musl": "22494f0c0137bc6fd434e98b4331f47c519da89f07293956af28e84713cda585",
+    "cosmopolitan": "3c8c9ad85215e81c8105acf26e9ef45eb31247af390663137f51b0723c659daa"
+  },
+  "load_end": [
+    5.60498046875,
+    5.955078125,
+    5.77587890625
+  ],
+  "binary_bytes": {
+    "glibc": {
+      "baseline": 22544,
+      "nelibc": 693880
+    },
+    "musl": {
+      "baseline": 1471192,
+      "nelibc": 3569304
+    },
+    "cosmopolitan": {
+      "baseline": 1682126,
+      "nelibc": 1733070
+    }
+  },
+  "runtime_census_libraries": {
+    "$ZIG_GLOBAL_CACHE_DIR/o/1d717cb507b8917c19e2cd2450fef8d1/libc.a": {
+      "sha256": "0758adbb4e016d3357ddc672b4bc845de388664ca9f2e8e375238d5cc12ea88d",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/1d717cb507b8917c19e2cd2450fef8d1/libc.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/617f8158466913eca607404fc7c40156/libc.a": {
+      "sha256": "5aa3562187c2582afc9c743499a474e8be394d34f16bb4f8f0224413b1fcfeb0",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/617f8158466913eca607404fc7c40156/libc.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/01d1c593bdd65f41c47c80b3218c604c/libzigc.a": {
+      "sha256": "fd619080313d963b68f2c5050e82b1cbdf3be25d689bd4d696936489c605327d",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/01d1c593bdd65f41c47c80b3218c604c/libzigc.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/38bb4669a59f96c747e8f55553705f89/libzigc.a": {
+      "sha256": "8dc09e8e313b7fa8ff4095ddc5d597c36d0c373742549524120970373be6cbee",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/38bb4669a59f96c747e8f55553705f89/libzigc.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/394094132e1aa8cef2267718730a77ba/libcompiler_rt.a": {
+      "sha256": "e27964f77982006700c49cf5ab5e67371a05058331dcb0b2c791cc41c4709b76",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/394094132e1aa8cef2267718730a77ba/libcompiler_rt.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/6f29148d5a15fdba78819c9e65c1bffb/libcompiler_rt.a": {
+      "sha256": "ad8d066205d9559bcc467366fcc485f08246876a610cf9af0e3bd4080a285ad3",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/6f29148d5a15fdba78819c9e65c1bffb/libcompiler_rt.a"
+      ]
+    },
+    "$ZIG_GLOBAL_CACHE_DIR/o/6a0eabfc40cbf2a18235ac40295b67a4/libcompiler_rt.a": {
+      "sha256": "35bff10a5a4c3e8bab32a366dcc1433e8da10c7a5fa84316af467e37b7f6e132",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$ZIG_GLOBAL_CACHE_DIR/o/6a0eabfc40cbf2a18235ac40295b67a4/libcompiler_rt.a"
+      ]
+    },
+    "$SYSTEM_LIB/libc.a": {
+      "sha256": "8e5252c4b87e3d588e2d15e624502277c5d3bfb382fec7a5199ae752080b372c",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$SYSTEM_LIB/libc.a"
+      ]
+    },
+    "$SYSTEM_LIB/libm-2.36.a": {
+      "sha256": "c6382c1c6d14aa90d002f3ca1911f1b7477bf0b5b685c30de278076bbab95100",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$SYSTEM_LIB/libm-2.36.a"
+      ]
+    },
+    "$SYSTEM_LIB/libmvec.a": {
+      "sha256": "8ae76fe83cc08f346773d1bc334f8fe4fa80f934236ae63c87468e3e17733fde",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$SYSTEM_LIB/libmvec.a"
+      ]
+    },
+    "$COSMO_ROOT/x86_64-linux-cosmo/lib/libcosmo.a": {
+      "sha256": "d24abcb2cbdf7aa9cdde0fb09a62964527370070c21d8741413bb7c530d31f31",
+      "command": [
+        "nm",
+        "-g",
+        "--defined-only",
+        "$COSMO_ROOT/x86_64-linux-cosmo/lib/libcosmo.a"
+      ]
+    }
+  },
+  "standalone_archives": {
+    "gcc": {
+      "archive": "build/libnelibc-standalone-gcc.a",
+      "sha256": "85ce58d7eac1a301e16d032454bf4b4aaffae477f42b6a4a5dc65c7dfd10449f"
+    },
+    "zig": {
+      "archive": "build/libnelibc-standalone-zig.a",
+      "sha256": "2b6983da41f7743fbf7056f11eb1a002d9f254eda1ce944f7401183228df04c8"
+    },
+    "tcc": {
+      "archive": "build/libnelibc-standalone-tcc.a",
+      "sha256": "c0f9e7e9053746d7d1e7d1e22878710e77c49e0068c54039ff1a74ab19fc854a"
+    }
+  },
+  "runtime_census_script_sha256": "c2073a6b8b4f1ee829e03725172a970c1687b085491661e2b8fb7990a845fc7c",
+  "host_label": "bak",
+  "os_release": "Debian 12.15",
+  "source_commit": "6138a501110859166af571f349f3aa043da7944b",
+  "source_url": "https://github.com/Spaceghost/nelibc/tree/6138a501110859166af571f349f3aa043da7944b/benchmarks/comparison",
+  "nelua_commit": "3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "nelua_url": "https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "libc_test_commit": "63e36e934e8f2bedf645303a90b64098e2af6c8f",
+  "reference_sha256": "4b1794626a2ceebc7894dd2475360247686a6216202e3532072e2f19289b0f9f",
+  "files_sha256": {
+    "raw.csv": "b17a9992032f96b70cb26a8076b8ee39cf2ff9160bbf8982d34b212662bfdca5",
+    "summary.csv": "fbda4e426f1d426168999d73facf32a7d537dab2cb0f910ee0beb7fb39e2da2b",
+    "summary.json": "eb191e080955864a33da91c316e4ec0e3cd14c1e298d15d018b7a63cf3b82e5a",
+    "checks.json": "9a6c4afea9d68052b6dc4fb45df6e455625caa65e9a907da96c7716c7d1318ab",
+    "coverage.json": "7862ddfb28216159cea92c8c9314c0b5fbd3cc2d9499dcea4a38682255a92dc8",
+    "standalone.json": "889101e6b81d68f0073bf0b7ff347874a377c203fdad8aceadf6d43d96717865",
+    "format-15.csv": "215ef15f5a97d183766825e9ff0b6bc0ab292004d441c4e67a55e54aaa7de8f6",
+    "conformance.json": "4505135461cdd390daa57558301dc37eb5870e843a5a9f9c3d012a54a89d9f0c",
+    "deltas.json": "4af4ed7ee144bbfe1c7916a5d8d0cd534a3ac0735c27ae9c1a350a5c5087535b"
+  },
+  "toolchains": {
+    "zig": "0.17.0",
+    "gcc": "12.2.0",
+    "tcc": "0.9.28rc",
+    "cosmopolitan": "4.0.2"
+  },
+  "profile_scope": "Three matched hybrid pairs. Standalone has an archive census and separate before and after formatting measurements.",
+  "format_comparison": {
+    "before": "99e8fd299d1ddf8f70f96c20b1fabdceffb9c526",
+    "after": "6138a501110859166af571f349f3aa043da7944b",
+    "samples": 15,
+    "cpu": 0,
+    "consumer_sha256": "c5d1f41a17a0035dd62725655a532dd08d5bbdf0d498291e2630ca486cc3ab6e"
+  },
+  "explorer_sha256": "1b6943c8450535b6b2bbb119f11ba75b6732e908c0643d7f841459e9faf37111"
+}

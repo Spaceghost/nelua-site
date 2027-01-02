@@ -190,3 +190,125 @@ global css .arm64-measurements@media(max-width:40rem)
 
 global css .arm64-results details .kv@media(max-width:40rem)
 	raw-row-gap: .2rem
+
+global css #census-mode-4@checked ~ #census-mode-4-view
+	raw-display: block
+
+global css .lib-guide .census-mode@media(max-width:68rem)
+	raw-margin-top: 12px
+	raw-justify-content: start
+
+global css .lib-guide .census-mode label@media(max-width:40rem)
+	raw-padding: 7px 9px
+
+global css .lib-guide .test-changes
+	raw-columns: 2 17rem
+	raw-padding-left: 1.25rem
+	raw-overflow-wrap: anywhere
+
+global css .lib-guide .timing-group .ratio.overlap
+	raw-color: var(--muted)
+
+global css .lib-guide .outcome-profiles
+	raw-grid-template-columns: repeat(4,minmax(0,1fr))
+	raw-background: white
+	raw-border: 1px solid var(--line)
+	raw-border-radius: 16px
+	raw-margin-top: 1rem
+
+global css .lib-guide .outcome-profiles .key
+	raw-gap: .3rem 1rem
+	raw-flex-direction: column
+	raw-align-items: start
+
+global css .lib-guide .outcome-profiles@media(max-width:62rem)
+	raw-grid-template-columns: repeat(2,minmax(0,1fr))
+	raw-row-gap: 1.5rem
+
+global css .lib-guide .outcome-profiles .test-pair@media(max-width:62rem)
+	raw-padding: 0 18px
+	raw-border-top: 0
+
+global css .lib-guide .outcome-profiles .test-pair@nth-child(odd)@media(max-width:62rem)
+	raw-border-left: 0
+
+global css .lib-guide .outcome-profiles@media(max-width:28rem)
+	raw-grid-template-columns: minmax(0,1fr)
+	raw-padding-block: 20px
+
+global css .lib-guide .outcome-profiles .key@media(max-width:28rem)
+	raw-flex-direction: row
+
+global css .lib-guide .outcome-profiles .test-pair@media(max-width:28rem)
+	raw-border-left: 0
+
+global css .lib-guide .change-grid
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr)
+	raw-gap: clamp(32px, 6vw, 88px)
+	raw-align-items: start
+
+global css .lib-guide .change-list
+	raw-padding: 0
+	raw-margin: 14px 0 24px
+	raw-list-style: none
+
+global css .lib-guide .change-list li
+	raw-margin-block: 12px
+	raw-color: var(--muted)
+
+global css .lib-guide .change-list a
+	raw-font-weight: 600
+
+global css .lib-guide .demo-output code span
+	raw-color: #83efe7
+
+global css .lib-guide .change-trend
+	raw-padding: 20px 24px
+	raw-background: white
+	raw-margin: 0
+	raw-border: 1px solid var(--line)
+	raw-border-radius: 16px
+
+global css .lib-guide .change-trend figcaption
+	raw-font-size: 1rem
+	raw-font-weight: 650
+	raw-color: var(--text)
+	raw-margin: 0 0 12px
+
+global css .lib-guide .change-trend > div
+	raw-display: grid
+	raw-grid-template-columns: 3.6rem minmax(0,1fr) 2rem
+	raw-gap: 14px
+	raw-align-items: center
+	raw-font-variant-numeric: tabular-nums
+	raw-font-size: .94rem
+	raw-margin-block: 6px
+
+global css .lib-guide .change-trend b
+	raw-text-align: end
+
+global css .lib-guide .change-trend p
+	raw-margin: 12px 0 0
+
+global css .lib-guide .change-grid@media(max-width:54rem)
+	raw-grid-template-columns: minmax(0,1fr)
+	raw-gap: 32px
+
+global css .lib-guide .change-trend@media(max-width:28rem)
+	raw-padding: 14px 16px
+
+global css .lib-guide #standalone-tests .sa-count
+	raw-color: var(--text)
+	raw-font-size: clamp(1.9rem, 3vw, 2.6rem)
+	raw-font-weight: 650
+	raw-line-height: 1.1
+	raw-letter-spacing: -.05em
+	raw-margin: 0 0 12px
+
+global css .lib-guide #standalone-tests .sa-probe
+	raw-grid-template-columns: 2.4rem minmax(0,1fr) auto
+	raw-line-height: 1.85
+
+global css .lib-guide #standalone-tests details
+	raw-margin-top: 18px

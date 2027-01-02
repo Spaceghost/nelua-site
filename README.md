@@ -153,46 +153,47 @@ the old address. GitHub sign-in still uses that address.
 
 ## Refresh the matched libc comparison
 
-Build and run `benchmarks/comparison/run.py` and `conformance.py` from Nelibc
-on its prescribed Bak container. Preserve each libc-only baseline alongside
-its Nelibc-linked consumer; do not convert expected failures into passes.
-Copy the recorded results into a new dated `public/nelua/assets/comparison-*`
-directory with the exact source revisions, archive hashes and reproduction commands. Use the recorded revision and the public harness for commit-based runs. The dated snapshot directories preserve earlier comparisons. Then run:
+The library page, coverage explorer and performance overview share one
+dated set of measurements. The renderer reads the data in
+`src/nelibc-data.imba` and `src/nelibc-ftlc.imba`. It checks the file
+digests, recomputes the medians and paired ranges, and verifies the counts
+against the symbol lists and individual test results. The figures, tables
+and download links are rendered by `src/pages/nelibc-report.imba`,
+`src/pages/nelibc-update.imba` and `src/pages/nelibc-ftlc.imba`.
+The older Python HTML generator is no longer part of the build.
 
-```sh
-python3 scripts/nelibc-comparison.py public/nelua/assets/comparison-YYYYMMDD
-npm run build
-npm run check
-npm run deploy
-```
-
-The comparison script refreshes the evidence fragments in `src/content/`.
-The Imba build incorporates them into the performance and Nelibc pages. Historical coverage and standalone gates
-remain labelled with their original dates. `summary.json` is the per-case
-performance summary; `raw.csv` retains alternating pairs. `conformance.json`
-retains every planned test, including build/link failures, runtime failures,
-timeouts and new regressions. Keep the methodology and any loader/toolchain
-limitations beside the numbers. Delegated calls are not Nelibc speed wins.
-
-Before copying the result files, run `scripts/nelibc-runtime-census.py` on the
-build host with `--root` pointing to Nelibc, `--results` to the comparison
-output, `--zig-cache` to that run's Zig cache and `--cosmo-library` to its
-x86-64 `libcosmo.a`. It adds the baseline/combined runtime name census and
-records library hashes. Include Zig's `libzigc.a` and `libcompiler_rt.a`, as
-counting only its musl `libc.a` would falsely report math APIs as missing.
-Pass `--standalone` with the GCC, Zig and TinyCC standalone archives built in
-the same checkout. Their reference names must match. The explorer uses GCC
-for standalone comparisons against other inventories. A linker wrapper counts
-only if the archive defines it and the measured consumer enables it.
-
-Keep the full manifest on the build host until the explorer is generated.
-For public runs, use the clean commit as `source_commit`, omit the working
-tree file list and replace local paths with variables. Only set
-`previous_commit` for runs that actually measured a previous archive.
-The [December comparison](public/nelua/assets/comparison-20261227/reproduce.md)
-documents the inputs. The standalone before/after CSV is a separate run.
-Update its date, revisions and evidence links together in `src/pages/nelibc.imba`.
-
+1. On Nelibc's designated build host, build the three standalone archives,
+   all four standard hybrid archives, Cosmopolitan and FTLC from one clean
+   revision. Use `benchmarks/comparison/run.py` and `conformance.py` from
+   that revision. Run the default comparison and the separate
+   `--profile ftlc` comparison with the same consumer and libc-test commit.
+   Collect compiler timings with `build_times.py` and retain the checks.
+2. Before removing any paths, run `scripts/nelibc-runtime-census.py`
+   with `--standalone`, `--root` pointing to Nelibc, `--results` to the
+   default comparison, `--zig-cache` to its Zig cache and `--cosmo-library`
+   to the matching `libcosmo.a`. The census includes Zig's companion
+   archives for math functions. Count a wrapper only if it exists in the
+   archive and is enabled at link time.
+3. Refresh the [explorer index](#refresh-the-numbers) while the original
+   archive paths are still available. The three standalone archives must
+   agree on names in the musl header inventory.
+4. Publish the sanitized input snapshots under
+   `public/nelua/assets/comparison-YYYYMMDD/` and `ftlc-YYYYMMDD/`.
+   Use the clean source commit for both runs. Omit the working tree file
+   list and replace machine paths with toolchain variables. Retain all
+   test outcomes including build failures, timeouts and regressions.
+   Store LF line endings before computing the per-file SHA-256 hashes.
+   The [main run](public/nelua/assets/comparison-20270102/reproduce.md)
+   and [FTLC run](public/nelua/assets/ftlc-20270102/reproduce.md)
+   describe the files and commands.
+5. Change the stamp in `src/nelibc-data.imba`. Update the date, tested
+   revisions and matching gate in the page sources, including the
+   separately measured standalone charts. Leave historical results
+   linked to their original artifacts.
+6. Run `npm run build` and `npm run check`. The Imba checks inspect the
+   staged documents in both URL layouts, including chart controls, links,
+   result counts and the explorer's selected inventory. Commit the data,
+   sources and rendered output together before deployment.
 
 ## Community source index
 

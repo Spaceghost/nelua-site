@@ -1,9 +1,0 @@
-<h2 class="section" id="libc-comparison">Nelibc benchmarks</h2>
-<p class="lead">Each pair runs the same program with and without the Nelibc archive. Standalone builds have their own runtime and a separate set of measurements.</p>
-<div class="grid grid-3">
-<article class="card card-core"><h3>API coverage</h3><p>Names supplied out of 1,502 in the musl 1.2.5 headers.</p><ul><li>Standalone · <strong>1,362</strong></li><li>glibc · <strong>925</strong></li><li>musl / Zig · <strong>925</strong></li><li>Cosmopolitan · <strong>420</strong></li></ul><a href="/nelua/nelibc/#completion">Direct exports and wrappers</a></article>
-<article class="card card-core"><h3>Passing tests</h3><p>Native → with Nelibc, out of 343 tests per build.</p><ul><li>glibc · <strong>301 → 327</strong></li><li>musl / Zig · <strong>327 → 333</strong></li><li>Cosmopolitan · <strong>279 → 302</strong></li></ul><a href="/nelua/nelibc/#conformance">Failures and timeouts</a></article>
-<article class="card card-core"><h3>Record parser</h3><p>Median native time divided by time with Nelibc. Above 1× is faster.</p><ul><li>glibc · <strong>1.25×</strong></li><li>musl / Zig · <strong>3.69×</strong></li><li>Cosmopolitan · <strong>4.31×</strong></li></ul><a href="/nelua/nelibc/#performance">Timings and ranges</a></article>
-</div>
-<p class="small muted">2026-12-27 UTC · bak · Intel Core i5-10400 · 7 paired rounds per case</p>
-<div class="actions"><a class="button" href="/nelua/nelibc/#all-results">Browse 171 results</a><a class="button button-ghost" href="/nelua/nelibc/#standalone-results">Standalone timings</a></div>

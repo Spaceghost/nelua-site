@@ -1,0 +1,250 @@
+{
+  "date_utc": "2027-01-02T07:59:04Z",
+  "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+  "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8
+  ],
+  "cpu": 0,
+  "load_start": [
+    5.60498046875,
+    5.955078125,
+    5.77587890625
+  ],
+  "pairs": 7,
+  "profiles": {
+    "ftlc": {
+      "cc": [
+        "$FTLC"
+      ],
+      "flags": [],
+      "link": [],
+      "archive": "build/libnelibc-ftlc.a",
+      "version": "ftlc 0.4.26 (x64-linux)"
+    }
+  },
+  "commands": [
+    [
+      "$FTLC",
+      "-O3",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "-o",
+      "$RESULTS/ftlc-baseline"
+    ],
+    [
+      "$FTLC",
+      "-O3",
+      "$NELIBC/benchmarks/comparison/consumer.c",
+      "$NELIBC/build/libnelibc-ftlc.a",
+      "-o",
+      "$RESULTS/ftlc-nelibc"
+    ]
+  ],
+  "source_base": "6138a501110859166af571f349f3aa043da7944b",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+  "compiler_versions": {
+    "ftlc": "ftlc 0.4.26 (x64-linux)"
+  },
+  "archive_sha256": {
+    "ftlc": "19f14b6ce524e5eb5b19bacb95b81cf0527bc90a6da4d7cd965e8fe841e294bb"
+  },
+  "load_end": [
+    4.99462890625,
+    5.79443359375,
+    5.72607421875
+  ],
+  "binary_bytes": {
+    "ftlc": {
+      "baseline": 86336,
+      "nelibc": 92544
+    }
+  },
+  "host_label": "bak",
+  "os_release": "Debian 12.15",
+  "source_commit": "6138a501110859166af571f349f3aa043da7944b",
+  "source_url": "https://github.com/Spaceghost/nelibc/tree/6138a501110859166af571f349f3aa043da7944b/benchmarks/comparison",
+  "nelua_commit": "3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "nelua_url": "https://github.com/Spaceghost/nelua/commit/3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "libc_test_commit": "63e36e934e8f2bedf645303a90b64098e2af6c8f",
+  "reference_sha256": "4b1794626a2ceebc7894dd2475360247686a6216202e3532072e2f19289b0f9f",
+  "files_sha256": {
+    "raw.csv": "7ff8264261c680f35e30b49f9a85ca1d173921c5bd74eaf61e8a01f8de27de89",
+    "summary.csv": "5bf48e93616a56860773130fd2b1114dd059220b71fb0265ebeba3882e935600",
+    "summary.json": "ce1f39339d8ebac58a5730298858c4672d81608ef2f332a426af3c8d128fc3ff",
+    "checks.json": "d4bbf7ac4e89ea639d37ebd1ded27014d0d91a4e7920c021ba9a6fd700087a15",
+    "coverage.json": "735875024ecfda42e4dda30e691991a54d11497922febf76796a783484be4462",
+    "builds.csv": "e0955dffbffd006c4a1603965032a3b067bb60534ec80149ae473e94be1ef886",
+    "integers.csv": "573adb7f9f1ad0f4a9a306edac9928e2a02746e6127210c11fd3cc566cffc795",
+    "conformance.json": "2f2bc08269187beb3f0b721c84cdff4040eea7747d5db20a4e9af0c1081a5e41",
+    "deltas.json": "5b3b62c7cb7afe784cad382ae62a98b1a7e99398281480cf93986caf736d82cc"
+  },
+  "ftlc_sha256": "35bc9b7788f7ef1c1d06a6cd2fb5c19b9ebf605885cfb7be2b5abb9445e9a61c",
+  "inventory_sha256": "4b1794626a2ceebc7894dd2475360247686a6216202e3532072e2f19289b0f9f",
+  "consumer_flags": [
+    "-O3"
+  ],
+  "build_comparison": {
+    "source_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+    "archive_sha256": {
+      "gcc": "190a7dc758509947f1d83a96bef39de185e1ad925c103770ea3d9cead3f2e9d3",
+      "zig": "c1d34c80e74d0ca745bcfeec51beaebe15148d288944eb502dbf50e31e26c68e",
+      "tcc": "643b46b5420616f3e37fd91b5971c77fee8ab7eba450ddbcf7c0832a14d43933",
+      "zig-musl": "22494f0c0137bc6fd434e98b4331f47c519da89f07293956af28e84713cda585",
+      "cosmo": "3c8c9ad85215e81c8105acf26e9ef45eb31247af390663137f51b0723c659daa",
+      "ftlc": "19f14b6ce524e5eb5b19bacb95b81cf0527bc90a6da4d7cd965e8fe841e294bb"
+    },
+    "warmup_commands": {
+      "gcc": [
+        [
+          "gcc",
+          "-O2",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-sanitize=all",
+          "$BUILD_TIMES/0/consumer.c",
+          "$NELIBC/build/libnelibc-gcc.a",
+          "-lm",
+          "-pthread",
+          "-o",
+          "$BUILD_TIMES/0/gcc"
+        ]
+      ],
+      "zig": [
+        [
+          "$ZIG",
+          "cc",
+          "-mcpu=x86_64",
+          "-O2",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-sanitize=all",
+          "$BUILD_TIMES/0/consumer.c",
+          "$NELIBC/build/libnelibc-zig.a",
+          "-lm",
+          "-pthread",
+          "-o",
+          "$BUILD_TIMES/0/zig"
+        ]
+      ],
+      "tcc": [
+        [
+          "$TCC",
+          "-O2",
+          "-fno-builtin",
+          "-c",
+          "$BUILD_TIMES/0/consumer.c",
+          "-o",
+          "$BUILD_TIMES/0/consumer.o"
+        ],
+        [
+          "$ZIG",
+          "cc",
+          "-mcpu=x86_64",
+          "-O2",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-sanitize=all",
+          "$BUILD_TIMES/0/consumer.o",
+          "$NELIBC/build/libnelibc-tcc.a",
+          "$TCC_LIBTCC1",
+          "-lm",
+          "-pthread",
+          "-o",
+          "$BUILD_TIMES/0/tcc"
+        ]
+      ],
+      "zig-musl": [
+        [
+          "$ZIG",
+          "cc",
+          "-mcpu=x86_64",
+          "-target",
+          "x86_64-linux-musl",
+          "-static",
+          "-O2",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-sanitize=all",
+          "$BUILD_TIMES/0/consumer.c",
+          "-Wl,-u,nelibc_hybrid_free",
+          "-Wl,--wrap=fread",
+          "-Wl,--wrap=fwrite",
+          "-Wl,--wrap=fflush",
+          "-Wl,--wrap=fileno",
+          "-Wl,--wrap=feof",
+          "-Wl,--wrap=ferror",
+          "-Wl,--wrap=clearerr",
+          "-Wl,--wrap=ungetc",
+          "-Wl,--wrap=freopen",
+          "-Wl,--wrap=fgetpos",
+          "-Wl,--wrap=fsetpos",
+          "-Wl,--wrap=fseek",
+          "-Wl,--wrap=ftell",
+          "-Wl,--wrap=fseeko",
+          "-Wl,--wrap=ftello",
+          "-Wl,--wrap=setvbuf",
+          "-Wl,--wrap=flockfile",
+          "-Wl,--wrap=ftrylockfile",
+          "-Wl,--wrap=funlockfile",
+          "-Wl,--wrap=fclose",
+          "-Wl,--wrap=localeconv",
+          "-Wl,--wrap=setlocale",
+          "-Wl,--wrap=atexit",
+          "-Wl,--wrap=exit",
+          "-Wl,--wrap=free",
+          "-Wl,--wrap=realloc",
+          "$NELIBC/build/libnelibc-zig-musl.a",
+          "-lm",
+          "-pthread",
+          "-o",
+          "$BUILD_TIMES/0/zig-musl"
+        ]
+      ],
+      "cosmo": [
+        [
+          "$COSMO_ROOT/bin/x86_64-unknown-cosmo-cc",
+          "-O2",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-sanitize=all",
+          "$BUILD_TIMES/0/consumer.c",
+          "$NELIBC/build/libnelibc-cosmo.a",
+          "-lm",
+          "-pthread",
+          "-o",
+          "$BUILD_TIMES/0/cosmo"
+        ]
+      ],
+      "ftlc": [
+        [
+          "$FTLC",
+          "-O3",
+          "$BUILD_TIMES/0/consumer.c",
+          "$NELIBC/build/libnelibc-ftlc.a",
+          "-o",
+          "$BUILD_TIMES/0/ftlc"
+        ]
+      ]
+    },
+    "driver_commit": "6138a501110859166af571f349f3aa043da7944b",
+    "date_utc": "2027-01-02T07:59:26Z",
+    "rounds": 12,
+    "warmups": 1,
+    "versions": {
+      "gcc": "GCC 12.2.0",
+      "zig": "Zig 0.17.0",
+      "tcc": "TinyCC 0.9.28rc + Zig 0.17.0",
+      "zig-musl": "Zig 0.17.0",
+      "cosmo": "Cosmopolitan 4.0.2 / GCC 14.1",
+      "ftlc": "FTLC 0.4.26"
+    }
+  }
+}

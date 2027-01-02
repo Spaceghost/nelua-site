@@ -1,0 +1,54 @@
+# Check the actual Cloudflare assets at both /nelibc/ and /nelua/nelibc/.
+# The data module validates the raw samples and totals during the same run.
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import * as report from '../src/nelibc-data.imba'
+import * as ftlc from '../src/nelibc-ftlc.imba'
+
+def read path
+	readFileSync('build/site' + path, 'utf8')
+
+for prefix in ['/','/nelua/']
+	const path = prefix + 'nelibc/'
+	const html = read(path + 'index.html')
+	const coverage = JSON.parse(read(prefix + 'assets/nelibc-coverage-profiles.json'))
+	const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), do(m) m[1])
+	assert.equal(ids.length, new Set(ids).size, 'Duplicate id in ' + path)
+	assert.ok(!html.match(/<(script(?! [^>]*src=)|style)\b| style="/), 'Inline content in ' + path)
+	assert.ok(!html.match(/NaN|Infinity|>undefined</), 'Invalid data in ' + path)
+	assert.ok(html.includes(report.when) and html.includes(report.commit), 'Missing evidence in ' + path)
+	assert.ok(html.includes('data-added="' + report.added.join(' ') + '"'), 'Missing addition filter')
+	assert.ok(html.includes('data-names="' + ftlc.coverage.names.join(' ') + '"'), 'Missing FTLC names')
+	assert.equal(coverage.source_commit, report.commit)
+	assert.equal(coverage.comparison, report.base.replace('/nelua/', prefix) + 'coverage.json')
+	for item in Array.from(html.matchAll(/\s(?:href|src)="([^"]+)"/g), do(m) m[1])
+		continue if item.startsWith('https://') or item.startsWith('mailto:')
+		const target = new URL(item, 'https://nelua.tech' + path)
+		assert.equal(target.pathname.startsWith('/nelua/'), prefix == '/nelua/', item)
+		const file = target.pathname + (target.pathname.endsWith('/') ? 'index.html' : '')
+		assert.ok(existsSync('build/site' + file), "Missing file for {item}")
+		if target.hash
+			assert.ok(read(file).includes(' id="' + target.hash.slice(1) + '"'), "Missing destination {item}")
+	for attr in ['data-select','aria-controls','for']
+		for match in Array.from(html.matchAll(new RegExp(' ' + attr + '="([^"]+)"','g')))
+			assert.ok(ids.includes(match[1]), "Missing {attr} target {match[1]}")
+	const radios = Array.from(html.matchAll(/<input [^>]*type="radio"[^>]*>/g), do(m) m[0])
+	for group in ['build-mode','census-mode','timing-mode','format-mode','compiler-mode']
+		const inputs = radios.filter(do(tag) tag.includes('name="' + group + '"'))
+		assert.ok(inputs.length >= 2, group)
+		assert.equal(inputs.filter(do(tag) tag.includes(' checked=')).length, 1, group)
+		for input in inputs
+			const id = input.match(/\sid="([^"]+)"/)[1]
+			assert.ok(html.includes('for="' + id + '"') and input.includes('aria-controls="' + id + '-view"'), id)
+	assert.equal(html.split(' data-case="').length - 1, report.results.length)
+	# The compact layout places each pair of bars below its label and ratio.
+	const runtimeViews = radios.filter(do(input) input.includes('name="timing-mode"')).length
+	const formatViews = radios.filter(do(input) input.includes('name="format-mode"')).length
+	assert.equal(html.split('class="bar-pair"').length - 1, runtimeViews * report.groups.length + formatViews * 3)
+	for profile in report.groups
+		const table = html.split('data-benchmark-profile="' + profile.id + '"')[1].split('</details>')[0]
+		for result in ['faster','slower','overlap']
+			assert.equal(table.split('data-outcome="' + result + '"').length - 1, profile[result], profile.id)
+	const overview = read(prefix + 'performance/index.html')
+	assert.ok(overview.includes(report.when) and overview.includes("Browse {report.results.length} results"))
+	console.log("Checked {path} · {report.count(report.total)} names, {radios.length} views, {report.results.length} timing rows")

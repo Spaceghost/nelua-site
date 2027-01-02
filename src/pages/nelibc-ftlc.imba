@@ -1,8 +1,9 @@
-import * as run from '../nelibc-ftlc.mjs'
+import * as run from '../nelibc-ftlc.imba'
+import { source as library } from './nelibc-update.imba'
 
-export const source = 'https://github.com/Spaceghost/nelibc/blob/f84e8de1cf487352762d9451ba94b7471078fa68'
-export const guide = 'https://github.com/Spaceghost/nelibc/blob/main/docs/ftlc.md'
-const report = source + '/benchmarks/results/2026-12-27-ftlc/README.md'
+export const source = "https://github.com/Spaceghost/nelibc/blob/{run.revision}"
+export const guide = library + '/docs/ftlc.md'
+const report = run.base + 'reproduce.md'
 const data = run.base
 const formatCount = do(n) n.toLocaleString('en-US')
 const formatMeasure = do(n) n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -18,7 +19,7 @@ export def profile
 		<div className="ftlc-grid">
 			<div>
 				<h2> 'FTLC on Linux x86-64'
-				<p className="lead"> 'With FTLC 0.6.2, keep the default static executable or load a shared object at runtime on Linux with glibc.'
+				<p className="lead"> 'FTLC 0.6.2 can build a static executable or use the glibc loader to open a shared library at runtime.'
 				<h3> 'Try runtime loading'
 				<p>
 					'GCC builds Nelibc’s integer parser as '
@@ -28,10 +29,14 @@ export def profile
 					' support. It opens the library, parses the binary number '
 					<code> '0b101010'
 					' and prints 42.'
-				<pre><code> "ftlc upgrade\nmake smoke-ftlc-dlopen"
+				<div className="terminal">
+					<div className="terminal-bar">
+						<span> 'FTLC 0.6.2 · GCC · glibc'
+						<button type="button" className="copy-command" html:hidden="" aria-live="polite"> 'Copy'
+					<pre><code> "ftlc --version\nmake smoke-ftlc-dlopen"
 				<p>
 					<a href=(guide + '#load-a-shared-object')> 'Build and load the shared parser →'
-					' FTLC itself cannot emit a shared library or link one directly.'
+					' This experiment needs glibc. Standalone Nelibc has no dynamic loader.'
 				<p>
 					'For static programs, Nelibc supplies memory, strings, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math. '
 					<a href=(guide + '#older-cpus')> 'Build for older CPUs →'
@@ -40,7 +45,7 @@ export def profile
 					<a href="/nelua/compiler/#ftlc"> 'Call Nelibc from Nelua'
 					<a href="#compilers"> 'Compare compilers ↓'
 			<aside className="panel ftlc-scores" aria-label="FTLC coverage and tests">
-				<p className="chapter-label"> 'Static results · FTLC 0.4.26 · 27 Dec 2026'
+				<p className="chapter-label"> "Static results · FTLC 0.4.26 · {run.date}"
 				<div className="ftlc-score">
 					<h3> 'Names in the archive'
 					<strong> "{run.coverage.count} / {formatCount(run.coverage.total)}"
@@ -52,10 +57,15 @@ export def profile
 					<h3> 'libc-test passes'
 					<strong> "{run.tests.passed} / {run.tests.total}"
 				meter(run.tests.passed, run.tests.total, 'fill-runtime')
-				<p> 'FTLC alone and FTLC with Nelibc passed the same cases. This suite also exercises functions supplied by FTLC.'
+				<p>
+					if run.tests.changed.length
+						"FTLC alone passed {run.tests.alone}. The two builds differ on {run.tests.changed.length} cases."
+					else
+						'FTLC alone and FTLC with Nelibc passed the same cases.'
+					' This suite also exercises functions supplied by FTLC.'
 		<details className="ftlc-failures">
 			<summary> "What happened in the other {run.tests.total - run.tests.passed} tests?"
-			<p> 'Both builds had the same outcomes. A build error means the test source did not compile. A link error means the compiler could not produce an executable.'
+			<p> 'These outcomes are for FTLC with Nelibc. A build error means the test source did not compile. A link error means the compiler could not produce an executable.'
 			for group in run.tests.groups
 				<h3> "{group.label} · {group.cases.length}"
 				<ul>
@@ -65,7 +75,7 @@ export def profile
 		<div className="panel ftlc-timings">
 			<h3> 'Where does linking Nelibc help?'
 			<p className="chart-description">
-				'On this machine, finding a string’s length and reading an integer got faster. Parsing a decimal float took longer. Each pair of bars has its own scale. Shorter is faster.'
+				'Each pair compares FTLC’s own runtime with the same program linked against Nelibc. Each pair has its own scale. Shorter is faster.'
 			<div className="ftlc-key">
 				<span> 'FTLC alone'
 				<span> 'FTLC + Nelibc'
@@ -92,8 +102,9 @@ export def profile
 				"bak · Intel Core i5-10400 · CPU 0 · {run.date} UTC · {run.pairs} alternating pairs. Percentages show the median change in time across pairs. FTLC keeps builtins enabled. Each result measures the linked program."
 		<p className="upstream-links" id="ftlc-data">
 			<a href=guide> 'FTLC setup'
-			<a href=report> 'Measured results'
+			<a href=report> 'Measurement method'
 			<a href=(data + 'coverage.json') id="ftlc-coverage" data-names=(run.coverage.names.join(' ')) data-revision=run.revision data-date=run.date> 'Archive names'
+			<a href=(data + 'conformance.json')> 'All libc-test cases'
 			<a href=(data + 'summary.csv')> 'Timings'
 			<a href=(data + 'raw.csv')> 'Raw pairs'
 			<a href=(data + 'integers.csv')> 'Mixed-base integers'
@@ -149,5 +160,5 @@ export def builds
 								<td> (row.byteMin == row.byteMax ? formatCount(row.bytes) : "{formatCount(row.byteMin)}–{formatCount(row.byteMax)}")
 			<p className="upstream-links">
 				<a href=(data + 'builds.csv')> 'All build samples (CSV)'
-				<a href=(report + '#compiler-builds')> 'See the build method'
+				<a href=report> 'Read the measurement notes'
 				<a href=(source + '/benchmarks/comparison/README.md#ftlc-and-compiler-builds')> 'Reproduce the comparison'

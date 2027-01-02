@@ -10,7 +10,7 @@
     "guide": "node scripts/syntax-guide.mjs",
     "build": "imba build src/explorer.imba --web --production --bundle --minify --no-sourcemap --outdir build/explorer && imba build src/community/app.imba --web --production --bundle --minify --no-sourcemap --outdir build/community-app && imba build src/community/account.imba --web --production --bundle --minify --no-sourcemap --outdir build/community-account && imba build src/theseus-demo.imba --web --production --bundle --minify --no-sourcemap --outdir build/theseus-demo && node scripts/place.mjs && npm run ui:build && npm run studio:build && npm run render",
     "coverage": "python3 scripts/coverage.py",
-    "check": "wrangler deploy --dry-run && imba scripts/check-navigation.imba && imba scripts/check-projects.imba",
+    "check": "wrangler deploy --dry-run && imba scripts/check-navigation.imba && imba scripts/check-projects.imba && imba scripts/check-nelibc.imba",
     "deploy": "wrangler deploy --strict --keep-vars",
     "render": "node scripts/build-styles.mjs && imba src/site.imba"
   },

@@ -110,7 +110,9 @@ export def sources
 		<p className="chapter-label"> 'Inside the runtime'
 		<h2 id="mix-heading"> 'How much is written in Nelua?'
 		<p className="lead">
-			'The C interface lets your program call the library. Behind it, Nelua now handles formatted output, DNS lookups, memory allocation and the choice of Linux system call.'
+			"Your C program can still call the same functions. Inside "
+			<code> 'src/'
+			", {now.Nelua.files} Nelua modules handle work such as parsing numbers, looking up names and managing threads. The other {now.Assembly.files} files are assembly."
 		<figure className="panel mix-figure">
 			<div className="mix-summary">
 				<strong> "{(100 * now.Nelua.lines / lines(now)).toFixed(1)}%"
@@ -126,10 +128,21 @@ export def sources
 							name
 							<b> count(now[name].lines)
 			<figcaption>
-				"Handwritten C files in src fell from {before.C.files} to {now.C.files}. "
-				if now.C.files > 0
-					'The remaining C covers platform support and compatibility work. '
-				'Assembly handles tasks such as switching stacks and placing system call arguments in CPU registers.'
+				<strong> "Handwritten C in src/ · {before.C.files} files → {now.C.files}"
+				' · '
+				'Assembly switches stacks, places system call arguments in registers and speeds up memory operations.'
+		<details id="source-walk">
+			<summary> 'Where does C still come in?'
+			<p>
+				'The headers tell a C compiler how to call Nelibc. The Nelua compiler generates C as a build step. Small C programs check that a real caller gets the right result.'
+			<p>
+				'Follow '
+				<code> 'strtol("42 requests", &end, 10)'
+				' from a C program into Nelua. The result is 42 and the pointer stops at the space, so the caller can read what comes next.'
+			<div className="resource-links">
+				<a href=(source + '/include/stdlib.h')> '1. C declaration'
+				<a href=(source + '/src/stdlib_int.nelua')> '2. Nelua implementation'
+				<a href=(source + '/tools/integer_checks.h')> '3. Caller checks'
 		<details id="source-breakdown">
 			<summary> 'File counts, headers and the source check'
 			<div className="mix-counts">
@@ -157,7 +170,7 @@ export def sources
 			<p>
 				'Run '
 				<code> 'make source-check'
-				' to check the reviewed files, compiler directives and build artifacts. A change to a registered file needs another review.'
+				' to verify that the runtime contains only Nelua and reviewed assembly. The check also looks for embedded C, changes to inline header helpers and build artifacts in Git.'
 			<div className="resource-links">
 				<a href=inventory> 'Source counts (JSON)'
 				<a href=(source + '/docs/source-languages.md')> 'Counting rules'

@@ -38,6 +38,7 @@ export def profile
 					' This experiment needs glibc. Standalone Nelibc has no dynamic loader.'
 				<p>
 					'For static programs, Nelibc supplies memory, strings, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math. '
+					'FTLC 0.6.2 links the vector routines as a separate assembly object. With 0.4.26, Nelibc uses portable Nelua routines so callers compiled to object files can still link. '
 					<a href=(guide + '#older-cpus')> 'Build for older CPUs →'
 				<p className="upstream-links">
 					<a href="#build" data-select="build-3"> 'Try the FTLC build ↑'

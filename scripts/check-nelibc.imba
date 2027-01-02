@@ -27,7 +27,11 @@ for prefix in ['/','/nelua/']
 	for host in report.meta.monetary.hosts
 		assert.ok(html.includes('monetary-' + host.id + '.csv'))
 	const audit = JSON.parse(read(prefix + 'assets/nelibc-sources.json'))
-	for anchor in ['implementation', 'source-breakdown', 'memchr']
+	assert.equal(audit.current.totals.C.files, 0)
+	assert.equal(audit.current.totals['Private header'].files, 0)
+	for file in ['include/stdlib.h', 'src/stdlib_int.nelua', 'tools/integer_checks.h']
+		assert.ok(html.includes('/blob/' + audit.current.revision + '/' + file), "Missing {file} in {path}")
+	for anchor in ['implementation', 'source-breakdown', 'source-walk', 'memchr']
 		assert.ok(ids.includes(anchor), "Missing #{anchor} in {path}")
 	for data in [audit.before, audit.current]
 		assert.ok(html.includes(data.revision), "Missing source revision in {path}")

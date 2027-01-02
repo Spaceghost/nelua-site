@@ -1,5 +1,6 @@
 import { chapter, snippet } from '../project-guide.imba'
 import { firstCall, sha, p256, powers, squares, handwritten, verified, laws, proof } from '../bend2-examples.mjs'
+import { flags, rewriteFiles, inductionFiles, witnessFiles } from '../bend2-examples.mjs'
 import { reportIO, callbackHost, callbackEffect, browserRule, loadRules, wasmRules, gpuRules } from '../bend2-examples.mjs'
 
 export const title = 'Bend2 and bend2 nelua · Nelua compiler'
@@ -13,6 +14,19 @@ def example key, filename, label, variants
 			<label html:for="{key}-{i}"> variant[0]
 			<div id="{key}-panel-{i}" className="project-result">
 				snippet(filename, variant[1])
+
+def proofPair key, files
+	<div>
+		<div className="grid" id="{key}-comparison">
+			<div>
+				<h3><code> 'bend2'
+				snippet('handwritten.nelua', files.bend)
+			<div>
+				<h3><code> 'bend2 nelua'
+				snippet('main.nelua', files.main)
+				snippet('LAWS.nelua', files.laws)
+				snippet('PROOF.nelua', files.proof)
+		snippet('Shell · compiler checkout', "./nelua --cc clang examples/bend2/{key}/handwritten.nelua\n./nelua --cc clang examples/bend2/{key}/main.nelua")
 
 export def body
 	<div className="page-content">
@@ -36,7 +50,11 @@ export def body
 				<ol>
 					<li><a href="#first-call"> 'Your first call'
 					<li><a href="#types"> 'Types and exports'
+					<li><a href="#operators"> 'Flags and comparisons'
 					<li><a href="#laws"> 'Laws and proofs'
+					<li><a href="#rewrite"> 'Reuse an equality'
+					<li><a href="#induction"> 'Prove by induction'
+					<li><a href="#witness"> 'Give a witness'
 					<li><a href="#imports"> 'Library imports'
 					<li><a href="#sha256"> 'SHA-256'
 					<li><a href="#p256"> 'ECDSA P-256'
@@ -89,6 +107,26 @@ export def body
 					' for a signature or any input whose exact bytes matter. Handwritten blocks also support '
 					<a href="/nelua/compiler/syntax-extensions/#values-across-the-boundary"> 'float32 and uint32 vectors'
 					'.'
+				<h2 className="section" id="operators"> 'Test a flag and combine conditions'
+				<p>
+					'The low bit tells us whether a job is active. The job is ready only when it is active, unpaused and within the allowed counts. Return a comparison directly or combine Boolean expressions with '
+					<code> 'not'
+					', '
+					<code> 'and'
+					' and '
+					<code> 'or'
+					'.'
+				<p>
+					'On unsigned 32-bit words, '
+					<code> '&'
+					' masks bits, '
+					<code> '|'
+					' sets them and '
+					<code> '~'
+					' flips all bits with one operand or computes XOR with two. A left or right shift by 32 or more returns zero.'
+				<div id="flags-example">
+					snippet('flags.nelua', flags)
+				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/flags.nelua')
 				<h2 className="section" id="laws"> 'Laws and proofs'
 				<p>
 					'If both choices are equal, which one you pick should never matter. We can state that rule for every Boolean flag and every 32-bit unsigned value.'
@@ -153,11 +191,57 @@ export def body
 				<p>
 					'The checker sees the translated Bend definitions and the stated laws. Its guarantee excludes translation to Bend, generated C, host effects and device execution.'
 				<p>
-					'The Nelua form supports equality, reflexivity and Boolean case splits. Use handwritten Bend for induction, rewrites or witnesses. '
 					<a href="https://github.com/Spaceghost/nelua/tree/master/examples/bend2/laws"> 'Open both examples on GitHub'
 					' or read about '
 					<a href="https://bend-lang.com/"> 'Bend’s law and proof workflow'
 					'.'
+				<h2 className="section" id="rewrite"> 'Reuse an equality inside a larger expression'
+				<p>
+					'We already proved that choosing between two copies of x gives x. Can we use that fact after adding one? Declare '
+					<code> 'same_choice'
+					' first in '
+					<code> 'LAWS.nelua'
+					'. A later proof can return that lemma directly or use '
+					<code> 'rewrite'
+					' inside a larger equality.'
+				<p>
+					'The single '
+					<code> '_'
+					' marks the term to replace. Bend checks that the earlier equality fits there. After the rewrite, both sides reduce to the same expression, even when the addition wraps.'
+				<p>
+					'Each example below lives in its own directory. Run either version from the compiler checkout or copy one column into a fresh directory. Keep each pair of companion files beside its own main file.'
+				proofPair('rewrite', rewriteFiles)
+				<h2 className="section" id="induction"> 'Prove a recursive function by induction'
+				<p>
+					<code> 'count'
+					' strips off one successor per call and puts it back on the way out. The law says the result equals the input for every natural number. Zero is immediate. For the successor case, reuse the proof for the smaller number inside '
+					<code> 'succ(_)'
+					'.'
+				<p>
+					'Use a first parameter of type '
+					<code> 'nat'
+					' and make the zero test the entire function body, with one return per branch. Only the successor branch may call itself on '
+					<code> 'n - 1_nat'
+					'. The same restriction applies to the induction hypothesis.'
+				<p>
+					'Keep naturals inside helpers and proofs. The exported wrapper converts a small '
+					<code> 'uint32'
+					' to a unary natural and back. Large inputs are expensive. Conversion back wraps at 32 bits. The law covers the recursive helper. The assertions exercise the wrapper.'
+				proofPair('induction', inductionFiles)
+				<h2 className="section" id="witness"> 'Give a value and prove it works'
+				<p>
+					'For every flag and x, there exists a value y equal to the result of choosing between x and x. The anonymous function inside '
+					<code> 'exists'
+					' introduces one typed name, visible only inside the equality. The proof supplies x and the earlier proof that x works.'
+				<p>
+					'Change the first argument of '
+					<code> 'witness'
+					' to '
+					<code> 'x + 1_u32'
+					'. Bend rejects the proof because the evidence still establishes equality with x.'
+				proofPair('witness', witnessFiles)
+				<p>
+					'Use handwritten Bend for other inductive types, nested existential quantifiers or proof steps outside these forms.'
 				<h2 className="section" id="imports"> 'Import a Bend library'
 				<p>
 					'Put '

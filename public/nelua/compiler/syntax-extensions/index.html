@@ -749,17 +749,20 @@ automatically. Without a cutoff, the function still runs through the Bend
 backend on the CPU. Choose the cutoff for your workload. This example uses an
 illustrative cutoff of 4096 elements.</p>
 <p>Use pure local functions with explicit parameter types and one result.
-Supported types are <code>uint32</code>, <code>boolean</code>, <code>bytes</code> and <code>string</code>. You can
+Export <code>uint32</code>, <code>boolean</code>, <code>bytes</code> and <code>string</code>. Private helpers and laws can also use <code>nat</code>. You can
 call earlier helpers in the block and <a href="#import-bend-libraries-inside-bend2-nelua">import Bend libraries</a>.
 The compiler supports typed locals, unsigned addition, subtraction and
 multiplication, and final <code>if</code> branches that return a value on every path.
-Use decimal literals and add <code>_u32</code> in arithmetic or comparisons.
-A <code>uint32</code> reduction loop starts at zero, has an exclusive upper bound and
+Use decimal literals with <code>_u32</code> or <code>_nat</code> in arithmetic and comparisons.
+Combine comparisons with <code>not</code>, <code>and</code> and <code>or</code>. See <a href="/nelua/compiler/bend2/#operators">flags and bitwise operations</a> for the 32-bit shift rules.</p>
+<p>A <code>uint32</code> reduction loop starts at zero, has an exclusive upper bound and
 contains one assignment of the form <code>total = total + value</code>, where <code>value</code>
 is independent of <code>total</code>. Keep IO and general mutation outside the block.</p>
 <p>Run the comparison against a normal Nelua implementation on the same inputs:</p>
 <pre><code class="language-sh">./nelua --cc clang examples/bend2/nelua.nelua
 </code></pre>
+<p>Add <code>verify</code> to check <a href="/nelua/compiler/bend2/#laws">LAWS.nelua and PROOF.nelua</a> beside the implementation.
+Compare handwritten Bend with lowered Nelua for <a href="/nelua/compiler/bend2/#rewrite">rewrites</a>, <a href="/nelua/compiler/bend2/#induction">natural number induction</a> and <a href="/nelua/compiler/bend2/#witness">existential witnesses</a>.</p>
 <h4 class="section" id="import-bend-libraries-inside-bend2-nelua">Import Bend libraries inside bend2 nelua</h4>
 <p>Put <code>local Alias = require &#39;path.bend&#39;</code> before the functions in the block.
 Inside <code>bend2 nelua</code>, the compiler turns that line into a Bend import.

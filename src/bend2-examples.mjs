@@ -228,3 +228,243 @@ export const gpuRules = `const decisions = new Uint32Array(18)
 for a in [0...2]
     for n in [0...9]
         decisions[9 * a + n] = decide(1, a, n)`;
+
+// Runnable files from the compiler checkout under examples/bend2/.
+export const flags = `#syntax 'syntax.bend2'
+
+bend2 nelua (ready, update_flags, left, right) do
+  local function ready(flags: uint32, count: uint32, paused: boolean): boolean
+    local active: boolean = (flags & 1_u32) ~= 0_u32
+    return active and not paused and (count < 8_u32 or count == 16_u32)
+  end
+
+  local function update_flags(flags: uint32): uint32
+    return ((flags | 1_u32) & ~2_u32) ~ 4_u32
+  end
+
+  local function left(x: uint32, n: uint32): uint32
+    return x << n
+  end
+
+  local function right(x: uint32, n: uint32): uint32
+    return x >> n
+  end
+end
+
+assert(ready(1, 7, false))
+assert(ready(1, 16, false))
+assert(not ready(1, 8, false))
+assert(not ready(1, 7, true))
+assert(not ready(2, 7, false))
+assert(update_flags(2) == 5)
+assert(left(1, 31) == 2147483648_u32)
+assert(right(2147483648_u32, 31) == 1)
+assert(left(1, 32) == 0)
+assert(right(4294967295_u32, 32) == 0)
+print('Flags passed')`;
+
+export const rewriteFiles = {
+  bend: `#syntax 'syntax.bend2'
+
+bend2 (next_choice(boolean, uint32): uint32) verify [=[
+import Base
+
+def choose(+flag: Bool, +x: U32, +y: U32) -> U32:
+  match flag:
+    case True{}:
+      x
+    case False{}:
+      y
+
+law same_choice:
+  for +flag: Bool
+  for +x: U32
+  {choose(flag, x, x) == x : U32}
+
+def same_choice(flag, x):
+  match flag:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def next_choice(+flag: Bool, +x: U32) -> U32:
+  U32.add(choose(flag, x, x), 1)
+
+law next_value:
+  for +flag: Bool
+  for +x: U32
+  {next_choice(flag, x) == U32.add(x, 1) : U32}
+
+def next_value(flag, x):
+  %same_choice(flag, x) : {next_choice(flag, x) == U32.add(_, 1) : U32}
+  {==}
+]=]
+
+assert(next_choice(false, 41) == 42)
+assert(next_choice(true, 4294967295_u32) == 0)
+print('Rewrite passed')`,
+  main: `#syntax 'syntax.bend2'
+
+bend2 nelua (next_choice) verify do
+  local function choose(flag: boolean, x: uint32, y: uint32): uint32
+    if flag then return x else return y end
+  end
+
+  local function next_choice(flag: boolean, x: uint32): uint32
+    return choose(flag, x, x) + 1_u32
+  end
+end
+
+assert(next_choice(false, 41) == 42)
+assert(next_choice(true, 4294967295_u32) == 0)
+print('Rewrite passed')`,
+  laws: `local function same_choice(flag: boolean, x: uint32): boolean
+  return choose(flag, x, x) == x
+end
+
+local function next_value(flag: boolean, x: uint32): boolean
+  return next_choice(flag, x) == x + 1_u32
+end`,
+  proof: `local function same_choice(flag, x)
+  if flag then return refl() else return refl() end
+end
+
+local function next_value(flag, x)
+  rewrite(same_choice(flag, x), next_choice(flag, x) == _ + 1_u32)
+  return refl()
+end`,
+};
+
+export const inductionFiles = {
+  bend: `#syntax 'syntax.bend2'
+
+bend2 (count_small(uint32): uint32) verify [=[
+import Base
+
+def count(+n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      1n+count(p)
+
+def count_small(x: U32) -> U32:
+  U32.from_nat(count(U32.to_nat(x)))
+
+law identity:
+  for +n: Nat
+  {count(n) == n : Nat}
+
+def identity(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      %identity(p) : {count(1n+p) == 1n+_ : Nat}
+      {==}
+]=]
+
+assert(count_small(0) == 0)
+assert(count_small(1) == 1)
+assert(count_small(42) == 42)
+print('Induction passed')`,
+  main: `#syntax 'syntax.bend2'
+
+bend2 nelua (count_small) verify do
+  local function count(n: nat): nat
+    if n == 0_nat then
+      return 0_nat
+    else
+      return succ(count(n - 1_nat))
+    end
+  end
+
+  local function count_small(x: uint32): uint32
+    return to_uint32(count(to_nat(x)))
+  end
+end
+
+assert(count_small(0) == 0)
+assert(count_small(1) == 1)
+assert(count_small(42) == 42)
+print('Induction passed')`,
+  laws: `local function identity(n: nat): boolean
+  return count(n) == n
+end`,
+  proof: `local function identity(n)
+  if n == 0_nat then
+    return refl()
+  else
+    rewrite(identity(n - 1_nat), count(n) == succ(_))
+    return refl()
+  end
+end`,
+};
+
+export const witnessFiles = {
+  bend: `#syntax 'syntax.bend2'
+
+bend2 (choose(boolean, uint32, uint32): uint32) verify [=[
+import Base
+
+def choose(+flag: Bool, +x: U32, +y: U32) -> U32:
+  match flag:
+    case True{}:
+      x
+    case False{}:
+      y
+
+law same_choice:
+  for +flag: Bool
+  for +x: U32
+  {choose(flag, x, x) == x : U32}
+
+def same_choice(flag, x):
+  match flag:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+law choice_exists:
+  for +flag: Bool
+  for +x: U32
+  exs y: U32
+  {choose(flag, x, x) == y : U32}
+
+def choice_exists(flag, x):
+  (x, same_choice(flag, x))
+]=]
+
+assert(choose(true, 42, 42) == 42)
+assert(choose(false, 42, 42) == 42)
+print('Witness passed')`,
+  main: `#syntax 'syntax.bend2'
+
+bend2 nelua (choose) verify do
+  local function choose(flag: boolean, x: uint32, y: uint32): uint32
+    if flag then return x else return y end
+  end
+end
+
+assert(choose(true, 42, 42) == 42)
+assert(choose(false, 42, 42) == 42)
+print('Witness passed')`,
+  laws: `local function same_choice(flag: boolean, x: uint32): boolean
+  return choose(flag, x, x) == x
+end
+
+local function choice_exists(flag: boolean, x: uint32): boolean
+  return exists(function(y: uint32): boolean
+    return choose(flag, x, x) == y
+  end)
+end`,
+  proof: `local function same_choice(flag, x)
+  if flag then return refl() else return refl() end
+end
+
+local function choice_exists(flag, x)
+  return witness(x, same_choice(flag, x))
+end`,
+};

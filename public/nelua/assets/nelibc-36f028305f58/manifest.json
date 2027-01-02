@@ -1,0 +1,116 @@
+{
+  "date_utc": "2027-01-02T14:05:14Z",
+  "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+  "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+  "cpu": 0,
+  "load_start": [
+    6.86474609375,
+    5.8974609375,
+    6.9140625
+  ],
+  "load_end": [
+    6.8173828125,
+    5.95263671875,
+    6.90966796875
+  ],
+  "pairs": 7,
+  "source_base": "36f028305f589e0a716dc057a6f9d34193b9186a",
+  "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+  "compiler_versions": {
+    "ftlc": "ftlc 0.6.2 (x64-linux)"
+  },
+  "archive_sha256": {
+    "ftlc": "1884a449e79e0654b237b98b48f86f8a5afad2335f047bf5807d5a9609ea3e03"
+  },
+  "binary_bytes": {
+    "ftlc": {
+      "baseline": 89984,
+      "nelibc": 97216
+    }
+  },
+  "other": {
+    "date_utc": "2027-01-02T14:05:36Z",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "cpu": 0,
+    "load_start": [
+      6.8173828125,
+      5.95263671875,
+      6.90966796875
+    ],
+    "load_end": [
+      5.7421875,
+      5.81884765625,
+      6.80322265625
+    ],
+    "pairs": 7,
+    "source_base": "36f028305f589e0a716dc057a6f9d34193b9186a",
+    "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+    "compiler_versions": {
+      "glibc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+      "musl": "clang version 22.1.8",
+      "cosmopolitan": "x86_64-unknown-cosmo-cc (GCC) 14.1.0"
+    },
+    "archive_sha256": {
+      "glibc": "bf5b56ef7196f93f70bfb16d224f6a685f4d4ab6504d13412fb5bc323840605e",
+      "musl": "9d625333b13ba26efab53e089d53c2b54638b564555afeee735ca25163bea578",
+      "cosmopolitan": "11d8d69157a58f3955d7fc0f90c6336783144c37b0cb6199aaa56506b78ec013"
+    },
+    "binary_bytes": {
+      "glibc": {
+        "baseline": 22544,
+        "nelibc": 692448
+      },
+      "musl": {
+        "baseline": 1471120,
+        "nelibc": 3567008
+      },
+      "cosmopolitan": {
+        "baseline": 1682126,
+        "nelibc": 1733070
+      }
+    }
+  },
+  "host_label": "bak",
+  "nelua_commit": "3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "ftlc_sha256": "67616cd9ab90d3e6ac9d6ac946d29fc38cf2ae6886465ee05f58a2b10b506d68",
+  "libc_test_commit": "63e36e934e8f2bedf645303a90b64098e2af6c8f",
+  "reference_sha256": "ab5ece21953b610ea1face74c41862faea39378d08d6aa763bc325a379ae1c20",
+  "build_comparison": {
+    "source_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+    "archive_sha256": {
+      "gcc": "bf5b56ef7196f93f70bfb16d224f6a685f4d4ab6504d13412fb5bc323840605e",
+      "zig": "e022c2fdadbe0790bf133e9e50df1ecdf23da511fe37e6fc2eb5b073c78e94a8",
+      "tcc": "043929417b4b4dbafc5c0f897b307c429430fd599babd451f8108c499e71cd8d",
+      "zig-musl": "9d625333b13ba26efab53e089d53c2b54638b564555afeee735ca25163bea578",
+      "cosmo": "11d8d69157a58f3955d7fc0f90c6336783144c37b0cb6199aaa56506b78ec013",
+      "ftlc": "1884a449e79e0654b237b98b48f86f8a5afad2335f047bf5807d5a9609ea3e03"
+    },
+    "date_utc": "2027-01-02T14:06:53Z",
+    "rounds": 12,
+    "versions": {
+      "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+      "zig": "Zig 0.17.0",
+      "zig-musl": "Zig 0.17.0",
+      "tcc": "TinyCC 0.9.28rc + Zig 0.17.0",
+      "cosmo": "x86_64-unknown-cosmo-cc (GCC) 14.1.0",
+      "ftlc": "ftlc 0.6.2 (x64-linux)"
+    }
+  },
+  "files_sha256": {
+    "builds.csv": "6659d17e7e708bc1918923b456562475db273df437632e92241d1d31d009c39e",
+    "checks.json": "d4bbf7ac4e89ea639d37ebd1ded27014d0d91a4e7920c021ba9a6fd700087a15",
+    "conformance.json": "a2d1d79027a7bf2a72a10e7d1418c9e6c70c7154c81ccddfc159f9c59ea3c0a1",
+    "coverage.json": "735875024ecfda42e4dda30e691991a54d11497922febf76796a783484be4462",
+    "deltas.json": "5b3b62c7cb7afe784cad382ae62a98b1a7e99398281480cf93986caf736d82cc",
+    "integers.csv": "f3247535c3783b78b195204669cec9b2e98e8ba375a5c90654abf181c80adb32",
+    "other-checks.json": "9a6c4afea9d68052b6dc4fb45df6e455625caa65e9a907da96c7716c7d1318ab",
+    "other-coverage.json": "b7de16bd88a6f1fe2739c3c4780f636a83bf0e962663c083f11310a86c545904",
+    "other-raw.csv": "20b41fd7f3194c2132b9399737c5646cbc7133fb1ccca060c9de3363a6121dd8",
+    "other-summary.csv": "1c0b5618b21052cbdecc31f7ea3df8a7dd1459e59dc7c0a1901026603f18014e",
+    "other-summary.json": "fdd816be16b5708b31add36f0d3a544212515cf687b5e675682a32925257f31a",
+    "raw.csv": "bfbfa622d352b471d455a9933744adbed3cba70814906e1f1b0d93ca0a2a28c1",
+    "summary.csv": "257945d82b8302ee45a14d3a5a91ab0fe3cc9470305766344b95519a152c7d4e",
+    "summary.json": "4d9ce551645da2744af4611d8e9569a640c2901a9e76752ec297c1db8e967b70"
+  }
+}

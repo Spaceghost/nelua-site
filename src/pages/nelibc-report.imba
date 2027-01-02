@@ -298,9 +298,9 @@ def allTimings
 		<h3 id="all-results"> "All {run.results.length} benchmark results"
 		<p>
 			'Speedup divides the original time by the time with Nelibc. A value above 1× means the program took less time. The range shows the smallest and largest ratio observed. '
-			<a href=(run.base + 'summary.csv')> 'Summary CSV'
+			<a href=(run.ftlcBase + 'other-summary.csv')> 'Summary CSV'
 			' · '
-			<a href=(run.base + 'raw.csv')> 'Raw pairs'
+			<a href=(run.ftlcBase + 'other-raw.csv')> 'Raw pairs'
 			' · '
 			<a href="#ftlc-data"> 'FTLC files'
 		<div className="controls" id="benchmark-filters" html:hidden="">
@@ -374,7 +374,7 @@ export def performance
 			'These pairs compare the same C program with and without Nelibc on one x86-64 machine. For memory tests by CPU, buffer size and alignment, open the '
 			<a href="/nelua/nelibc/performance/"> 'libcBench dashboard'
 			'.'
-		<p className="chart-label"> "{run.machine} · {run.when} · {run.pairs} paired rounds"
+		<p className="chart-label"> "{run.machine} · {run.when} · Nelibc {run.paired.source_base.slice(0,7)} · FTLC 0.6.2 · {run.pairs} paired rounds"
 		<div className="panel">
 			<fieldset className="switcher timing-mode">
 				<legend className="visually-hidden"> 'Choose a workload'
@@ -395,7 +395,7 @@ export def performance
 				'. FTLC used '
 				<code> '-O3'
 				' with builtins enabled. Wrappers and checksum costs are included. Buffers are hot and aligned. Sorting includes setup, and the allocation case writes the first and last byte.'
-			<a href=(run.base + 'reproduce.md')> 'Repeat these measurements'
+			<a href=(run.ftlcBase + 'reproduce.md')> 'Repeat these measurements'
 		<details id="priorities">
 			<summary> 'Which cases were slower every time?'
 			<p> 'For each runtime, this list shows the largest consistent slowdown among calls Nelibc implements. The table above includes the other inputs.'
@@ -412,30 +412,33 @@ export def performance
 							" took {fixed(row.nelibc_ns)} ns with Nelibc and {fixed(row.baseline_ns)} ns alone."
 
 const files = [
-	['summary.csv', 'Benchmark medians']
-	['raw.csv', 'Raw paired runs']
-	['checks.json', 'Program checks']
+	['other-summary.csv', 'Benchmark medians', run.ftlcBase]
+	['other-raw.csv', 'Raw paired runs', run.ftlcBase]
+	['other-checks.json', 'Program checks', run.ftlcBase]
 	['conformance.json', 'Hybrid libc-test cases']
 	['standalone.json', 'Standalone tests']
 	['deltas.json', 'Changes in pass status']
 	['coverage.json', 'Export census']
-	['manifest.json', 'Run manifest']
-	['reproduce.md', 'Reproduce the run']
+	['manifest.json', 'Timing manifest', run.ftlcBase]
+	['reproduce.md', 'Reproduce timings', run.ftlcBase]
+	['manifest.json', 'Coverage manifest']
+	['reproduce.md', 'Reproduce coverage tests']
 ]
 
 export def evidence
 	<div>
 		<p className="chapter-label"> 'Evidence'
 		<h2> 'Download the data'
-		<p className="lead"> "The runtime comparison ran on {run.date} UTC on {run.machine}. The manifest records compiler commands, library hashes and file sizes."
+		<p className="lead"> "The runtime comparison ran on {run.date} UTC on {run.machine}. Timing, compiler and FTLC results use Nelibc {run.paired.source_base.slice(0,7)}. Other coverage and conformance results use {run.commit.slice(0,7)}."
 		<p className="upstream-links">
-			<a href="https://github.com/Spaceghost/nelibc/tree/{run.commit}/benchmarks/comparison"> "Nelibc {run.commit.slice(0,8)}"
+			<a href="https://github.com/Spaceghost/nelibc/tree/{run.commit}/benchmarks/comparison"> "Coverage {run.commit.slice(0,8)}"
+			<a href="https://github.com/Spaceghost/nelibc/tree/{run.paired.source_base}/benchmarks/comparison"> "Timings {run.paired.source_base.slice(0,8)}"
 			<a href="https://github.com/Spaceghost/nelua/commit/{run.meta.nelua_commit}"> "Nelua {run.meta.nelua_commit.slice(0,8)}"
 			<a href="https://repo.or.cz/libc-test.git/tree/{run.corpus.libc_test_commit}"> 'libc-test source'
 			<a href="#ftlc-data"> 'FTLC measurements'
 		<div className="actions">
 			for item in files
-				<a className="button button-ghost" href=(run.base + item[0])> item[1]
+				<a className="button button-ghost" href=((item[2] || run.base) + item[0])> item[1]
 		<details>
 			<summary> 'Compiler versions and executable sizes'
 			<div className="table-wrap" html:tabindex="0" html:role="region" aria-label="Compiler and file sizes">
@@ -447,7 +450,7 @@ export def evidence
 								<th scope="col"> key
 					<tbody>
 						for group in run.groups
-							const info = group.id == 'ftlc' ? run.ftlc : run.meta
+							const info = group.id == 'ftlc' ? run.ftlc : run.paired
 							const sizes = info.binary_bytes[group.id]
 							<tr>
 								<th scope="row"> group.label

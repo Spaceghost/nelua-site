@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 
 const stamp = '20270102'
 export const base = "/nelua/assets/comparison-{stamp}/"
-export const ftlcBase = "/nelua/assets/ftlc-{stamp}/"
+export const ftlcBase = "/nelua/assets/nelibc-48e9117/"
 
 export def file path
 	readFileSync('public' + path, 'utf8')
@@ -70,7 +70,13 @@ assert.equal(explorer.comparison, base + 'coverage.json')
 assert.equal(ftlc.pairs, pairs)
 assert.equal(ftlc.cpu_model, meta.cpu_model)
 assert.equal(ftlc.benchmark_sha256, meta.benchmark_sha256)
-assert.equal(ftlc.source_base, commit)
+export const paired = ftlc.other
+assert.equal(ftlc.compiler_versions.ftlc, 'ftlc 0.6.2 (x64-linux)')
+assert.equal(paired.date_utc.slice(0,10), date)
+for key in ['source_base', 'benchmark_sha256', 'pairs', 'cpu', 'cpu_model']
+	assert.equal(paired[key], ftlc[key])
+for name in ['other-summary.json', 'other-summary.csv', 'other-raw.csv', 'other-checks.json']
+	assert.ok(ftlc.files_sha256[name])
 assert.equal(ftlc.nelua_commit, meta.nelua_commit)
 assert.equal(ftlc.reference_sha256, meta.reference_sha256)
 assert.equal(meta.explorer_sha256, createHash('sha256').update(file('/nelua/assets/nelibc-coverage-profiles.json')).digest('hex'))
@@ -117,6 +123,11 @@ export def checkConsumer record
 	assert.equal(record.exit, 0)
 	assert.equal(record.result.failures, 0)
 	assert.equal(record.result.checks, checks)
+
+const timingChecks = read(ftlcBase + 'other-checks.json')
+for id in hybrids
+	checkConsumer(timingChecks[id + '-baseline'])
+	checkConsumer(timingChecks[id + '-nelibc'])
 
 export const tests = hybrids.map(do(id)
 	const builds = ['baseline', 'nelibc'].map(do(kind)
@@ -170,7 +181,7 @@ def checkedTimings path, ids
 	assert.equal(raw.size, 0)
 	rows
 
-export const results = [...checkedTimings(base, hybrids), ...checkedTimings(ftlcBase, ['ftlc'])]
+export const results = [...checkedTimings(ftlcBase + "other-", hybrids), ...checkedTimings(ftlcBase, ['ftlc'])]
 export const groups = [...hybrids, 'ftlc'].map(do(id)
 	const rows = results.filter(do(row) row.profile == id)
 	const key = do(row) [row.case, row.bytes].join('/')

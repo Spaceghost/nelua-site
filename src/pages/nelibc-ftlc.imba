@@ -1,8 +1,7 @@
 import * as run from '../nelibc-ftlc.imba'
-import { source as library } from './nelibc-update.imba'
 
 export const source = "https://github.com/Spaceghost/nelibc/blob/{run.revision}"
-export const guide = library + '/docs/ftlc.md'
+export const guide = "https://github.com/Spaceghost/nelibc/blob/{run.revision}/docs/ftlc.md"
 const report = run.base + 'reproduce.md'
 const data = run.base
 const formatCount = do(n) n.toLocaleString('en-US')
@@ -45,7 +44,7 @@ export def profile
 					<a href="/nelua/compiler/#ftlc"> 'Call Nelibc from Nelua'
 					<a href="#compilers"> 'Compare compilers ↓'
 			<aside className="panel ftlc-scores" aria-label="FTLC coverage and tests">
-				<p className="chapter-label"> "Static results · FTLC 0.4.26 · {run.date}"
+				<p className="chapter-label"> "Static results · FTLC 0.6.2 · {run.date}"
 				<div className="ftlc-score">
 					<h3> 'Names in the archive'
 					<strong> "{run.coverage.count} / {formatCount(run.coverage.total)}"

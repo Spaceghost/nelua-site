@@ -10,9 +10,9 @@ const run = report.ftlc.build_comparison
 export const rounds = run.rounds
 assert.ok(report.ftlc.files_sha256['builds.csv'])
 assert.equal(run.archive_sha256.ftlc, report.ftlc.archive_sha256.ftlc)
-assert.equal(run.archive_sha256.gcc, report.meta.archive_sha256.glibc)
-assert.equal(run.archive_sha256['zig-musl'], report.meta.archive_sha256.musl)
-assert.equal(run.archive_sha256.cosmo, report.meta.archive_sha256.cosmopolitan)
+assert.equal(run.archive_sha256.gcc, report.paired.archive_sha256.glibc)
+assert.equal(run.archive_sha256['zig-musl'], report.paired.archive_sha256.musl)
+assert.equal(run.archive_sha256.cosmo, report.paired.archive_sha256.cosmopolitan)
 assert.equal(run.source_sha256, report.meta.benchmark_sha256)
 assert.equal(run.date_utc.slice(0,10), date)
 const records = report.read(base + 'checks.json')

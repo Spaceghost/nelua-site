@@ -1,0 +1,115 @@
+{
+  "other": {
+    "date_utc": "2027-01-02T08:39:19Z",
+    "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+    "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+    "cpu": 0,
+    "load_start": [
+      6.93212890625,
+      5.16845703125,
+      5.953125
+    ],
+    "load_end": [
+      5.4111328125,
+      5.05859375,
+      5.86572265625
+    ],
+    "pairs": 7,
+    "source_base": "48e9117569c03a3a2e6b4bef686f0497c0275a22",
+    "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+    "compiler_versions": {
+      "glibc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+      "musl": "clang version 22.1.8",
+      "cosmopolitan": "x86_64-unknown-cosmo-cc (GCC) 14.1.0"
+    },
+    "archive_sha256": {
+      "glibc": "eb82c02e95d8b20eed6b306468af709cf8aa13498958de96d47b7f0e076f5006",
+      "musl": "fb56bdd3601828bdd1aef0c02249704c7a50b2b75cfbf290c592c5a28e8bb3e1",
+      "cosmopolitan": "3c8c9ad85215e81c8105acf26e9ef45eb31247af390663137f51b0723c659daa"
+    },
+    "binary_bytes": {
+      "glibc": {
+        "baseline": 22544,
+        "nelibc": 693864
+      },
+      "musl": {
+        "baseline": 1471112,
+        "nelibc": 3569544
+      },
+      "cosmopolitan": {
+        "baseline": 1682126,
+        "nelibc": 1733070
+      }
+    }
+  },
+  "nelua_commit": "3c6ac0956149655597f67ecad17348a1ae6a1618",
+  "ftlc_sha256": "67616cd9ab90d3e6ac9d6ac946d29fc38cf2ae6886465ee05f58a2b10b506d68",
+  "files_sha256": {
+    "builds.csv": "7715c45275aefda63b5cdef8fe45642a2a1bb29f2ff1fd95cb25c9ba7be654cb",
+    "checks.json": "d4bbf7ac4e89ea639d37ebd1ded27014d0d91a4e7920c021ba9a6fd700087a15",
+    "conformance.json": "a2d1d79027a7bf2a72a10e7d1418c9e6c70c7154c81ccddfc159f9c59ea3c0a1",
+    "coverage.json": "735875024ecfda42e4dda30e691991a54d11497922febf76796a783484be4462",
+    "integers.csv": "a9896f5c98c24ead98d7f258e2335b3d8feffd26a4845a2505eed6787decaa43",
+    "other-checks.json": "9a6c4afea9d68052b6dc4fb45df6e455625caa65e9a907da96c7716c7d1318ab",
+    "other-coverage.json": "b7de16bd88a6f1fe2739c3c4780f636a83bf0e962663c083f11310a86c545904",
+    "other-raw.csv": "7070738370d0812fde3a82738a680ce816ff3b659b6ad08cbf80d76b4cc394a9",
+    "other-summary.csv": "0071aa540ac7d23d1b3ec68b89612a291dcd37ef035827ea5fbc0f8e3ff794cb",
+    "other-summary.json": "e96ee103c251d3645c6fc9659c9e58f272d23d46aa7ef21cb5c3b2e532f5bb9b",
+    "raw.csv": "e5b75568f1d159f9d2f0731f44dbefc384ad366a0478486948993ea9051c2d60",
+    "summary.csv": "25e96e2819663a2351a32411ec72a1309d08e91fc2cf3602fcfc932fcc2040b0",
+    "summary.json": "3bc5d4e91957b9c1a5ee789411474a9d7f14d0d57ba0086df778c723c4115b47",
+    "deltas.json": "5b3b62c7cb7afe784cad382ae62a98b1a7e99398281480cf93986caf736d82cc"
+  },
+  "date_utc": "2027-01-02T08:37:45Z",
+  "platform": "Linux-6.18.54-0-lts-x86_64-with-glibc2.36",
+  "cpu_model": "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz",
+  "cpu": 0,
+  "load_start": [
+    3.333984375,
+    4.322265625,
+    5.7958984375
+  ],
+  "load_end": [
+    3.55615234375,
+    4.3232421875,
+    5.77197265625
+  ],
+  "pairs": 7,
+  "source_base": "48e9117569c03a3a2e6b4bef686f0497c0275a22",
+  "benchmark_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+  "compiler_versions": {
+    "ftlc": "ftlc 0.6.2 (x64-linux)"
+  },
+  "archive_sha256": {
+    "ftlc": "07f79454ce86143f966b6a02173acee6f05de0477084f874927ffd5692a07878"
+  },
+  "binary_bytes": {
+    "ftlc": {
+      "baseline": 89984,
+      "nelibc": 97088
+    }
+  },
+  "build_comparison": {
+    "source_sha256": "a796458fdea7eccf5e13f62dd0d82377473877418258eefb14d4e7a4be6f7372",
+    "archive_sha256": {
+      "gcc": "eb82c02e95d8b20eed6b306468af709cf8aa13498958de96d47b7f0e076f5006",
+      "zig": "ed241cef65cb964043630feb6fafc62b2476066d7089b0635232bcb761c1393c",
+      "tcc": "b16714dc0440f0fe2bef1a9e5b44aeb7c3add2caae15e818288159d984147c2c",
+      "zig-musl": "fb56bdd3601828bdd1aef0c02249704c7a50b2b75cfbf290c592c5a28e8bb3e1",
+      "cosmo": "3c8c9ad85215e81c8105acf26e9ef45eb31247af390663137f51b0723c659daa",
+      "ftlc": "07f79454ce86143f966b6a02173acee6f05de0477084f874927ffd5692a07878"
+    },
+    "versions": {
+      "gcc": "GCC 12.2.0",
+      "zig": "Zig 0.17.0",
+      "zig-musl": "Zig 0.17.0",
+      "tcc": "TinyCC 0.9.28rc + Zig 0.17.0",
+      "cosmo": "CosmoCC 4.0.2",
+      "ftlc": "FTLC 0.6.2"
+    },
+    "rounds": 12,
+    "date_utc": "2027-01-02T08:40:33Z"
+  },
+  "libc_test_commit": "63e36e934e8f2bedf645303a90b64098e2af6c8f",
+  "reference_sha256": "4b1794626a2ceebc7894dd2475360247686a6216202e3532072e2f19289b0f9f"
+}

@@ -458,6 +458,11 @@ try CUDA on a parallel workload.</p>
 <td>Host CPU</td>
 </tr>
 <tr>
+<td>Import Bend libraries in Nelua syntax</td>
+<td><a href="#import-bend-libraries-inside-bend2-nelua"><code>bend2 nelua</code> with SHA-256 and ECDSA P-256</a></td>
+<td>CPU</td>
+</tr>
+<tr>
 <td>Write a reduction in Nelua</td>
 <td><a href="#write-nelua-and-run-it-through-bend2"><code>bend2 nelua</code></a></td>
 <td>CPU or CUDA</td>
@@ -498,7 +503,8 @@ version check. Run the example from the compiler checkout.</p>
 <p>Use <code>NELUA_BEND</code> to select the Bend executable when it is outside your
 <code>PATH</code>. A block can list several export signatures. Bend checks each wrapper
 against its definition, and Nelua links the generated C into the executable.
-The Bend CLI is a build-time dependency. Include <code>import Base</code> in each block.</p>
+The Bend CLI is a build-time dependency. Include <code>import Base</code> in handwritten Bend blocks.
+<code>bend2 nelua</code> adds it automatically.</p>
 <h3 class="section" id="values-across-the-boundary">Values across the boundary</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -512,6 +518,11 @@ The Bend CLI is a build-time dependency. Include <code>import Base</code> in eac
 <td><code>uint32</code></td>
 <td><code>uint32</code></td>
 <td><code>U32</code></td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>boolean</code></td>
+<td><code>Bool</code></td>
 </tr>
 <tr>
 <td><code>float32</code></td>
@@ -736,19 +747,89 @@ wraps as it would in Nelua. A <code>gpu_at</code> cutoff generates the Bend offl
 automatically. Without a cutoff, the function still runs through the Bend
 backend on the CPU. Choose the cutoff for your workload. This example uses an
 illustrative cutoff of 4096 elements.</p>
-<p>The current subset accepts pure local functions with explicit <code>uint32</code>
-parameters and one <code>uint32</code> result. It supports typed locals, addition,
-subtraction, multiplication, calls to earlier helpers in the block, and
-returning <code>if</code> branches with unsigned comparisons. Use decimal literals
-and add <code>_u32</code> to literals used in arithmetic or comparisons. Loops must
-have a zero start, an exclusive upper bound, and one assignment of the form
-<code>total = total + value</code>, where <code>value</code> is independent of <code>total</code>.
-Unsupported operations raise an error at the source location. General Nelua
-programs, IO, and arbitrary mutation require ordinary Nelua or a handwritten
-Bend block.</p>
+<p>Use pure local functions with explicit parameter types and one result.
+Supported types are <code>uint32</code>, <code>boolean</code>, <code>bytes</code> and <code>string</code>. You can
+call earlier helpers in the block and <a href="#import-bend-libraries-inside-bend2-nelua">import Bend libraries</a>.
+The compiler supports typed locals, unsigned addition, subtraction and
+multiplication, and final <code>if</code> branches that return a value on every path.
+Use decimal literals and add <code>_u32</code> in arithmetic or comparisons.
+A <code>uint32</code> reduction loop starts at zero, has an exclusive upper bound and
+contains one assignment of the form <code>total = total + value</code>, where <code>value</code>
+is independent of <code>total</code>. Keep IO and general mutation outside the block.</p>
 <p>Run the comparison against a normal Nelua implementation on the same inputs:</p>
 <pre><code class="language-sh">./nelua --cc clang examples/bend2/nelua.nelua
 </code></pre>
+<h4 class="section" id="import-bend-libraries-inside-bend2-nelua">Import Bend libraries inside bend2 nelua</h4>
+<p>Put <code>local Alias = require &#39;path.bend&#39;</code> before the functions in the block.
+Inside <code>bend2 nelua</code>, the compiler turns that line into a Bend import.
+Use <code>Alias.function_name(...)</code> to call the library. The alias stays inside
+the block. Only the functions named in the export list reach the caller.</p>
+<p>Use a literal path relative to the Nelua file, such as <code>./helper.bend</code>,
+or a BendHub path pinned by version or <a href="#pin-imports-by-content-hash">content hash</a>.
+Review the package and its imports before compiling. Bend downloads uncached
+packages at build time. Both examples run on the CPU.</p>
+<h5 class="section" id="sha-256-in-nelua">SHA-256 in Nelua</h5>
+<p>Save this as <code>sha.nelua</code>. The <code>bytes</code> parameter passes the message unchanged.
+<code>Sha.sha256</code> returns the digest bytes and <code>Sha.hex</code> converts them to text.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+bend2 nelua (sha256_hex) do
+  local Sha = require &#39;bend-collections@1.0.0.0/src/crypto/sha/sha256.bend&#39;
+
+  local function sha256_hex(data: bytes): string
+    return Sha.hex(Sha.sha256(data))
+  end
+end
+
+local digest = sha256_hex(&#39;abc&#39;)
+assert(digest == &#39;ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad&#39;)
+print(digest)
+</code></pre>
+<p>Run <code>./nelua --cc clang sha.nelua</code>. The program checks and prints the SHA-256
+digest of <code>abc</code>.</p>
+<h5 class="section" id="ecdsa-p-256-in-nelua">ECDSA P-256 in Nelua</h5>
+<p>Save this as <code>p256.nelua</code>. It uses <code>element-crypto@0.1.0.1</code>, which imports
+<code>element-math@0.1.0.1</code>. The <a href="#verify-ecdsa-p-256-signatures">RFC 6979 example</a>
+explains the public key coordinates <code>x</code>, <code>y</code> and signature components <code>r</code>, <code>s</code>.</p>
+<p><code>Ecdsa.p256()</code> calls a function. <code>Hash.HSha256{}</code> constructs a Bend value
+with no fields. Both values stay in Bend. Pass the original message to
+<code>Ecdsa.verify</code>, which hashes it internally and returns a Boolean.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.literals&#39;
+#syntax &#39;syntax.bend2&#39;
+
+bend2 nelua (verify_p256) do
+  local Ecdsa = require &#39;element-crypto@0.1.0.1/ecdsa.bend&#39;
+  local Hash = require &#39;element-crypto@0.1.0.1/hash.bend&#39;
+
+  local function verify_p256(x: bytes, y: bytes, r: bytes, s: bytes, msg: bytes): boolean
+    return Ecdsa.verify(Ecdsa.p256(), Hash.HSha256{}, x, y, r, s, msg)
+  end
+end
+
+local x = hex&quot;60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6&quot;
+local y = hex&quot;7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299&quot;
+local r = hex&quot;EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716&quot;
+local s = hex&quot;F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8&quot;
+
+assert(verify_p256(x, y, r, s, &#39;sample&#39;))
+assert(not verify_p256(x, y, r, s, &#39;Sample&#39;))
+print(&#39;P-256 checks passed&#39;)
+</code></pre>
+<p>Run <code>./nelua --cc clang p256.nelua</code>. The verifier accepts <code>sample</code> and rejects
+<code>Sample</code>. The program prints <code>P-256 checks passed</code> when both assertions hold.</p>
+<h5 class="section" id="pin-imports-by-content-hash">Pin imports by content hash</h5>
+<p>Bend resolves both forms through BendHub. The versioned paths above select
+published releases by name. To select the same code by content hash,
+replace the <code>require</code> line in <code>sha.nelua</code> with this one.</p>
+<pre><code class="language-text">local Sha = require &#39;0xd9a2fae439ac7ff9e21e0853948f94fe/src/crypto/sha/sha256.bend&#39;
+</code></pre>
+<p>In <code>p256.nelua</code>, replace both <code>require</code> lines together.</p>
+<pre><code class="language-text">local Ecdsa = require &#39;0x621d5d62e9ee32e3bf88ceb5d237dfc4/ecdsa.bend&#39;
+local Hash = require &#39;0x621d5d62e9ee32e3bf88ceb5d237dfc4/hash.bend&#39;
+</code></pre>
+<p>Keep the aliases and module paths unchanged. The hash identifies the
+direct package. Imports inside it keep their own references. For example,
+<code>element-crypto</code> still imports <code>element-math@0.1.0.1</code>.</p>
 <h3 class="section" id="automatic-cpu-and-gpu-dispatch">Automatic CPU and GPU dispatch</h3>
 <p>Use <code>bend2 auto</code> and give an eligible pure export a cutoff. Both devices use
 the same Bend implementation and the same Nelua call. Mark the compute entry

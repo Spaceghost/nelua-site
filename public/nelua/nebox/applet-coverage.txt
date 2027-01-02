@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 150 | 122 | 272 |
+| Both projects | 153 | 119 | 272 |
 | BusyBox only | 13 | 154 | 167 |
 | Toybox only | 30 | 55 | 85 |
-| Union | 193 | 331 | 524 |
+| Union | 196 | 328 | 524 |
 
 ## Applet names
 
@@ -250,7 +250,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `local` |  | shell | — | Builtin |
 | `log` |  | yes | Missing | — |
 | `logger` | yes | yes | Registered | — |
-| `login` | yes | yes | Missing | — |
+| `login` | yes | yes | Registered | — |
 | `logname` | yes | yes | Registered | — |
 | `logpath` |  | yes | Missing | — |
 | `logread` | yes |  | Missing | — |
@@ -317,7 +317,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `nl` | yes | yes | Registered | — |
 | `nmeter` | yes |  | Missing | — |
 | `nohup` | yes | yes | Registered | — |
-| `nologin` | yes | yes | Missing | — |
+| `nologin` | yes | yes | Registered | — |
 | `nproc` | yes | yes | Registered | — |
 | `nsenter` | yes | yes | Missing | — |
 | `nslookup` | yes |  | Missing | — |
@@ -434,7 +434,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `strace` |  | yes | Missing | — |
 | `strings` | yes | yes | Registered | — |
 | `stty` | yes | yes | Missing | — |
-| `su` | yes | yes | Missing | — |
+| `su` | yes | yes | Registered | — |
 | `sulogin` | yes | yes | Missing | — |
 | `sum` | yes |  | Registered | — |
 | `sv` | yes |  | Missing | — |

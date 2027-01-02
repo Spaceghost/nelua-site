@@ -187,6 +187,15 @@ export def body
 						<code> 'chpasswd'
 						' with a protected input file to set passwords. '
 						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/README.md#local-accounts"> 'Set up the nginx service account.'
+				<article>
+					<h3> 'Console sessions'
+					<p>
+						'On a local console, getty can pass a username to login. After checking the password, login starts the user’s shell in their home directory. Use '
+						<code> 'nologin'
+						' for service accounts. The '
+						<code> 'su'
+						' command is for root administrators. '
+						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/README.md#local-sessions"> 'Session options and limits'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'
 				<p> 'Standalone locale data covers C, UTF-8 character handling and German collation. Some commands work byte by byte. Account enumeration reads the local databases. The grep -P option requires a build linked with static PCRE2.'

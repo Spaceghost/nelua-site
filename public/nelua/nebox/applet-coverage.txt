@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 153 | 119 | 272 |
-| BusyBox only | 14 | 153 | 167 |
+| Both projects | 159 | 113 | 272 |
+| BusyBox only | 15 | 152 | 167 |
 | Toybox only | 30 | 55 | 85 |
-| Union | 197 | 327 | 524 |
+| Union | 204 | 320 | 524 |
 
 ## Applet names
 
@@ -207,7 +207,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `i2ctransfer` | yes | yes | Missing | — |
 | `iconv` |  | yes | Missing | — |
 | `id` | yes | yes | Registered | — |
-| `ifconfig` | yes | yes | Missing | — |
+| `ifconfig` | yes | yes | Registered | — |
 | `ifdown` | yes |  | Missing | — |
 | `ifenslave` | yes |  | Missing | — |
 | `ifplugd` | yes |  | Missing | — |
@@ -221,14 +221,14 @@ A dash in a Nebox column means neither upstream requires that form.
 | `iorenice` |  | yes | Missing | — |
 | `iostat` | yes |  | Missing | — |
 | `iotop` |  | yes | Missing | — |
-| `ip` | yes | yes | Missing | — |
-| `ipaddr` | yes | yes | Missing | — |
-| `ipcalc` | yes |  | Missing | — |
+| `ip` | yes | yes | Registered | — |
+| `ipaddr` | yes | yes | Registered | — |
+| `ipcalc` | yes |  | Registered | — |
 | `ipcrm` | yes | yes | Missing | — |
 | `ipcs` | yes | yes | Missing | — |
-| `iplink` | yes | yes | Missing | — |
+| `iplink` | yes | yes | Registered | — |
 | `ipneigh` | yes |  | Missing | — |
-| `iproute` | yes | yes | Missing | — |
+| `iproute` | yes | yes | Registered | — |
 | `iprule` | yes | yes | Missing | — |
 | `iptunnel` | yes | yes | Missing | — |
 | `jobs` |  | shell | — | Builtin |
@@ -372,7 +372,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `rm` | yes | yes | Registered | — |
 | `rmdir` | yes | yes | Registered | — |
 | `rmmod` | yes | yes | Registered | — |
-| `route` | yes | yes | Missing | — |
+| `route` | yes | yes | Registered | — |
 | `rpm` | yes |  | Missing | — |
 | `rpm2cpio` | yes |  | Missing | — |
 | `rtcwake` | yes | yes | Missing | — |

@@ -133,7 +133,7 @@ export def body
 			<div className="ng-footnotes">
 				<p>
 					<strong> 'New in January. '
-					'Explore local accounts, boot commands, kernel modules and new archive formats in '
+					'Explore network tools, local accounts, boot commands and archive formats in '
 					<a href="#compatibility"> 'Using the toolbox'
 					'.'
 				<p>
@@ -244,6 +244,17 @@ export def body
 						'Inspect processes with ps and top, or look up a service with '
 						<code> 'pgrep -x crond'
 						'. Send local messages with logger and read kernel messages with dmesg.'
+				<article>
+					<h3> 'Network interfaces and routes'
+					<p>
+						'List addresses with '
+						<code> 'ip -br addr'
+						', check the IPv6 routing table with '
+						<code> 'ip -6 route'
+						' or work out a subnet with '
+						<code> 'ipcalc -nbpm 192.0.2.9/24'
+						'. Use ifconfig and route for older scripts. '
+						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/README.md#network-interfaces-and-routes"> 'See supported changes and limits.'
 				<article>
 					<h3> 'Boot and shutdown'
 					<p>

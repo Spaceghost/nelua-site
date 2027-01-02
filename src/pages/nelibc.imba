@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs'
 import * as ftlc from './nelibc-ftlc.imba'
 import * as charts from './nelibc-report.imba'
 import * as recent from './nelibc-update.imba'
+import * as implementation from './nelibc-sources.imba'
 import * as run from '../nelibc-data.imba'
 export const title = "nelibc · A C library written in Nelua"
 export const description = "Build Linux programs with Nelibc for x86-64, AArch64 or ARMv7-A. Compare compiler build times, C API coverage and runtime results with FTLC, glibc, musl and Cosmopolitan."
 
-const tested = 'https://github.com/Spaceghost/nelibc/blob/4cea1be5f9d1d01b82de9bf2b534563d31cf0252'
+const tested = implementation.source
 const gate = recent.gate
 const quickstart = recent.guide
 const standaloneReport = 'https://github.com/Spaceghost/nelibc/blob/bd50cd8ea92f3a560065ea6f0fc795bfb7307ff9/benchmarks/results/2026-12-27-bak/README.md'
@@ -105,7 +106,9 @@ export def body report
 		<section className="chapter" id="profiles">
 			<p className="chapter-label"> 'Why Nelibc'
 			<h2> 'How much of libc do you need?'
-			<p className="lead"> 'A C library supplies everyday functions that copy memory, read numbers and open files. With Nelibc you can change how those functions work in Nelua and still call them from C.'
+			<p className="lead">
+				'A C library supplies everyday functions that copy memory, read numbers and open files. With Nelibc you can change how those functions work in Nelua and still call them from C. '
+				<a href="#implementation"> 'See what’s written in Nelua →'
 			<div className="uses">
 				<article>
 					<svg html:class="use-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
@@ -195,6 +198,7 @@ export def body report
 				<a href=(tested + '/docs/api-coverage.md')> 'Coverage method'
 				<a href="/nelua/assets/nelibc-coverage.json"> 'Older inventory'
 		charts.conformance()
+		implementation.sources()
 		charts.performance()
 		recent.formatting()
 		<section className="standalone-report">

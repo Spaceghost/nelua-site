@@ -26,6 +26,15 @@ for prefix in ['/','/nelua/']
 	assert.equal(html.split('class="money-stats"').length - 1, report.meta.monetary.hosts.length)
 	for host in report.meta.monetary.hosts
 		assert.ok(html.includes('monetary-' + host.id + '.csv'))
+	const audit = JSON.parse(read(prefix + 'assets/nelibc-sources.json'))
+	for anchor in ['implementation', 'source-breakdown', 'memchr']
+		assert.ok(ids.includes(anchor), "Missing #{anchor} in {path}")
+	for data in [audit.before, audit.current]
+		assert.ok(html.includes(data.revision), "Missing source revision in {path}")
+		const lines = data.totals.Nelua.lines + data.totals.Assembly.lines + data.totals.C.lines
+		assert.ok(html.includes('viewBox="0 0 ' + lines + ' 1"'), 'Source chart scale in ' + path)
+	for host in ['fedora', 'bak']
+		assert.ok(html.includes('memchr-20270102/' + host + '.csv'))
 	assert.equal(coverage.source_commit, report.commit)
 	assert.equal(coverage.comparison, report.base.replace('/nelua/', prefix) + 'coverage.json')
 	for item in Array.from(html.matchAll(/\s(?:href|src)="([^"]+)"/g), do(m) m[1])

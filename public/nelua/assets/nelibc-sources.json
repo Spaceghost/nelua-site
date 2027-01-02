@@ -1,0 +1,54 @@
+{
+  "date": "2027-01-02",
+  "before": {
+    "revision": "4cea1be5f9d1d01b82de9bf2b534563d31cf0252",
+    "totals": {
+      "Nelua": {
+        "files": 70,
+        "lines": 50389
+      },
+      "C": {
+        "files": 45,
+        "lines": 8658
+      },
+      "Assembly": {
+        "files": 11,
+        "lines": 5717
+      },
+      "Private header": {
+        "files": 5,
+        "lines": 1108
+      },
+      "Public header": {
+        "files": 124,
+        "lines": 10160
+      }
+    }
+  },
+  "current": {
+    "revision": "b8096bdd6c0b41a09e7fc4b1f58acf9c9b11142d",
+    "totals": {
+      "Nelua": {
+        "files": 116,
+        "lines": 56303
+      },
+      "C": {
+        "files": 11,
+        "lines": 2533
+      },
+      "Assembly": {
+        "files": 12,
+        "lines": 5764
+      },
+      "Private header": {
+        "files": 2,
+        "lines": 40
+      },
+      "Public header": {
+        "files": 124,
+        "lines": 10161
+      }
+    }
+  },
+  "search": "feb9f6fa25720756654f49ed94359505ed1fa5eb"
+}

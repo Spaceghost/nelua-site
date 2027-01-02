@@ -426,6 +426,102 @@
 	line-height: 1.85;}
 
 .lib-guide #standalone-tests details {	margin-top: 18px;}
+
+.mix-figure {	display: grid;
+	grid-template-columns: minmax(12rem, .76fr) minmax(0, 1.55fr);
+	gap: 1.5rem clamp(1.3rem, 4vw, 4rem);
+	padding: clamp(1.15rem, 3vw, 2.25rem);
+	margin: 0 0 1.75rem;
+	align-items: center;}
+
+.mix-summary strong {	display: block;
+	font-size: clamp(3.4rem, 6.5vw, 5.6rem);
+	letter-spacing: -.07em;
+	line-height: 1.05;
+	color: var(--accent);
+	font-variant-numeric: tabular-nums;}
+
+.mix-summary span {	display: block;
+	font-weight: 650;
+	margin: .45rem 0;}
+
+.mix-summary p,.mix-figure figcaption {	font-size: .93rem;
+	color: var(--muted);
+	margin: 0;}
+
+.mix-figure figcaption {	grid-column: 1 / -1;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+	line-height: 1.6;}
+
+.mix-line {	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: .25rem .6rem;
+	color: var(--muted);
+	font: 500 .85rem / 1.5 var(--mono);}
+
+.mix-bar {	display: block;
+	width: 100%;
+	height: 1.5rem;
+	margin: .4rem 0 1.1rem;
+	border-radius: 5px;}
+
+.mix-figure .mix-0 {	background-color: #315ef2;
+	fill: #315ef2;}
+
+.mix-figure .mix-1 {	background-color: #0a9c92;
+	fill: #0a9c92;}
+
+.mix-figure .mix-2 {	background-color: #e0993a;
+	fill: #e0993a;}
+
+.mix-figure .key {	row-gap: .45rem;
+	column-gap: 1rem;}
+
+.mix-bench {	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	gap: 2rem;
+	margin: 1.25rem 0;}
+
+.mix-bench a {	font-size: .9rem;}
+
+#implementation table {	width: 100%;
+	min-width: 0;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	margin: 0 0 .75rem;}
+
+#implementation caption {	font-size: .95rem;
+	text-align: left;
+	font-weight: 650;
+	padding-bottom: .7rem;}
+
+#implementation:is(td, th) {	text-align: right;
+	font-size: .94rem;
+	padding: .65rem .4rem;
+	letter-spacing: normal;
+	text-transform: none;}
+
+#implementation {	th: first-child;
+	text-align: left;
+	font-weight: 550;}
+
+.mix-counts {	max-width: 43rem;}
+
+@media (max-width:46rem){
+	.mix-figure {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width:32rem){
+	#implementation:is(td, th) {
+		font-size: .82rem;
+		padding: .5rem .16rem;
+	}
+}
 /* Only /nelibc/ loads this sheet. */
 :root {
   --body: "DM Sans", system-ui, sans-serif;

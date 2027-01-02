@@ -418,3 +418,111 @@ global css .lib-guide #standalone-tests .sa-probe
 
 global css .lib-guide #standalone-tests details
 	raw-margin-top: 18px
+
+# Compare source composition at two revisions independently of API coverage.
+global css .mix-figure
+	raw-display: grid
+	raw-grid-template-columns: minmax(12rem, .76fr) minmax(0, 1.55fr)
+	raw-gap: 1.5rem clamp(1.3rem, 4vw, 4rem)
+	raw-padding: clamp(1.15rem, 3vw, 2.25rem)
+	raw-margin: 0 0 1.75rem
+	raw-align-items: center
+
+global css .mix-summary strong
+	raw-display: block
+	raw-font-size: clamp(3.4rem, 6.5vw, 5.6rem)
+	raw-letter-spacing: -.07em
+	raw-line-height: 1.05
+	raw-color: var(--accent)
+	raw-font-variant-numeric: tabular-nums
+
+global css .mix-summary span
+	raw-display: block
+	raw-font-weight: 650
+	raw-margin: .45rem 0
+
+global css .mix-summary p, .mix-figure figcaption
+	raw-font-size: .93rem
+	raw-color: var(--muted)
+	raw-margin: 0
+
+global css .mix-figure figcaption
+	raw-grid-column: 1 / -1
+	raw-padding-top: 1rem
+	raw-border-top: 1px solid var(--line)
+	raw-line-height: 1.6
+
+global css .mix-line
+	raw-display: flex
+	raw-flex-wrap: wrap
+	raw-align-items: baseline
+	raw-justify-content: space-between
+	raw-gap: .25rem .6rem
+	raw-color: var(--muted)
+	raw-font: 500 .85rem / 1.5 var(--mono)
+
+global css .mix-bar
+	raw-display: block
+	raw-width: 100%
+	raw-height: 1.5rem
+	raw-margin: .4rem 0 1.1rem
+	raw-border-radius: 5px
+
+global css .mix-figure .mix-0
+	raw-background-color: #315ef2
+	raw-fill: #315ef2
+
+global css .mix-figure .mix-1
+	raw-background-color: #0a9c92
+	raw-fill: #0a9c92
+
+global css .mix-figure .mix-2
+	raw-background-color: #e0993a
+	raw-fill: #e0993a
+
+global css .mix-figure .key
+	raw-row-gap: .45rem
+	raw-column-gap: 1rem
+
+global css .mix-bench
+	raw-display: grid
+	raw-grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr))
+	raw-gap: 2rem
+	raw-margin: 1.25rem 0
+
+global css .mix-bench a
+	raw-font-size: .9rem
+
+global css #implementation table
+	raw-width: 100%
+	raw-min-width: 0
+	raw-font-variant-numeric: tabular-nums
+	raw-text-align: right
+	raw-margin: 0 0 .75rem
+
+global css #implementation caption
+	raw-font-size: .95rem
+	raw-text-align: left
+	raw-font-weight: 650
+	raw-padding-bottom: .7rem
+
+global css #implementation :is(td,th)
+	raw-text-align: right
+	raw-font-size: .94rem
+	raw-padding: .65rem .4rem
+	raw-letter-spacing: normal
+	raw-text-transform: none
+
+global css #implementation th:first-child
+	raw-text-align: left
+	raw-font-weight: 550
+
+global css .mix-counts
+	raw-max-width: 43rem
+
+global css .mix-figure@media(max-width:46rem)
+	raw-grid-template-columns: minmax(0, 1fr)
+
+global css #implementation :is(td,th)@media(max-width:32rem)
+	raw-font-size: .82rem
+	raw-padding: .5rem .16rem

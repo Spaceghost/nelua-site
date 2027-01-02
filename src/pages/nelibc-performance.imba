@@ -28,13 +28,29 @@ export def body
 		<p id="bench-status" role="status"> 'Loading the latest measurements…'
 		<div id="bench-data" hidden=true>
 			<nav className="jump-links" aria-label="Benchmark sections">
-				<a href="#overview"> 'Overview'
+				<a href="#sizes"> 'By size'
+				<a href="#overview"> 'All builds'
 				<a href="#spotlight"> 'GCC example'
 				<a href="#x86_64"> 'x86-64'
 				<a href="#aarch64"> 'ARM64'
 				<a href="#ftlc"> 'FTLC'
 				<a href="#armv7"> 'ARMv7'
 				<a href="#method"> 'Method'
+			<div className="bench-panel" id="sizes">
+				<div className="bench-heading">
+					<div>
+						<h2> 'Where does Nelibc beat glibc?'
+						<p id="map-machine">
+					<span> 'x86-64 · GCC'
+				<div id="map-highlights">
+				<h3 id="map-score">
+				<p className="map-guide"> 'Change in time per call versus glibc. Green (−) saves time. Red (+) takes longer. Blue is within 5%. Darker cells mark gaps of at least 25%.'
+				<div id="size-maps">
+				<p className="map-guide">
+					'Percentages are rounded. A dash means no comparison. '
+					<span id="map-excluded">
+					' '
+					<a href="#x86_64"> 'See exact times for every build ↓'
 			<div className="bench-panel" id="overview">
 				<div className="bench-heading">
 					<div>

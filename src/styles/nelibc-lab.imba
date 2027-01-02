@@ -601,3 +601,88 @@ global css .spread-row@media(max-width:375px)
 
 global css .spread-counts@media(max-width:375px)
 	raw-gap: 2px
+
+global css #map-highlights, #size-maps
+	raw-display: grid
+	raw-grid-template-columns: repeat(2,minmax(0,1fr))
+	raw-gap: 20px
+
+global css #map-highlights div
+	raw-display: grid
+	raw-padding: 18px 22px
+	raw-border-radius: 14px
+	raw-background: var(--tint)
+	raw-gap: 2px
+
+global css #map-highlights small
+	raw-text-transform: uppercase
+	raw-letter-spacing: .09em
+	raw-font-size: .73rem
+	raw-font-weight: 700
+	raw-color: var(--tone)
+
+global css #map-highlights strong
+	raw-font-size: clamp(1.5rem,3vw,2.1rem)
+	raw-letter-spacing: -.045em
+	raw-line-height: 1.2
+	raw-color: var(--tone)
+	raw-margin-bottom: 6px
+
+global css #map-highlights span, .map-guide
+	raw-font-size: .87rem
+	raw-color: var(--muted)
+
+global css .map-guide
+	raw-margin: 8px 0 14px
+
+global css .size-map
+	raw-table-layout: fixed
+	raw-border-spacing: 3px
+	raw-border-collapse: separate
+	raw-width: 100%
+	raw-font-size: .8rem
+	raw-line-height: 1.4
+
+global css .size-map caption
+	raw-text-align: left
+	raw-font-weight: 700
+	raw-font-size: 1rem
+	raw-padding: 8px 0
+
+global css .size-map th
+	raw-padding: 4px 0
+	raw-font-weight: 600
+	raw-font-size: .75rem
+
+global css .size-map th@first-child
+	raw-width: 18%
+	raw-text-align: left
+
+global css .size-map td
+	raw-text-align: center
+	raw-padding: 7px 0
+	raw-border-radius: 5px
+	raw-background: var(--tint)
+	raw-color: var(--tone)
+	raw-font-weight: 650
+
+global css .size-map td.strong
+	raw-background: var(--tone)
+	raw-color: white
+
+global css #size-maps@media(max-width:1020px)
+	raw-grid-template-columns: minmax(0,1fr)
+
+global css #map-highlights@media(max-width:740px)
+	raw-grid-template-columns: minmax(0,1fr)
+	raw-gap: 10px
+
+global css #map-highlights div@media(max-width:480px)
+	raw-padding: 14px
+
+global css .size-map@media(max-width:480px)
+	raw-border-spacing: 2px
+	raw-font-size: clamp(.6rem,2.85vw,.8rem)
+
+global css .size-map th@media(max-width:480px)
+	raw-font-size: clamp(.58rem,2.65vw,.75rem)

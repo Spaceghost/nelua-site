@@ -127,6 +127,66 @@ const targets = { x86_64: 'x86-64', aarch64: 'ARM64', ftlc: 'x86-64 · FTLC', ar
 def failures item
 	item.failed.map(do(f) f.join(' · ')).join(', ')
 
+def sizeLabel bytes
+	bytes >= 1024 ? "{bytes / 1024} KiB" : "{bytes} B"
+
+def highlight row, heading
+	const card = node('div', '', row.state)
+	const factor = row.ref / row.time
+	card.append(node('small', heading))
+	card.append(node('strong', gap(row.delta) + ' time'))
+	card.append(node('b', "{row.title} · {row.hint}"))
+	card.append(node('span', "glibc {row.ref.toFixed(3)} ns → Nelibc {row.time.toFixed(3)} ns"))
+	card.append(node('span', "{factor.toFixed(2)}× glibc throughput"))
+	el('map-highlights').append(card)
+
+def sizeMap group
+	const item = group.entries['nelibc-gcc']
+	const base = group.entries.glibc
+	const rows = []
+	for alignment in ['aligned', 'misaligned']
+		const table = node('table', '', 'size-map')
+		table.createCaption().textContent = alignment == 'aligned' ? 'Aligned buffers' : 'Misaligned buffers'
+		const header = table.createTHead().insertRow()
+		for name in ['Call', ...sizes.map(sizeLabel)]
+			const cell = node('th', name)
+			cell.scope = 'col'
+			header.append(cell)
+		const body = table.createTBody()
+		for fn in Object.keys(meanings)
+			const line = body.insertRow()
+			const label = node('th', fn)
+			label.scope = 'row'
+			label.title = meanings[fn]
+			line.append(label)
+			for bytes in sizes
+				const row = measurement(fn, sizeLabel(bytes) + ' · ' + alignment, item, fn, bytes, base, alignment)
+				const cell = line.insertCell()
+				cell.className = row.state
+				if row.delta == null
+					cell.textContent = '—'
+					cell.title = row.reason
+				else
+					rows.push(row)
+					const n = Math.round(Math.abs(row.delta))
+					const sign = row.delta < 0 ? '−' : '+'
+					cell.textContent = n ? "{sign}{n}%" : '≈0%'
+					cell.classList.toggle('strong', Math.abs(row.delta) >= 25)
+					cell.title = "glibc {row.ref.toFixed(3)} ns → Nelibc {row.time.toFixed(3)} ns · {gap(row.delta)}"
+				cell.setAttribute('aria-label', "{fn} · {row.hint} · {cell.title}")
+		el('size-maps').append(table)
+	rows.sort(do(a,b) a.delta - b.delta)
+	const wins = rows.filter(do(r) r.state == 'win').length
+	const losses = rows.filter(do(r) r.state == 'loss').length
+	if wins
+		highlight(rows[0], 'Largest time saving')
+	if losses
+		highlight(rows[rows.length - 1], 'Largest slowdown')
+	el('map-machine').textContent = group.cpu
+	el('map-score').textContent = "{rows.length} comparable cases · {wins} faster · {rows.length - wins - losses} close · {losses} slower"
+	if item.failed.length
+		el('map-excluded').textContent = "Excluded after a failed check — {failures(item)}."
+
 def grid group, title, columns
 	const scroll = node('div', '', 'bench-scroll')
 	scroll.tabIndex = 0
@@ -201,7 +261,7 @@ def platform key, group
 		details.append(heading)
 		for align in ['aligned', 'misaligned']
 			const cells = sizes.map(do(bytes)
-				const name = bytes >= 1024 ? "{bytes / 1024} KiB" : "{bytes} B"
+				const name = sizeLabel(bytes)
 				{name, fn, bytes, align})
 			const section = align == 'aligned' ? 'Aligned' : 'Misaligned'
 			details.append(node('h4', section), grid(group, "{targets[key]} · {fn} · {section}", cells))
@@ -292,6 +352,7 @@ def start
 		el('run-link').href = "https://github.com/Spaceghost/nelibc/actions/runs/{run}/attempts/{attempt}"
 		el('report-link').href = latest.id + '.json'
 		summary()
+		sizeMap(report.groups.x86_64)
 		overview()
 		spotlight(report.groups.x86_64)
 		for key in Object.keys(targets)

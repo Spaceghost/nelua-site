@@ -259,7 +259,7 @@ export def conformance
 				<a href=(run.base + 'conformance.json')> 'All outcomes'
 				<a href=(run.base + 'deltas.json')> 'Changed outcomes'
 
-export def timingBars entries, labels
+export def timingBars entries, labels, perInput = false
 	const max = Math.max(...entries.map(do(row) Math.max(row.baseline_ns, row.nelibc_ns)))
 	<div>
 		<div className="timing-key">
@@ -277,13 +277,35 @@ export def timingBars entries, labels
 				<div className="bar-pair">
 					for value, index in [row.baseline_ns, row.nelibc_ns]
 						<div className="bar">
-							track(value, max, index ? 'owned' : 'baseline')
+							track(value, perInput ? Math.max(row.baseline_ns, row.nelibc_ns) : max, index ? 'owned' : 'baseline')
 							<span>
 								<span className="visually-hidden"> labels[index] + ' '
 								fixed(value)
 				<div className="ratio {row.direction or outcome(row)}">
 					"{Math.abs(100 / row.speedup - 100).toFixed(1)}%"
 					<small> (row.speedup == 1 ? 'unchanged' : (row.speedup > 1 ? 'less time' : 'more time'))
+
+def glibcExample
+	const profile = run.groups.find(do(group) group.id == 'glibc')
+	const rows = profile.rows.filter(do(row) row.case == 'strstr-tail').sort(do(a,b) a.bytes - b.bytes)
+	const last = rows[rows.length - 1]
+	<div className="panel" id="glibc-search">
+		<p className="chapter-label"> 'Nelibc vs glibc · Substring search'
+		<h3> 'What happens when the match is at the end?'
+		<p className="chart-description">
+			'We searched for '
+			<code> 'aaaaz'
+			' in a string of repeated '
+			<code> 'a'
+			' characters ending in '
+			<code> 'z'
+			". At {last.bytes / 1024} KiB the median time went from {fixed(last.baseline_ns / 1000)} μs to {fixed(last.nelibc_ns / 1000)} μs. "
+			<strong> "{last.speedup.toFixed(1)}× speedup on this input."
+		timingBars(rows.map(do(row) { ...row, label: row.bytes >= 1024 ? "{row.bytes / 1024} KiB" : "{row.bytes} B" }), ['glibc alone', 'With Nelibc'], true)
+		<p className="reading"> 'Times are nanoseconds per search. Each input has its own scale. Gray means the paired results include a tie or a change of winner.'
+		<p className="chart-note">
+			"Across all {profile.rows.length} glibc workloads, linking Nelibc was faster in all {run.pairs} rounds for {profile.faster}, slower for {profile.slower} and mixed or tied for {profile.overlap}. "
+			<a href="#benchmark-results"> 'See all inputs and ranges ↓'
 
 def timingPanel spec
 	const entries = run.groups.map(do(group) run.timing(group.id, spec[1], spec[2]))
@@ -375,6 +397,8 @@ export def performance
 			<a href="/nelua/nelibc/performance/"> 'libcBench dashboard'
 			'.'
 		<p className="chart-label"> "{run.machine} · {run.timingWhen} · Nelibc {run.paired.source_base.slice(0,7)} · FTLC {run.ftlcVersion} · {run.pairs} paired rounds"
+		glibcExample()
+		<h3> 'Compare the same task across four runtimes'
 		<div className="panel">
 			<fieldset className="switcher timing-mode">
 				<legend className="visually-hidden"> 'Choose a workload'

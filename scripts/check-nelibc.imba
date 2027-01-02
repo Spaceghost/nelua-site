@@ -44,11 +44,16 @@ for prefix in ['/','/nelua/']
 	# The compact layout places each pair of bars below its label and ratio.
 	const runtimeViews = radios.filter(do(input) input.includes('name="timing-mode"')).length
 	const formatViews = radios.filter(do(input) input.includes('name="format-mode"')).length
-	assert.equal(html.split('class="bar-pair"').length - 1, runtimeViews * report.groups.length + formatViews * 3)
+	const searches = report.results.filter(do(row) row.profile == 'glibc' and row.case == 'strstr-tail')
+	assert.ok(searches.length and ids.includes('glibc-search'))
+	assert.equal(html.split('class="bar-pair"').length - 1, runtimeViews * report.groups.length + formatViews * 3 + searches.length)
+	const lab = read(path + 'performance/index.html')
+	for id in ['sizes','map-highlights','size-maps','map-score','map-machine','map-excluded']
+		assert.ok(lab.includes('id="' + id + '"'), id)
 	for profile in report.groups
 		const table = html.split('data-benchmark-profile="' + profile.id + '"')[1].split('</details>')[0]
 		for result in ['faster','slower','overlap']
 			assert.equal(table.split('data-outcome="' + result + '"').length - 1, profile[result], profile.id)
 	const overview = read(prefix + 'performance/index.html')
-	assert.ok(overview.includes(report.when) and overview.includes("Browse {report.results.length} results"))
+	assert.ok(overview.includes(report.timingWhen) and overview.includes("Browse {report.results.length} results"))
 	console.log("Checked {path} · {report.count(report.total)} names, {radios.length} views, {report.results.length} timing rows")

@@ -25,7 +25,7 @@ const projects = {
 		links: [
 			['#profiles', 'Why Nelibc']
 			['#completion', 'Coverage']
-			['#performance', 'Benchmarks']
+			['/nelua/nelibc/performance/', 'Benchmarks']
 			['#ftlc', 'FTLC']
 			['#platforms', 'Platforms']
 		]

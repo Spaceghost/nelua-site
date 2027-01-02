@@ -1,0 +1,57 @@
+name: Publish Nelibc performance
+on:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nelibc-performance
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Spaceghost/nelua-site' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Import and archive new release reports
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node_modules/.bin/imba scripts/sync-libcbench.imba
+          dir=public/nelua/nelibc/performance
+          if ! git diff --quiet -- "$dir/runs.json"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- "$dir"/*.json
+            git commit -m 'Refresh Nelibc release performance reports'
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+          elif [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]] &&
+            curl -fsS --max-time 30 https://nelua.tech/nelibc/performance/runs.json | cmp -s - "$dir/runs.json"; then
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Publish the static dashboard
+        if: steps.sync.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: '4535c96bfc7d1d8864f2d207e97f3ff5'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          npm run deploy

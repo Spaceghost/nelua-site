@@ -10,6 +10,7 @@ const entries = {
   'learn-search': 'assets/learn-search.js',
   'applet-coverage': 'nebox/applet-coverage.js',
   'nelibc-results': 'nelibc/results.js',
+  'nelibc-lab': 'nelibc/lab.js',
 };
 for (const [entry, path] of Object.entries(entries)) {
   const build = 'build/ui-' + entry;

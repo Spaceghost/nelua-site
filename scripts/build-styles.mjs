@@ -14,6 +14,7 @@ const styles = {
   nebox: 'nebox/guide.css',
   'applet-coverage': 'nebox/applet-coverage.css',
   'nelibc-results': 'nelibc/results.css',
+  'nelibc-lab': 'nelibc/lab.css',
   'theseus-demo': 'init/vm/demo.css',
   'life-lab': 'examples/life/lab.css',
   workshop: 'examples/workshop/workshop.css',

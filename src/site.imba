@@ -10,6 +10,7 @@ import * as compiler from './pages/compiler.imba'
 import * as comptime from './pages/comptime.imba'
 import * as syntaxGuide from './pages/syntax-guide.imba'
 import * as nelibc from './pages/nelibc.imba'
+import * as benchLab from './pages/nelibc-performance.imba'
 import * as nebox from './pages/nebox.imba'
 import * as neboxCoverage from './pages/nebox-coverage.imba'
 import * as nsh from './pages/nsh.imba'
@@ -105,6 +106,7 @@ const pages = [
 	{ source: compiler, ...project, path: '/nelua/compiler/', body: compiler.body() }
 	{ source: comptime, ...project, path: '/nelua/compiler/comptime/', active: '/nelua/compiler/', body: comptime.body() }
 	{ source: syntaxGuide, ...project, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
+	{ source: benchLab, path: '/nelua/nelibc/performance/', active: '/nelua/nelibc/', body: benchLab.body(), stylesheet: '/nelua/nelibc/results.css', extraStylesheets: ['/nelua/nelibc/lab.css'], scripts: ['/nelua/nelibc/lab.js'] }
 	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({
 		stats: content('nelibc-stats')
 		availability: content('nelibc-availability')

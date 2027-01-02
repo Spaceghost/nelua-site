@@ -8,12 +8,18 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: nelua-community-refresh
-  cancel-in-progress: false
-
 jobs:
+  benchmarks:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/libcbench.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   refresh:
+    concurrency:
+      group: nelua-community-refresh
+      cancel-in-progress: false
     if: >-
       github.repository == 'Spaceghost/nelua-site' &&
       github.ref == 'refs/heads/main' &&

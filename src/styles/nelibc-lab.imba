@@ -86,38 +86,6 @@ global css .bench-score small
 	raw-color: #cfddff
 	raw-font-size: .85rem
 
-global css .bench-lab label
-	raw-display: grid
-	raw-gap: 6px
-	raw-color: var(--muted)
-	raw-font-size: .8rem
-	raw-font-weight: 600
-	raw-min-width: 0
-
-global css .bench-lab select
-	raw-border: 1px solid #cbd6ec
-	raw-background: white
-	raw-color: var(--text)
-	raw-font: inherit
-	raw-font-size: .95rem
-	raw-padding: 10px
-	raw-border-radius: 10px
-	raw-max-width: 100%
-	raw-min-width: 0
-
-global css .bench-lab select@disabled
-	raw-opacity: .55
-
-global css .bench-controls
-	raw-display: grid
-	raw-grid-template-columns: repeat(4,minmax(0,1fr))
-	raw-gap: 16px
-	raw-background: #edf3ff
-	raw-border: 1px solid #d8e4fd
-	raw-padding: 20px
-	raw-border-radius: 18px
-	raw-margin-bottom: 18px
-
 global css .bench-panel
 	raw-background: white
 	raw-border: 1px solid var(--line)
@@ -193,15 +161,6 @@ global css .bench-score@media(max-width:960px)
 global css .bench-dial@media(max-width:960px)
 	raw-max-width: 110px
 
-global css .bench-controls@media(max-width:740px)
-	raw-grid-template-columns: repeat(2,minmax(0,1fr))
-	raw-gap: 12px
-	raw-padding: 12px
-
-global css .bench-lab select@media(max-width:480px)
-	raw-padding: 9px 4px
-	raw-font-size: .86rem
-
 global css .bench-panel
 	raw-margin-top: 18px
 
@@ -244,20 +203,6 @@ global css .missing
 	raw---tint: #f1f4f9
 
 global css #bench-takeaway
-	raw-line-height: 1.55
-	raw-font-size: 1.05rem
-	raw-max-width: 78ch
-	raw-color: var(--text)
-	raw-margin: 18px 0
-
-global css #history-text
-	raw-line-height: 1.55
-	raw-font-size: 1.05rem
-	raw-max-width: 78ch
-	raw-color: var(--text)
-	raw-margin: 18px 0
-
-global css #size-hint
 	raw-line-height: 1.55
 	raw-font-size: 1.05rem
 	raw-max-width: 78ch
@@ -332,12 +277,6 @@ global css .change b
 	raw-text-align: center
 	raw-padding: 5px 6px
 
-global css #build-rows
-	raw-margin-top: 16px
-
-global css .bench-heading label
-	raw-width: min(100%,21rem)
-
 global css #bench-summary@media(max-width:920px)
 	raw-grid-template-columns: repeat(2,minmax(0,1fr))
 
@@ -377,6 +316,148 @@ global css .bench-heading h2@media(max-width:520px)
 
 global css .bench-source@media(max-width:520px)
 	raw-max-width: 100%
+global css #bench-date
+	raw-color: var(--muted)
+	raw-font-size: .93rem
+	raw-padding-block: 10px
+	raw-overflow-wrap: anywhere
 
-global css .bench-source label@media(max-width:520px)
+global css .jump-links
+	raw-display: flex
+	raw-gap: 10px
+	raw-flex-wrap: wrap
+
+global css .jump-links a
+	raw-padding: 8px 15px
+	raw-border-radius: 24px
+	raw-text-decoration: none
+	raw-font-weight: 600
+	raw-background: white
+	raw-border: 1px solid var(--line)
+	raw-font-size: .92rem
+
+global css .jump-links a@hover
+	raw-background: var(--quiet)
+
+global css .bench-panel
+	raw-scroll-margin-top: 120px
+
+global css .bench-method
+	raw-scroll-margin-top: 120px
+
+global css .bench-panel h3
+	raw-margin: 26px 0 12px
+	raw-letter-spacing: -.03em
+	raw-font-size: 1.2rem
+
+global css .bench-panel h4
+	raw-margin: 16px 0 8px
+	raw-font-size: 1rem
+
+global css .bench-scroll
+	raw-overflow-x: auto
+	raw-max-width: 100%
+	raw-border: 1px solid var(--line)
+	raw-border-radius: 12px
+
+global css .bench-scroll .heat
+	raw-margin: 0
 	raw-width: 100%
+	raw-min-width: 870px
+	raw-table-layout: fixed
+	raw-border-collapse: separate
+	raw-border-spacing: 0
+	raw-background: white
+	raw-font-size: .83rem
+	raw-line-height: 1.4
+
+global css .heat tr th
+	raw-text-align: center
+	raw-border: 2px solid white
+	raw-padding: 9px 4px
+	raw-font-size: .83rem
+	raw-letter-spacing: normal
+	raw-text-transform: none
+	raw-white-space: normal
+	raw-border-radius: 6px
+
+global css .heat tr td
+	raw-text-align: center
+	raw-border: 2px solid white
+	raw-padding: 9px 4px
+	raw-font-size: .83rem
+	raw-letter-spacing: normal
+	raw-text-transform: none
+	raw-white-space: normal
+	raw-border-radius: 6px
+
+global css .heat tr th
+	raw-color: var(--text)
+	raw-background: var(--quiet)
+	raw-font-weight: 650
+
+global css .heat tr th@first-child
+	raw-position: sticky
+	raw-left: 0
+	raw-width: 168px
+	raw-z-index: 1
+	raw-text-align: left
+	raw-overflow-wrap: anywhere
+	raw-padding-left: 10px
+
+global css .heat tr td
+	raw-background: var(--tint)
+	raw-color: var(--tone)
+
+global css .heat td.reference
+	raw-background: #e6ecfa
+	raw-color: var(--text)
+	raw-font-weight: 600
+
+global css .heat td b
+	raw-color: inherit
+
+global css .heat td small
+	raw-display: block
+	raw-font-size: .76rem
+
+global css .bench-drill
+	raw-border-top: 1px solid var(--line)
+	raw-padding: 14px 0
+
+global css .bench-drill summary
+	raw-font-weight: 650
+	raw-color: var(--accent)
+	raw-cursor: pointer
+
+global css .bench-drill summary small
+	raw-margin-left: 1rem
+	raw-color: var(--muted)
+	raw-font-weight: 400
+
+global css .bench-warning
+	raw-color: var(--bad)
+	raw-font-size: .92rem
+
+global css .heat tr th@first-child@media(max-width:600px)
+	raw-width: 108px
+	raw-padding-left: 4px
+
+global css .bench-drill summary small@media(max-width:600px)
+	raw-display: block
+	raw-margin: 4px 0 0 20px
+
+global css .jump-links a@media(max-width:600px)
+	raw-padding: 7px 10px
+	raw-font-size: .86rem
+
+global css .bench-scroll
+	raw-max-height: 72vh
+
+global css .heat thead th
+	raw-position: sticky
+	raw-top: 0
+	raw-z-index: 2
+
+global css .heat thead tr th@first-child
+	raw-z-index: 3

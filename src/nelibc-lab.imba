@@ -1,13 +1,6 @@
 const el = do(id) document.getElementById(id)
-const selector = el('run-choice')
-const target = el('target-choice')
-const profile = el('profile-choice')
-const operation = el('fn-choice')
-const size = el('size-choice')
-const alignment = el('align-choice')
 const status = el('bench-status')
 let report
-let generation = 0
 
 def summary
 	const profiles = Object.values(report.groups).flatMap(do(group)
@@ -22,10 +15,6 @@ def summary
 	el('pass-count').textContent = "{passed} of {required} passed"
 	el('pass-summary').textContent = "{profiles.length} entries · {required - passed} failed · {skipped} skipped"
 
-const prior = el('prior-choice')
-let older
-let comparisons = 0
-let runs = []
 const meanings = {
 	memcpy: 'Copy bytes between separate buffers'
 	memmove: 'Copy bytes safely even if buffers overlap'
@@ -53,8 +42,8 @@ def gap value
 	const direction = value < 0 ? 'less' : 'more'
 	"{percent}% {direction}"
 
-def measurement title, hint, item, fn, bytes, baseline
-	const key = [fn, alignment.value, bytes].join('/')
+def measurement title, hint, item, fn, bytes, baseline, alignment
+	const key = [fn, alignment, bytes].join('/')
 	const time = item.times[key]
 	const ref = baseline and baseline.times[key]
 	const delta = time and ref ? 100 * (time - ref) / ref : null
@@ -99,84 +88,14 @@ def chart id, rows, baseline
 		line.append(change)
 		list.append(line)
 
-def history group, item
-	const text = el('history-text')
-	el('history-rows').replaceChildren()
-	if !prior.value
-		text.textContent = 'This is the earliest recorded run.'
-		return
-	return unless older
-	const before = older.groups[target.value]
-	const old = before and before.entries[profile.value]
-	if !old
-		text.textContent = 'The older run did not include this build.'
-		return
-	const check = old.passed == item.passed and old.total == item.total ? "Both runs passed {item.passed} of {item.total} required checks. " : "Required checks passed {old.passed}/{old.total} before and {item.passed}/{item.total} now. "
-	const failed = do(entry) entry.failed.map(do(f) f.slice(0,2).join(' / '))
-	const removed = failed(old).filter(do(f) !failed(item).includes(f))
-	const added = failed(item).filter(do(f) !failed(old).includes(f))
-	let result = check
-	if added.length
-		result += "New failures — {added.join(', ')}. "
-	if removed.length
-		result += "No longer reported as failing — {removed.join(', ')}. "
-	if group.meta.emulated
-		text.textContent = result + 'Emulated runs have no timings.'
-		return
-	if before.cpu != group.cpu
-		text.textContent = result + "The CPU changed from {before.cpu} to {group.cpu}. We cannot attribute a timing change to Nelibc."
-		return
-	if group.meta.harness != before.meta.harness or group.meta.nelua != before.meta.nelua
-		text.textContent = result + 'The benchmark or compiler changed. Timing comparison is unavailable.'
-		return
-	const rows = item.functions.map(do(fn) measurement(fn, '', item, fn, size.value, old)).filter(do(row) row.delta != null)
-	text.textContent = result + (rows.length ? 'Same CPU label and tools. Differences on shared hosts are approximate.' : 'No common timings.')
-	if rows.length
-		const less = rows.filter(do(row) row.state == 'win').length
-		const more = rows.filter(do(row) row.state == 'loss').length
-		text.textContent += " Of {rows.length} calls, {less} took at least 5% less time and {more} took at least 5% more."
-		chart('history-rows', rows, 'Earlier')
-
-def draw
-	return unless report
-	const group = report.groups[target.value]
-	const names = Object.keys(group.entries).filter(do(name) name != 'glibc')
-	const selected = profile.value
-	if profile.dataset.target != target.value or profile.dataset.run != selector.value
-		profile.replaceChildren()
-		for name in names
-			profile.add(new Option(label(name), name))
-		profile.value = names.includes(selected) ? selected : names[0]
-		profile.dataset.target = target.value
-		profile.dataset.run = selector.value
-	profile.disabled = names.length < 2
-	const item = group.entries[profile.value]
+def spotlight group
+	const item = group.entries['nelibc-gcc']
 	const base = group.entries.glibc
-	const native = !group.meta.emulated
-	const build = label(profile.value)
-	const bytes = size.selectedOptions[0].textContent
-	const context = "{bytes} · {alignment.value}"
-	el('bench-revisions').textContent = "Nelibc {report.revision.slice(0, 8)} · Nelua {group.meta.nelua.slice(0, 8)} · libcBench {group.meta.harness.slice(0, 8)}"
 	el('bench-machine').textContent = group.cpu
-	el('bench-title').textContent = base and native ? "Nelibc ({build}) vs glibc" : "Nelibc ({build})"
-	el('bench-unit').textContent = native ? context : 'Correctness only'
-	el('size-panel').hidden = !native
-	size.disabled = !native
-	alignment.disabled = !native
 	const summaryBox = el('bench-summary')
-	summaryBox.replaceChildren()
-	const note = el('bench-note')
-	note.classList.toggle('excluded', item.failed.length > 0)
-	const failures = item.failed.map(do(f) f.join(' · ')).join(', ')
-	note.textContent = item.failed.length ? "Excluded after a failed check — {failures}." : "Passed {item.passed} required checks. Skipped {item.skipped}."
-	const insight = el('bench-takeaway')
-	history(group, item)
-	if !native
-		el('bench-rows').replaceChildren()
-		insight.textContent = "QEMU checks whether the code works. Its timings would include the cost of emulation."
-		return
-	const rows = Object.keys(meanings).map(do(fn) measurement(fn, meanings[fn], item, fn, size.value, base))
+	const rows = Object.keys(meanings).map(do(fn) measurement(fn, meanings[fn], item, fn, 256, base, 'aligned'))
 	chart('bench-rows', rows, 'glibc')
+	const insight = el('bench-takeaway')
 	if base
 		for pair in [['win','≥5% less time'], ['close','Under 5% apart'], ['loss','≥5% more time'], ['missing','No comparison']]
 			const total = rows.filter(do(row) row.state == pair[0]).length
@@ -192,38 +111,9 @@ def draw
 		if last and last.state == 'loss'
 			tips.push("{last.title} had the largest slowdown and took {gap(last.delta)} time.")
 		insight.textContent = tips.join(' ') || (ranked.length ? 'All comparable results are within 5% of glibc.' : 'No comparable timings.')
-	else
-		insight.textContent = 'FTLC ran separately without glibc. Only Nelibc timings are available.'
-	const fn = operation.value
-	const points = Array.from(size.options).map(do(opt) measurement(opt.textContent, '', item, fn, opt.value, base))
-	chart('size-rows', points, 'glibc')
-	const better = points.filter(do(row) row.state == 'win').map(do(row) row.title)
-	const hint = "{build} · {fn} · {alignment.value}. "
-	const excluded = item.failed.some(do(test) test[0] == fn)
-	el('size-hint').textContent = hint + (better.length ? "At least 5% less time than glibc at {better.join(', ')}." : meanings[fn] + '.')
-	if excluded
-		el('size-hint').textContent = hint + 'A required check failed, so no Nelibc timings are shown.'
-	el('build-details').hidden = names.length < 2
-	el('build-title').textContent = "Compare all builds for {fn} · {context}"
-	const builds = names.map(do(name) measurement(label(name), '', group.entries[name], fn, size.value, base))
-	chart('build-rows', builds.sort(do(a,b) (a.time || Infinity) - (b.time || Infinity)), 'glibc')
-
-def loadEarlier
-	comparisons++
-	const current = comparisons
-	older = null
-	el('history-rows').replaceChildren()
-	el('history-text').textContent = 'Loading earlier run…'
-	if !prior.value
-		return
-	try
-		const data = await readData(prior.value + '.json')
-		return if current != comparisons
-		older = data
-		history(report.groups[target.value], report.groups[target.value].entries[profile.value])
-	catch error
-		if current == comparisons
-			el('history-text').textContent = 'Earlier report unavailable.'
+	const note = el('bench-note')
+	note.classList.toggle('excluded', item.failed.length > 0)
+	note.textContent = item.failed.length ? "Excluded after a failed check — {failures(item)}." : "Passed {item.passed} required checks. Skipped {item.skipped}."
 
 def readData file
 	const response = await fetch(new URL(file, location.href), { cache: 'no-cache' })
@@ -231,50 +121,114 @@ def readData file
 		throw new Error(file)
 	await response.json()
 
-def loadReport
-	generation++
-	const request = generation
-	const id = selector.value
-	el('bench-data').hidden = true
-	status.textContent = 'Loading measurements…'
+const sizes = [16, 64, 256, 1024, 4096, 65536]
+const targets = { x86_64: 'x86-64', aarch64: 'ARM64', ftlc: 'x86-64 · FTLC', armv7: 'ARMv7' }
+
+def failures item
+	item.failed.map(do(f) f.join(' · ')).join(', ')
+
+def grid group, title, columns
+	const scroll = node('div', '', 'bench-scroll')
+	scroll.tabIndex = 0
+	scroll.setAttribute('role', 'region')
+	scroll.setAttribute('aria-label', title)
+	const table = node('table', '', 'heat')
+	const header = table.createTHead().insertRow()
+	for heading in ['Build', ...columns.map(do(c) c.name)]
+		const cell = node('th', heading)
+		cell.scope = 'col'
+		header.append(cell)
+	const body = table.createTBody()
+	const base = group.entries.glibc
+	const names = Object.keys(group.entries).filter(do(name) name != 'glibc')
+	if base
+		names.unshift('glibc')
+	for name in names
+		const item = group.entries[name]
+		const line = body.insertRow()
+		const caption = node('th', label(name))
+		caption.scope = 'row'
+		line.append(caption)
+		for col in columns
+			const row = measurement('', '', item, col.fn, col.bytes, base, col.align)
+			const cell = line.insertCell()
+			if !row.time
+				cell.textContent = row.reason
+				cell.className = 'missing'
+			elif name == 'glibc' or !base
+				cell.textContent = row.time.toFixed(3) + ' ns'
+				cell.className = 'reference'
+			else
+				cell.className = row.state
+				cell.append(node('b', row.delta == null ? 'No baseline' : gap(row.delta)), node('small', row.time.toFixed(3) + ' ns'))
+	scroll.append(table)
+	scroll
+
+def platform key, group
+	const panel = node('div', '', 'bench-panel')
+	panel.id = key
+	const header = node('div', '', 'bench-heading')
+	const title = node('div', '')
+	title.append(node('h2', targets[key]), node('p', group.cpu))
+	const names = Object.keys(group.entries).filter(do(name) name != 'glibc')
+	header.append(title, node('span', names.length == 1 ? '1 build' : "{names.length} builds"))
+	panel.append(header)
+	el('platforms').append(panel)
+	if group.meta.emulated
+		panel.append(node('p', 'QEMU checks correctness only. Timings would include the cost of emulation.'))
+		for name in names
+			const item = group.entries[name]
+			panel.append(node('p', "{label(name)} · {item.passed} passed · {item.skipped} skipped · {item.failed.length} failed. {failures(item)}"))
+		return
+	const base = group.entries.glibc
+	const intro = base ? 'Each percentage shows how much less or more time the build took than glibc on this CPU.' : 'FTLC ran on a separate host without a glibc baseline. Times are nanoseconds per call.'
+	panel.append(node('p', intro))
+	panel.append(node('h3', '256 bytes · aligned'))
+	const columns = Object.keys(meanings).map(do(fn) {name: fn, fn, bytes: 256, align: 'aligned'})
+	panel.append(grid(group, targets[key] + ' · 256 bytes aligned', columns))
+	const reasons = new Set
+	for name in names
+		const item = group.entries[name]
+		if item.failed.length
+			reasons.add(failures(item))
+	if reasons.size
+		panel.append(node('p', "Failed checks — {Array.from(reasons).join(', ')}.", 'bench-warning'))
+	panel.append(node('h3', 'All sizes and alignments'))
+	for fn in Object.keys(meanings)
+		const details = node('details', '', 'bench-drill')
+		const heading = node('summary', fn)
+		heading.append(node('small', meanings[fn]))
+		details.append(heading)
+		for align in ['aligned', 'misaligned']
+			const cells = sizes.map(do(bytes)
+				const name = bytes >= 1024 ? "{bytes / 1024} KiB" : "{bytes} B"
+				{name, fn, bytes, align})
+			const section = align == 'aligned' ? 'Aligned' : 'Misaligned'
+			details.append(node('h4', section), grid(group, "{targets[key]} · {fn} · {section}", cells))
+		panel.append(details)
+
+def start
 	try
-		if !/^\d+-\d+$/.test(id)
+		const runs = await readData('runs.json')
+		const latest = runs[0]
+		if !/^\d+-\d+$/.test(latest.id)
 			throw new Error('Invalid run')
-		const data = await readData(id + '.json')
-		return if request != generation
-		report = data
-		older = null
-		prior.replaceChildren()
-		for opt in Array.from(selector.options).slice(selector.selectedIndex + 1)
-			prior.add(new Option(opt.text, opt.value))
-		prior.parentElement.hidden = !prior.options.length
-		loadEarlier()
-		const [run, attempt] = id.split('-')
+		report = await readData(latest.id + '.json')
+		const [run, attempt] = latest.id.split('-')
+		const source = latest.tag || 'Manual benchmark'
+		el('bench-date').textContent = "{source} · {latest.date.slice(0,10)} UTC"
 		el('run-link').href = "https://github.com/Spaceghost/nelibc/actions/runs/{run}/attempts/{attempt}"
-		el('report-link').href = id + '.json'
+		el('report-link').href = latest.id + '.json'
 		summary()
-		draw()
+		spotlight(report.groups.x86_64)
+		for key in Object.keys(targets)
+			platform(key, report.groups[key])
+		const meta = report.groups.x86_64.meta
+		el('bench-revisions').textContent = "Nelibc {report.revision.slice(0, 8)} · Nelua {meta.nelua.slice(0, 8)} · libcBench {meta.harness.slice(0, 8)}"
 		el('bench-data').hidden = false
 		status.textContent = ''
 	catch error
-		if request == generation
-			status.textContent = 'Could not load this report. Try another run or open GitHub.'
-
-def start
-	size.value = '256'
-	try
-		runs = await readData('runs.json')
-		for run in runs
-			if !/^\d+-\d+$/.test(run.id)
-				throw new Error("Invalid run")
-			const label = run.tag || 'Manual'
-			selector.add(new Option("{label} · {run.date.slice(0,10)} · #{run.id}", run.id))
-		selector.addEventListener('change', loadReport)
-		prior.addEventListener('change', loadEarlier)
-		for control in [target, profile, operation, size, alignment]
-			control.addEventListener('change', draw)
-		await loadReport()
-	catch error
-		status.textContent = 'Reports are unavailable. View the source runs on GitHub.'
+		console.error(error)
+		status.textContent = 'The latest report is unavailable. View the source on GitHub.'
 
 start()

@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 149 | 123 | 272 |
-| BusyBox only | 12 | 155 | 167 |
+| Both projects | 150 | 122 | 272 |
+| BusyBox only | 13 | 154 | 167 |
 | Toybox only | 30 | 55 | 85 |
-| Union | 191 | 333 | 524 |
+| Union | 193 | 331 | 524 |
 
 ## Applet names
 
@@ -63,7 +63,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `chgrp` | yes | yes | Registered | — |
 | `chmod` | yes | yes | Registered | — |
 | `chown` | yes | yes | Registered | — |
-| `chpasswd` | yes |  | Missing | — |
+| `chpasswd` | yes |  | Registered | — |
 | `chpst` | yes |  | Missing | — |
 | `chroot` | yes | yes | Registered | — |
 | `chrt` | yes | yes | Missing | — |
@@ -327,7 +327,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `oneit` |  | yes | Missing | — |
 | `openvt` | yes | yes | Missing | — |
 | `partprobe` | yes | yes | Missing | — |
-| `passwd` | yes | yes | Missing | — |
+| `passwd` | yes | yes | Registered | — |
 | `paste` | yes | yes | Registered | — |
 | `patch` | yes | yes | Registered | — |
 | `pgrep` | yes | yes | Registered | — |

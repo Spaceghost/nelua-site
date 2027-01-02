@@ -181,7 +181,11 @@ export def body
 					<p>
 						'In a trusted image tree, run '
 						<code> 'nebox addgroup -R "$ROOT" -S nginx'
-						' to create a system group. New users start locked. '
+						' to create a system group. New users start locked. Use '
+						<code> 'passwd'
+						' at a terminal or '
+						<code> 'chpasswd'
+						' with a protected input file to set passwords. '
 						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/README.md#local-accounts"> 'Set up the nginx service account.'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'

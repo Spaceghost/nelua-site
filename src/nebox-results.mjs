@@ -70,3 +70,63 @@ export const pairs = contenders.slice(1).map((id, i) => {
   return { name: ['GNU', 'BusyBox', 'Toybox', 'RustBox'][i], ahead, matched: matching.length }
 })
 export const ms = (name, tool = 'nebox') => multicall.cases[name].median_ms[tool].toFixed(3)
+
+// All bars share a logarithmic scale within a panel. A doubling and a
+// halving have equal lengths on opposite sides of the parity line.
+const names = { gnu: 'GNU', busybox: 'BusyBox', toybox: 'Toybox', rustbox: 'RustBox', baseline: 'Previous Nebox' }
+const otherTools = contenders.filter(id => id !== 'nebox')
+
+function comparison(id, label) {
+  const results = []
+  const excluded = []
+  for (const {name, times} of rows) {
+    const other = id === 'fastest'
+      ? otherTools.filter(k => k in times).sort((a, b) => times[a] - times[b])[0]
+      : id
+    if (!(other in times)) {
+      excluded.push(name)
+      continue
+    }
+    const ratio = times[other] / times.nebox
+    const saved = (1 - times.nebox / times[other]) * 100
+    const direction = ratio > 1 ? 'faster' : ratio < 1 ? 'slower' : 'equal'
+    const pct = Math.abs(saved) < 0.05 ? '<0.1' : Math.abs(saved).toFixed(1)
+    const delta = saved === 0 ? 'Same time' : pct + (saved > 0 ? '% less time' : '% more time')
+    const value = ratio.toFixed(Math.abs(ratio - 1) < 0.01 ? 3 : 2) + '×'
+    results.push({ name, other: names[other], ratio, value, direction, delta,
+      nebox: times.nebox.toFixed(3), reference: times[other].toFixed(3) })
+  }
+  results.sort((a, b) => a.ratio - b.ratio)
+  const low = Math.min(-1, ...results.map(row => Math.floor(Math.log2(row.ratio))))
+  const high = Math.max(1, ...results.map(row => Math.ceil(Math.log2(row.ratio))))
+  const x = power => (power - low) * 1000 / (high - low)
+  const mid = x(0)
+  const ticks = Array.from({length: high - low + 1}, (_, i) => ({
+    label: 2 ** (i + low) + '×', x: x(i + low), parity: i + low === 0
+  }))
+  for (const row of results) {
+    row.end = x(Math.log2(row.ratio))
+    row.left = Math.min(mid, row.end)
+    row.width = Math.abs(row.end - mid)
+  }
+  const faster = results.filter(r => r.direction === 'faster').length
+  const slower = results.filter(r => r.direction === 'slower').length
+  const equal = results.length - faster - slower
+  return {id, label, ticks, mid, results, faster, slower, equal, excluded: excluded.join(', ')}
+}
+
+export const comparisons = Object.entries({ fastest: 'Fastest rival', ...names })
+  .map(([id, label]) => comparison(id, label))
+
+export const wcComparisons = wcRows.map(({flag, before, after, gnu}) => {
+  const raw = legacy.tests.wc.medians_ms[flag]
+  const peak = Math.max(...Object.values(raw))
+  const bars = [
+    {label: 'Nebox', value: after, width: raw.after / peak * 1000, kind: 'current'},
+    {label: 'Previous', value: before, width: raw.before / peak * 1000, kind: 'old'},
+    {label: 'GNU', value: gnu, width: raw.GNU / peak * 1000, kind: 'gnu'}
+  ]
+  const saved = 100 * (1 - raw.after / raw.GNU)
+  const delta = Math.abs(saved).toFixed(1) + (saved >= 0 ? '% less time' : '% more time')
+  return { flag, bars, delta }
+})

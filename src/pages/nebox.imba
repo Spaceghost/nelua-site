@@ -9,7 +9,50 @@ const count = inventory.applets.length
 export const title = 'nebox · Unix applets in Nelua · spacegho.st/nelua'
 export const description = "Nebox is a native Nelua userland. Browse its {count} standalone applets, try its shell, and check command coverage against BusyBox and Toybox."
 
-import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, wcRows, closeCalls } from '../nebox-results.mjs'
+import { multicallAsset, multicall, benchRoot, runDate, source, previous, revision, led, rows, pairs, ms, comparisons, wcComparisons, closeCalls } from '../nebox-results.mjs'
+
+def speedChart
+	<div className="ng-speeds">
+		<p id="nb-scale"> 'At 1× the commands tied. On the right, 2× means Nebox took half as long. On the left, 0.5× means it took twice as long.'
+		<div className="project-switch ng-switch" html:role="group" aria-label="Compare Nebox with" aria-describedby="nb-scale">
+			<span className="ng-compare-label"> 'Compare with'
+			for panel, i in comparisons
+				<input className="project-radio ng-choice" type="radio" name="nb-reference" html:id="nb-{panel.id}" html:checked=(i == 0 ? '' : null) aria-controls="nb-chart-{panel.id}">
+				<label html:for="nb-{panel.id}"> panel.label
+				<section id="nb-chart-{panel.id}" className="project-result ng-view" aria-labelledby="nb-{panel.id}">
+					<div className="ng-key">
+						<span className="ng-key-fast"> "{panel.faster} faster"
+						<span className="ng-key-slow"> "{panel.slower} slower"
+						if panel.equal
+							<span> "{panel.equal} equal"
+						<span className="ng-key-note"> "{panel.results.length} matched · slowest relative speed first"
+					<div className="ng-comparison ng-axis" aria-hidden="true">
+						<span> 'Workload'
+						<div className="ng-ticks">
+							for tick in panel.ticks
+								<span className=(tick.parity ? 'ng-mid' : 'ng-tick')> tick.label
+						<span className="ng-heading"> 'Relative speed'
+						<span className="ng-heading"> 'Nebox / rival (ms)'
+					<ol className="ng-comparisons">
+						for entry in panel.results
+							<li className="ng-comparison ng-{entry.direction}">
+								<span className="ng-workload">
+									<strong> entry.name
+									<span> "vs {entry.other}"
+								<svg html:class="ng-scale" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
+									for tick in panel.ticks
+										<line html:class=(tick.parity ? 'ng-origin' : 'ng-grid') x1=tick.x x2=tick.x y1=0 y2=32 vector-effect="non-scaling-stroke">
+									<rect x=entry.left width=entry.width y=10 height=12>
+									<line html:class="ng-tip" x1=entry.end x2=entry.end y1=8 y2=24 vector-effect="non-scaling-stroke">
+								<span className="ng-ratio">
+									<strong> entry.value
+									<span> entry.delta
+								<span className="ng-millis" aria-label="Nebox {entry.nebox} milliseconds, {entry.other} {entry.reference} milliseconds">
+									<strong> entry.nebox
+									" / {entry.reference}"
+					if panel.excluded
+						<p className="ng-no-result"> "No matching {panel.label} result for {panel.excluded}."
+		<p className="ng-speed-note"> 'Fastest rival selects the quickest verified alternative for each workload. Each tick doubles the relative speed. Percentages show the change in elapsed time.'
 
 export def body
 	<div className="nebox-guide">
@@ -101,33 +144,39 @@ export def body
 					'. '
 					<a href="https://spacegho.st/cascadia/#system"> 'See what ships in Cascadia.'
 		<section className="ng-section" aria-labelledby="multicall">
-			<h2 id="multicall"> 'Nebox, GNU, BusyBox, Toybox and RustBox'
-			<p> "{runDate} · Nebox had the lowest median on {led} of {rows.length} workloads. Each run used one i7-9700K core, two warmups and {multicall.rounds} measured rounds in rotating order. The table shows milliseconds per process. Lower is faster."
-			<p> "Sorting 131,072 records took {ms('sort')} ms, down from {ms('sort', 'baseline')} ms. GNU sort took {ms('sort', 'gnu')} ms. Counting lines in the same file took {ms('wc -l')} ms versus {ms('wc -l', 'gnu')} ms for GNU. For gzip decoding Nebox took {ms('gzip decode')} ms and Toybox took {ms('gzip decode', 'toybox')} ms."
-			<div className="table-wrap" html:tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> 'Workload'
-							for label in ['Nebox', 'GNU', 'BusyBox', 'Toybox', 'RustBox', "Previous ({previous})"]
-								<th scope="col"> label
-					<tbody>
-						for row in rows
+			<div className="ng-speed-intro">
+				<h2 id="multicall"> 'Speedups and slowdowns'
+				<span> "Nebox {revision} · {runDate}"
+			<p> "Nebox had the lowest median on {led} of {rows.length} workloads against GNU, BusyBox, Toybox and RustBox."
+			speedChart()
+			<p> "Each test ran on one i7-9700K core with two warmups and {multicall.rounds} measured rounds in rotating order."
+			<p> "Sorting 131,072 records took {ms('sort')} ms versus {ms('sort', 'baseline')} ms for the previous build. GNU sort took {ms('sort', 'gnu')} ms. Counting lines in the same file took {ms('wc -l')} ms versus {ms('wc -l', 'gnu')} ms for GNU. For gzip decoding Nebox took {ms('gzip decode')} ms and Toybox took {ms('gzip decode', 'toybox')} ms."
+			<details className="ng-raw">
+				<summary> 'All median times and head-to-head results'
+				<div className="table-wrap" html:tabindex="0">
+					<table>
+						<thead>
 							<tr>
-								<th scope="row"> row.name
-								for cell in row.cells
-									<td>
-										if cell.fastest
-											<strong> cell.value
-										else
-											cell.value
-			<p> "Bold marks the lowest current median. A dash means no matching run. Only commands with verified output and exit status count. The last column reruns Nebox {previous} alongside {revision}."
-			if closeCalls
-				<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
-			<p>
-				'Nebox finished ahead in these matched comparisons.'
-				for pair in pairs
-					<span> " {pair.name} {pair.ahead}/{pair.matched}."
+								<th scope="col"> 'Workload'
+								for label in ['Nebox', 'GNU', 'BusyBox', 'Toybox', 'RustBox', "Previous ({previous})"]
+									<th scope="col"> label
+						<tbody>
+							for row in rows
+								<tr>
+									<th scope="row"> row.name
+									for cell in row.cells
+										<td>
+											if cell.fastest
+												<strong> cell.value
+											else
+												cell.value
+				<p> "Bold marks the lowest current median. A dash means no matching run. Only commands with verified output and exit status count. The last column reruns Nebox {previous} alongside {revision}."
+				if closeCalls
+					<p> "The two fastest medians were within 2% for {closeCalls}. Small gaps can change between runs."
+				<p>
+					'Nebox finished ahead in these matched comparisons.'
+					for pair in pairs
+						<span> " {pair.name} {pair.ahead}/{pair.matched}."
 			<p> 'The shell rows use each toolbox’s sh applet and GNU Bash in POSIX mode. The separate shell shootout runs nsh and includes dash, ksh93, mksh, posh, yash and zsh.'
 			<div className="ng-links">
 				<a href=multicallAsset> 'Samples, fixtures, binary hashes and missing commands (JSON)'
@@ -240,21 +289,18 @@ export def body
 		<section className="ng-section" aria-labelledby="line-count">
 			<h2 id="line-count"> 'Counting lines in Nelibc source'
 			<p> "{runDate} · Each process read the same 1,965,199 bytes of Nelibc source from the November comparison. The table shows medians over 15 measured rounds on one i7-9700K core. Both Nebox builds and GNU wc counted 47,135 lines."
-			<div className="table-wrap" html:tabindex="0">
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"> 'Options'
-							<th scope="col"> "Nebox {previous} (ms)"
-							<th scope="col"> "Nebox {revision} (ms)"
-							<th scope="col"> 'GNU wc 9.1 (ms)'
-					<tbody>
-						for row in wcRows
-							<tr>
-								<th scope="row"> row.flag
-								<td> row.before
-								<td> row.after
-								<td> row.gnu
+			<div className="ng-counts">
+				for test in wcComparisons
+					<div className="ng-count">
+						<h3> "wc {test.flag}"
+						<p> "{test.delta} than GNU"
+						for bar in test.bars
+							<div className="ng-count-row">
+								<span> bar.label
+								<svg html:class="ng-count-bar ng-{bar.kind}" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect x=0 y=0 width=bar.width height=10>
+								<strong> "{bar.value} ms"
+			<p className="ng-speed-note"> "Shorter bars mean less time. Each option has its own scale. Previous refers to Nebox {previous}."
 			<p> 'The six-way wc shootout uses a separate generated text with the same line count. The two files differ in size and contents.'
 			<div className="ng-links">
 				<a href="{benchRoot}wc.csv"> 'Individual timings and counts (CSV)'

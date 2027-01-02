@@ -228,3 +228,243 @@ global css .ng-example
 
 global css .ng-example@media(max-width:800px)
 	raw-grid-template-columns: minmax(0, 1fr)
+
+global css .ng-speeds
+	raw-margin: .5rem 0 1rem
+	raw-border-bottom: 1px solid var(--line)
+	raw-padding-bottom: 1.3rem
+	raw-font-variant-numeric: tabular-nums
+
+global css .ng-speed-intro,.ng-key
+	raw-display: flex
+	raw-align-items: baseline
+	raw-flex-wrap: wrap
+	raw-gap: .4rem 1.15rem
+
+global css .ng-speed-intro h2
+	raw-margin: 0 auto 0 0
+
+global css .ng-speed-intro > span,.ng-key-note,.ng-compare-label,.ng-speed-note
+	raw-color: var(--muted)
+	raw-font-size: .9rem
+
+global css .ng-speeds p
+	raw-margin: .65rem 0 0
+	raw-max-width: 88ch
+
+global css .ng-switch
+	raw-margin-top: 1.1rem
+
+global css .ng-compare-label
+	raw-padding-right: .35rem
+	raw-font-weight: 600
+
+global css .ng-key
+	raw-margin-block: .9rem .25rem
+	raw-padding: .8rem 0
+	raw-border-top: 1px solid var(--line)
+	raw-font-weight: 650
+
+global css .ng-key-fast,.ng-faster
+	raw-color: #00725f
+
+global css .ng-key-slow,.ng-slower
+	raw-color: #b03c13
+
+global css .ng-key-fast@before,.ng-key-slow@before
+	raw-content: ''
+	raw-display: inline-block
+	raw-width: .7em
+	raw-height: .7em
+	raw-margin-right: .45em
+	raw-background: currentColor
+
+global css .ng-key-note
+	raw-margin-left: auto
+	raw-font-weight: 450
+
+global css .ng-comparisons
+	raw-list-style: none
+	raw-padding: 0
+	raw-margin: 0
+	raw-border-bottom: 1px solid var(--line)
+
+global css .ng-comparison
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, 11rem) minmax(11rem, 1fr) 7.4rem 10.2rem
+	raw-gap: 0 clamp(1rem, 2vw, 1.7rem)
+	raw-align-items: center
+	raw-font-size: .9rem
+	raw-line-height: 1.35
+	raw-min-width: 0
+	raw-margin: 0
+	raw-padding: 0
+
+global css .ng-comparisons .ng-comparison
+	raw-border-top: 1px solid #e4ebf4
+
+global css .ng-comparisons .ng-comparison@hover
+	raw-background: #f5f8ff
+
+global css .ng-axis
+	raw-font-size: .815rem
+	raw-font-weight: 550
+	raw-color: var(--muted)
+	raw-padding: 0 0 .5rem
+
+global css .ng-ticks
+	raw-display: flex
+	raw-justify-content: space-between
+	raw-align-items: center
+	raw-letter-spacing: -.03em
+
+global css .ng-ticks > span
+	raw-display: flex
+	raw-width: 0
+	raw-justify-content: center
+
+global css .ng-mid
+	raw-font-weight: 750
+	raw-color: var(--text)
+
+global css .ng-scale
+	raw-display: block
+	raw-width: 100%
+	raw-height: 100%
+	raw-min-height: 3.25rem
+	raw-overflow: visible
+	raw-fill: currentColor
+
+global css .ng-grid
+	raw-stroke: #dae1ed
+
+global css .ng-origin
+	raw-stroke: #596984
+	raw-stroke-width: 1.5px
+
+global css .ng-tip
+	raw-stroke: currentColor
+	raw-stroke-width: 2px
+
+global css .ng-millis,.ng-heading,.ng-ratio
+	raw-text-align: right
+
+global css .ng-workload,.ng-ratio
+	raw-display: grid
+	raw-gap: .08rem
+	raw-padding-block: .42rem
+
+global css .ng-workload strong,.ng-millis strong
+	raw-color: var(--text)
+	raw-font: 550 .875rem / 1.35 var(--mono)
+	raw-letter-spacing: -.025em
+
+global css .ng-workload > span,.ng-millis
+	raw-color: var(--muted)
+
+global css .ng-millis
+	raw-font: .84rem / 1.35 var(--mono)
+
+global css .ng-workload > span,.ng-ratio > span
+	raw-font-size: .79rem
+
+global css .ng-ratio strong
+	raw-font-size: 1rem
+
+global css .ng-no-result
+	raw-font-size: .9rem
+
+global css .ng-raw
+	raw-margin: 1.2rem 0
+	raw-padding: .2rem 0
+
+global css .ng-raw summary
+	raw-cursor: pointer
+	raw-color: var(--accent)
+	raw-font-weight: 600
+
+global css .ng-counts
+	raw-display: grid
+	raw-grid-template-columns: repeat(3, minmax(0,1fr))
+	raw-gap: clamp(1.2rem, 3vw, 2.5rem)
+	raw-margin-block: 1.5rem
+
+global css .ng-count
+	raw-border-top: 2px solid var(--line)
+	raw-padding-top: 1rem
+
+global css .ng-count h3
+	raw-font: 600 1.1rem / 1.4 var(--mono)
+	raw-margin: 0
+
+global css .ng-count p
+	raw-font-size: .94rem
+	raw-margin: .2rem 0 .85rem
+
+global css .ng-count-row
+	raw-display: grid
+	raw-grid-template-columns: 4.2rem minmax(2.5rem, 1fr) 5.45rem
+	raw-gap: .55rem
+	raw-font-size: .86rem
+	raw-align-items: center
+	raw-padding-block: .22rem
+
+global css .ng-count-row strong
+	raw-text-align: right
+	raw-font-variant-numeric: tabular-nums
+	raw-font-weight: 550
+
+global css .ng-count-bar
+	raw-width: 100%
+	raw-height: .68rem
+	raw-display: block
+	raw-fill: #00725f
+
+global css .ng-count-bar.ng-old
+	raw-fill: #9aaac5
+
+global css .ng-count-bar.ng-gnu
+	raw-fill: #3557a6
+
+global css .ng-counts@media(max-width:900px)
+	raw-grid-template-columns: minmax(0,1fr)
+
+global css .ng-comparison@media(max-width:850px)
+	raw-grid-template-columns: 9.5rem minmax(0, 1fr) 7rem
+	raw-column-gap: 1.6rem
+
+global css .ng-millis@media(max-width:850px)
+	raw-display: none
+
+global css .ng-heading@last-child@media(max-width:850px)
+	raw-display: none
+
+global css .ng-comparison@media(max-width:630px)
+	raw-grid-template-columns: minmax(0,1fr) auto
+	raw-column-gap: .6rem
+
+global css .ng-comparisons .ng-comparison@media(max-width:630px)
+	raw-padding: .35rem .85rem .55rem
+
+global css .ng-scale@media(max-width:630px)
+	raw-grid-row: 2
+	raw-grid-column: 1 / -1
+	raw-height: 1.45rem
+	raw-min-height: 0
+
+global css .ng-axis@media(max-width:630px)
+	raw-display: block
+	raw-padding: .4rem .85rem .65rem
+
+global css .ng-axis > span@media(max-width:630px)
+	raw-display: none
+
+global css .ng-key-note@media(max-width:630px)
+	raw-margin-left: 0
+	raw-width: 100%
+
+global css .ng-compare-label@media(max-width:630px)
+	raw-width: 100%
+
+global css .ng-ticks@media(max-width:420px)
+	raw-font-size: .71rem

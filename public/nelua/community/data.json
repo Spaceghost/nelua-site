@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:26:00.849182Z",
+  "generatedAt": "2027-01-02T11:51:12.355583Z",
   "metric": "Current original .nelua SLOC",
   "methodology": [
     "A bounded index of candidate GitHub repositories; this is not a complete census of all Nelua code or developers.",
@@ -8423,7 +8423,7 @@
           "name": "aduros/wasm4",
           "url": "https://github.com/aduros/wasm4",
           "branch": "main",
-          "sha": "a79314df03c7c859239f81a3958152c09c3aeaf9",
+          "sha": "912008e790966f6302c95e352f465b602c5c6fd5",
           "public": true,
           "fork": false,
           "lines": 124,
@@ -8961,7 +8961,7 @@
       "name": "aduros/wasm4",
       "url": "https://github.com/aduros/wasm4",
       "branch": "main",
-      "sha": "a79314df03c7c859239f81a3958152c09c3aeaf9",
+      "sha": "912008e790966f6302c95e352f465b602c5c6fd5",
       "public": true,
       "fork": false,
       "lines": 124,
@@ -15583,7 +15583,7 @@
       "name": "sarvex/nelua-maelstrom",
       "url": "https://github.com/sarvex/nelua-maelstrom",
       "branch": "main",
-      "sha": "a3ac7ccee03ec7971216f117b2840d0a29cc1a80",
+      "sha": "a85b18442154257429b192c8491760829e885892",
       "public": true,
       "fork": false,
       "lines": 0,

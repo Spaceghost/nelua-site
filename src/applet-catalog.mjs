@@ -2,9 +2,9 @@
 export const verification = {
   date: '2027-01-02',
   label: '2 January 2027',
-  revision: '360c892919da1b7c17baa9aaedf2d9b882bbab3a',
+  revision: 'bb70ab5b7f693f17ca2f5815691cf5a15a0b48c8',
   checks: '1,621',
-  bytes: '3,687,000',
+  bytes: '3,687,128',
 };
 
 export function parseCatalog(source) {

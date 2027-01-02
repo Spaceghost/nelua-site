@@ -26,19 +26,19 @@
     }
   },
   "current": {
-    "revision": "b8096bdd6c0b41a09e7fc4b1f58acf9c9b11142d",
+    "revision": "4c597fea08436deb77e83de8a5a5692752907501",
     "totals": {
       "Nelua": {
-        "files": 116,
-        "lines": 56303
+        "files": 125,
+        "lines": 57130
       },
       "C": {
-        "files": 11,
-        "lines": 2533
+        "files": 2,
+        "lines": 1387
       },
       "Assembly": {
-        "files": 12,
-        "lines": 5764
+        "files": 13,
+        "lines": 5865
       },
       "Private header": {
         "files": 2,

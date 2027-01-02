@@ -643,3 +643,43 @@ global css .mix-figure@media(max-width:46rem)
 global css #implementation :is(td,th)@media(max-width:32rem)
 	raw-font-size: .82rem
 	raw-padding: .5rem .16rem
+
+global css #implementation #nelua-examples :is(td,th)
+	raw-text-align: left
+	raw-padding: .85rem 1rem
+	raw-vertical-align: middle
+
+global css #nelua-examples :is(td,th) code
+	raw-display: block
+	raw-white-space: pre-wrap
+	raw-overflow-wrap: break-word
+	raw-word-break: normal
+	raw-font-size: .86rem
+	raw-padding: .45rem .6rem
+	raw-line-height: 1.55
+
+global css #nelua-examples :is(table,tbody,caption)@media(max-width:58rem)
+	raw-display: block
+	raw-margin: 0
+
+global css #nelua-examples thead@media(max-width:58rem)
+	raw-position: absolute
+	raw-clip-path: inset(50%)
+	raw-width: 1px
+	raw-height: 1px
+	raw-overflow: hidden
+
+global css #nelua-examples tbody tr@media(max-width:58rem)
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, 1fr)
+	raw-border-top: 1px solid var(--line)
+	raw-padding: .9rem 1rem
+	raw-gap: .4rem
+
+global css #implementation #nelua-examples tbody tr :is(td,th)@media(max-width:58rem)
+	raw-display: block
+	raw-text-align: left
+	raw-padding: 0
+	raw-font-size: .95rem
+	raw-border: none
+	raw-white-space: normal

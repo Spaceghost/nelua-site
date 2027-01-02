@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { definitionIndex } from '../nelibc-definitions.imba'
+import { examples } from './nelibc-update.imba'
 import { count, fixed, median, read, file } from '../nelibc-data.imba'
 
 const inventory = '/nelua/assets/nelibc-sources.json'
@@ -12,6 +13,12 @@ const now = audit.current.totals
 const repo = 'https://github.com/Spaceghost/nelibc'
 export const source = repo + '/blob/' + audit.current.revision
 const when = new Date(audit.date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})
+const programs = [
+	['receipt', 'Format a price with a translated label.', 'make build/receipt && LC_ALL=C ./build/receipt']
+	['report', 'Look up a diagnostic or use its English fallback.', 'make build/report && ./build/report']
+	['incremental', 'Read the number 42, then check which functions were linked.', 'make dogfood-gcc']
+	['ftlc_dlopen', 'Load a shared parser and read its result.', 'make smoke-ftlc-dlopen']
+]
 const languages = ['Nelua', 'Assembly', 'C']
 const rowsByLanguage = ['Nelua', 'Assembly', 'C', 'Private header', 'Public header']
 const searchDate = '2 Jan 2027'
@@ -142,7 +149,11 @@ export def sources
 				<a href=(source + '/src/bitsets.nelua')> 'Nelua helpers'
 				'. Link the standalone archive that matches your headers.'
 			<p>
-				'The Nelua compiler generates C during a build. Small C programs check that a real caller gets the right result.'
+				'The four examples and the comparison program are written in Nelua. The compiler generates C under '
+				<code> 'build/'
+				'. That lets GCC, Zig and other compilers check the same public interface your own program uses. Some test programs in '
+				<code> 'tools/'
+				' still use handwritten C.'
 			<p>
 				'Follow '
 				<code> 'strtol("42 requests", &end, 10)'
@@ -151,6 +162,29 @@ export def sources
 				<a href=(source + '/include/stdlib.h')> '1. C declaration'
 				<a href=(source + '/' + definitions.get('strtol')[0])> '2. Nelua implementation'
 				<a href=(source + '/tools/integer_checks.h')> '3. Caller checks'
+		<details id="nelua-examples">
+			<summary> 'Try the library from Nelua'
+			<p>
+				'Pick a program and run its command from the repository root. Each example calls the public functions through '
+				<code> 'cimport'
+				'.'
+			<div className="table-wrap" html:role="region" html:tabindex="0" aria-label="Example source files and commands">
+				<table>
+					<caption> 'Four Nelua programs and the calls they exercise'
+					<thead>
+						<tr>
+							<th scope="col"> 'Example'
+							<th scope="col"> 'What to look for'
+							<th scope="col"> 'Build and run'
+					<tbody>
+						for row in programs
+							<tr>
+								<th scope="row"><a href=(examples + '/examples/' + row[0] + '.nelua')> row[0] + '.nelua'
+								<td> row[1]
+								<td><code> row[2]
+			<p>
+				'Use Nelua and GCC on Linux x86-64. The loader example also needs FTLC 0.6.2. '
+				<a href="#receipt"> 'See the translated receipt →'
 		<details id="source-breakdown">
 			<summary> 'File counts, headers and the source check'
 			<div className="mix-counts">

@@ -22,8 +22,12 @@ for prefix in ['/','/nelua/']
 	assert.ok(html.includes('data-names="' + ftlc.coverage.names.join(' ') + '"'), 'Missing FTLC names')
 	for name in ['strfmon','strfmon_l']
 		assert.ok(report.added.includes(name), name)
-	for text in ['Total 1234.50', 'Summe 1.234,50 €', 'Summe 1234.50', 'examples/receipt.c', 'LC_MONETARY=C', report.meta.standalone_commit]
+	for text in ['Total 1234.50', 'Summe 1.234,50 €', 'Summe 1234.50', 'examples/receipt.nelua', 'make build/receipt', 'make build/report', 'LC_MONETARY=C', report.meta.standalone_commit]
 		assert.ok(html.includes(text), text)
+	for name in ['receipt','report','incremental','ftlc_dlopen']
+		assert.ok(html.includes('/examples/' + name + '.nelua'), name)
+		assert.ok(!html.includes('/examples/' + name + '.c'), name)
+	assert.ok(html.includes('/benchmarks/comparison/consumer.nelua'))
 	assert.equal(html.split('class="money-stats"').length - 1, report.meta.monetary.hosts.length)
 	for host in report.meta.monetary.hosts
 		assert.ok(html.includes('monetary-' + host.id + '.csv'))

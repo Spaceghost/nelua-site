@@ -2,31 +2,24 @@ import { timingBars } from './nelibc-report.imba'
 import * as run from '../nelibc-data.imba'
 
 export const source = "https://github.com/Spaceghost/nelibc/blob/{run.commit}"
-export const guide = source + '/docs/quickstart.md'
+# The examples have moved on since the archived coverage run.
+export const examples = 'https://github.com/Spaceghost/nelibc/blob/df0781b15a866a81c50028d5e2571275e4647fc8'
+export const guide = examples + '/docs/quickstart.md'
 export const gate = source + '/docs/integration-gate-20270102-locales.md'
 const history = [
 	['27 Dec', run.previousMissing, '/nelua/assets/comparison-20261227/coverage.json']
 	['31 Dec', 124, 'https://github.com/Spaceghost/nelibc/blob/eef798a535ed5338654d69d86c23e7b11c4e7c61/docs/integration-gate-20261231.md']
 	['2 Jan', run.profiles[0].missing, gate]
 ]
-def build name
-	[
-		'gcc -O2 -DNELIBC_STANDALONE -Iinclude -ffreestanding -fno-builtin'
-		'-fno-stack-protector -fno-pie -nostdlib -static -no-pie'
-		"-Wl,-e,_start,-z,noexecstack examples/{name}.c"
-		"build/libnelibc-standalone-gcc.a -o build/{name}"
-	].join(" \\\n  ")
 const commands = [
-	'make lib-standalone-gcc'
-	build('report')
+	'make build/report'
 	'./build/report'
 	"printf '1 Keine Eingabedateien\\n' | gencat --new build/de.cat -"
 	'./build/report ./build/de.cat'
 ].join("\n")
 
 const receiptBuild = [
-	'make lib-standalone-gcc'
-	build('receipt')
+	'make build/receipt'
 	"printf '1 Summe\\n' | gencat --new build/de_DE.UTF-8.cat -"
 	"LC_ALL=C NLSPATH='./build/%L.cat' ./build/receipt"
 	"LC_ALL=de_DE.UTF-8 NLSPATH='./build/%L.cat' ./build/receipt"
@@ -43,7 +36,7 @@ def receipt
 		<h3> 'One receipt, three ways'
 		<p className="chart-description">
 			'Switch the label or the currency format. One build of '
-			<a href=(source + '/examples/receipt.c')><code> 'receipt.c'
+			<a href=(examples + '/examples/receipt.nelua')><code> 'receipt.nelua'
 			' printed all three lines.'
 		<fieldset className="switcher receipt-picker">
 			<legend className="visually-hidden"> 'Choose a language and currency format'
@@ -80,7 +73,7 @@ def receipt
 		<details id="build-report">
 			<summary> 'Translate an error message'
 			<p>
-				<a href=(source + '/examples/report.c')><code> 'report.c'
+				<a href=(examples + '/examples/report.nelua')><code> 'report.nelua'
 				' uses '
 				<code> 'catgets'
 				' to read the translation or fall back to “No input files”.'

@@ -38,8 +38,8 @@ const udpBatchRows = [
 ]
 
 const samples = [
-	['Cosmopolitan', 'Install Nelua and the Cosmopolitan toolchain. The default example links and runs a C program, then checks which functions came from Nelibc.', 'make dogfood-cosmo', tested + '/docs/cosmopolitan.md#build', 'Set up Cosmopolitan']
-	['glibc', 'Use Nelua and GCC on Linux x86-64. This example calls memory, string and math functions while glibc still handles the output.', 'make dogfood-gcc', quickstart + '#build-and-run-a-real-c-consumer', 'Read the C example']
+	['Cosmopolitan', 'Install Nelua and the Cosmopolitan toolchain. Build a small program and see which functions come from Nelibc in the finished executable.', 'make dogfood-cosmo', tested + '/docs/cosmopolitan.md#build', 'Set up Cosmopolitan']
+	['glibc', 'Use Nelua and GCC on Linux x86-64. This example calls memory, string and math functions while glibc still handles the output.', 'make dogfood-gcc', recent.examples + '/examples/incremental.nelua', 'Read the Nelua example']
 	['Standalone', 'Use Nelua and GCC on Linux x86-64. This builds the static runtime and runs the standalone checks without a second libc.', 'make smoke-standalone-gcc', quickstart, 'Standalone build guide']
 	['FTLC', 'Use FTLC on Linux x86-64. This runs a static C program linked from source, then from a compiled object. The default FTLC build needs AVX2.', 'make dogfood-ftlc', ftlc.guide, 'Install FTLC and link your program']
 ]
@@ -119,7 +119,7 @@ export def body report
 						'Let Nelibc handle '
 						<a href=(tested + '/src/stdlib_int.nelua#L163') title="Read the Nelua implementation of strtol"><code> 'strtol'
 						' to turn text into a number. Your existing library can still open the file. Try this with glibc, musl or Cosmopolitan.'
-					<a href="#build" data-select="build-0"> 'Run the C example →'
+					<a href="#build" data-select="build-0"> 'Run the example →'
 				<article>
 					<svg html:class="use-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
 						<path d="m16 3 13 7v13l-13 7-13-7V10Zm0 27V17L3 10m13 7 13-7m-19-4 13 7">

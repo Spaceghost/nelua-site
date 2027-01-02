@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 145 | 127 | 272 |
+| Both projects | 149 | 123 | 272 |
 | BusyBox only | 12 | 155 | 167 |
-| Toybox only | 26 | 59 | 85 |
-| Union | 183 | 341 | 524 |
+| Toybox only | 30 | 55 | 85 |
+| Union | 191 | 333 | 524 |
 
 ## Applet names
 
@@ -27,8 +27,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `acpi` |  | yes | Missing | — |
 | `acpid` | yes |  | Missing | — |
 | `add-shell` | yes |  | Missing | — |
-| `addgroup` | yes | yes | Missing | — |
-| `adduser` | yes | yes | Missing | — |
+| `addgroup` | yes | yes | Registered | — |
+| `adduser` | yes | yes | Registered | — |
 | `adjtimex` | yes |  | Missing | — |
 | `alias` |  | shell | — | Builtin |
 | `ar` | yes |  | Missing | — |
@@ -91,8 +91,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `dd` | yes | yes | Registered | — |
 | `deallocvt` | yes | yes | Missing | — |
 | `declare` |  | shell | — | Missing |
-| `delgroup` | yes | yes | Missing | — |
-| `deluser` | yes | yes | Missing | — |
+| `delgroup` | yes | yes | Registered | — |
+| `deluser` | yes | yes | Registered | — |
 | `demo_many_options` |  | yes | Missing | — |
 | `demo_number` |  | yes | Missing | — |
 | `demo_scankey` |  | yes | Missing | — |
@@ -181,8 +181,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `gpioinfo` |  | yes | Missing | — |
 | `gpioset` |  | yes | Missing | — |
 | `grep` | yes | yes | Registered | — |
-| `groupadd` |  | yes | Missing | — |
-| `groupdel` |  | yes | Missing | — |
+| `groupadd` |  | yes | Registered | — |
+| `groupdel` |  | yes | Registered | — |
 | `groups` | yes | yes | Registered | — |
 | `gunzip` | yes | yes | Registered | — |
 | `gzip` | yes | yes | Registered | — |
@@ -511,8 +511,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `unxz` | yes |  | Registered | — |
 | `unzip` | yes |  | Registered | — |
 | `uptime` | yes | yes | Registered | — |
-| `useradd` |  | yes | Missing | — |
-| `userdel` |  | yes | Missing | — |
+| `useradd` |  | yes | Registered | — |
+| `userdel` |  | yes | Registered | — |
 | `users` | yes |  | Registered | — |
 | `usleep` | yes | yes | Registered | — |
 | `uudecode` | yes | yes | Missing | — |

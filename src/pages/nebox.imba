@@ -92,7 +92,7 @@ export def body
 			<div className="ng-footnotes">
 				<p>
 					<strong> 'New in January. '
-					'Explore Linux module tools, boot commands, process monitoring and more archive formats in '
+					'Explore local accounts, boot commands, kernel modules and new archive formats in '
 					<a href="#compatibility"> 'Using the toolbox'
 					'.'
 				<p>
@@ -176,6 +176,13 @@ export def body
 						' or preview its dependencies with '
 						<code> 'modprobe -D brd'
 						'. The module tools read text indexes and handle gzip and xz images.'
+				<article>
+					<h3> 'Local accounts'
+					<p>
+						'In a trusted image tree, run '
+						<code> 'nebox addgroup -R "$ROOT" -S nginx'
+						' to create a system group. New users start locked. '
+						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/README.md#local-accounts"> 'Set up the nginx service account.'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'
 				<p> 'Standalone locale data covers C, UTF-8 character handling and German collation. Some commands work byte by byte. Account enumeration reads the local databases. The grep -P option requires a build linked with static PCRE2.'

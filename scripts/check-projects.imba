@@ -1,7 +1,7 @@
 # Inspect the HTML actually staged for both domains. Imba renders the
 # interactive figures on the server, including a complete first view.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 
 const projects = ['compiler','nebox','nebox/nsh','neboot','necc','nelinker','nebuild','init']
 const chapters = ['compiler/bend2','compiler/comptime','compiler/syntax-extensions','nebox/applet-coverage']
@@ -26,6 +26,19 @@ for prefix in ['','nelua/']
 			const code = block.split('</pre>')[0].match(/<code[^>]*>([^<]+)<\/code>$/)
 			assert.ok(code, "Code is empty or contains markup in {file}")
 		if name == 'compiler/bend2'
+			const syntax = readFileSync("build/site/{prefix}compiler/syntax-extensions/index.html", 'utf8')
+			const intro = syntax.split('id="embed-bend2">')[1].split('</p>')[0]
+			assert.ok(intro.includes('href="/' + prefix + 'compiler/bend2/"'), file)
+			const interop = html.split('id="interop"')[1].split('</article>')[0]
+			for anchor in ['io-and-local-imports','call-nelua-from-bend','bend-in-the-browser']
+				assert.ok(ids.includes(anchor), file)
+				const source = syntax.split('id="' + anchor + '">')[1].split(/<h[23] /)[0]
+				const examples = Array.from(source.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g))
+				assert.ok(examples.length > 0, anchor)
+				for example in examples
+					# Marked escapes apostrophes in code and Imba keeps them literal.
+					const text = example[1].trimEnd().replaceAll('&#39;', "'")
+					assert.ok(interop.includes('<code>' + text + '</code>'), "Missing {anchor} example in {file}")
 			assert.ok(ids.includes('laws') and ids.includes('proof-comparison'), file)
 			for part in ['handwritten.nelua','main.nelua','LAWS.nelua','PROOF.nelua']
 				assert.ok(html.includes('<span>' + part + '</span>'), "Missing {part} in {file}")
@@ -39,6 +52,9 @@ for prefix in ['','nelua/']
 					assert.ok(option[0].includes('aria-controls="' + panel + '"') and ids.includes(panel), file)
 			for match in Array.from(html.matchAll(/<a [^>]*href="(\/[^"]+)"/g))
 				const [path, hash] = match[1].split('#')
+				if !path.endsWith('/')
+					assert.ok(statSync('build/site' + path).isFile(), path)
+					continue
 				const dest = readFileSync('build/site' + path + 'index.html', 'utf8')
 				if hash
 					assert.ok(dest.includes(' id="' + hash + '"'), "Missing {match[1]} in {file}")

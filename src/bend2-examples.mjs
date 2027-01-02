@@ -150,3 +150,81 @@ export const proof = `local function same_choice(flag, x)
     return refl()
   end
 end`;
+
+export const reportIO = `#syntax 'syntax.bend2'
+
+bend2 (report(string): io void) [=[
+import Base
+
+def report(text: String) -> IO(Unit):
+  IO.print(text)
+]=]
+
+report('Hello from Bend2')`;
+
+export const callbackHost = `#syntax 'syntax.bend2'
+
+local function host_answer(): uint32 <cexport, codename 'host_answer'>
+  return 42
+end
+
+bend2 (ask_host(): io uint32) [=[
+import Base
+
+def ask_host() -> IO(U32):
+  import "./effect.c"
+]=]
+
+assert(ask_host() == 42)`;
+
+export const callbackEffect = `#include <stdint.h>
+extern uint32_t host_answer(void);
+
+static Term call_host(Env e, Term *fields, IoWork *work) {
+  (void)e;
+  (void)fields;
+  (void)work;
+  return (Term)host_answer();
+}
+
+static void __attribute__((constructor)) register_host(void) {
+  io_eff(CID(ask_host), call_host);
+}`;
+
+export const browserRule = `#syntax 'syntax.bendjs'
+
+bendjs (survives, highlife) do
+  local function survives(alive: uint32, n: uint32): uint32
+    if n == 3_u32 then
+      return 1_u32
+    elseif n == 2_u32 then
+      return alive
+    else
+      return 0_u32
+    end
+  end
+
+  local function highlife(alive: uint32, n: uint32): uint32
+    if n == 6_u32 then
+      return 1_u32 - alive
+    else
+      return survives(alive, n)
+    end
+  end
+end`;
+
+export const loadRules = `const ruleURL = new URL('rule.mjs', document.baseURI).href
+const rules = await import(ruleURL)
+const decide = do(id, a, n) rules.default.decide(id >>> 0, a >>> 0, n >>> 0)
+console.log(decide(0, 0, 6)) # Conway returns 0
+console.log(decide(1, 0, 6)) # HighLife returns 1`;
+
+export const wasmRules = `const response = await fetch('life.wasm')
+const wasm = await WebAssembly.instantiate(await response.arrayBuffer!, {env: {decide}})
+const nextRow = wasm.instance.exports.next_row
+console.log(nextRow(0, 7, 0, 0)) # Conway leaves only the center bit, 2`;
+
+export const gpuRules = `const decisions = new Uint32Array(18)
+for a in [0...2]
+    for n in [0...9]
+        decisions[9 * a + n] = decide(1, a, n)`;

@@ -1,5 +1,6 @@
 import { chapter, snippet } from '../project-guide.imba'
 import { firstCall, sha, p256, powers, squares, handwritten, verified, laws, proof } from '../bend2-examples.mjs'
+import { reportIO, callbackHost, callbackEffect, browserRule, loadRules, wasmRules, gpuRules } from '../bend2-examples.mjs'
 
 export const title = 'Bend2 and bend2 nelua · Nelua compiler'
 export const description = 'Compare Bend and Nelua proofs, import BendHub libraries, and run a parallel sum on CPU or CUDA. Copy working SHA-256 and ECDSA P-256 examples.'
@@ -42,6 +43,7 @@ export def body
 					<li><a href="#sum-squares"> 'Local modules'
 					<li><a href="#dispatch"> 'CPU and CUDA'
 					<li><a href="#interop"> 'IO and callbacks'
+					<li><a href="#bend-in-the-browser"> 'Bend in the browser'
 			<article className="guide-article">
 				<h2 className="section" id="first-call"> 'One call, two ways to write it'
 				<p>
@@ -227,10 +229,118 @@ export def body
 					' for effects. To request a value from your application, '
 					<a href="/nelua/compiler/syntax-extensions/#call-nelua-from-bend"> 'call back into Nelua through a C adapter'
 					'.'
+				<h3 className="section" id="io-and-local-imports"> 'Run an IO action from Nelua'
+				<p>
+					'Save this as '
+					<code> 'report.nelua'
+					' in the compiler checkout. The '
+					<code> 'io void'
+					' signature runs a Bend '
+					<code> 'IO(Unit)'
+					' action. Nelua waits for it to finish before continuing.'
+				snippet('report.nelua', reportIO)
+				snippet('Shell', './nelua --cc clang report.nelua')
+				<p>
+					'You should see '
+					<code> 'Hello from Bend2'
+					'. The event loop waits for spawned actions. IO calls into a single block run one at a time. Pass arguments explicitly because '
+					<code> 'IO.args'
+					' does not inherit the host command line. '
+					<code> 'IO.exit'
+					' and '
+					<code> 'IO.die'
+					' exit the host process.'
+				<h3 className="section" id="call-nelua-from-bend"> 'Call Nelua back from Bend'
+				<p>
+					'Here the application owns the answer. Nelua calls '
+					<code> 'ask_host()'
+					', Bend requests an IO effect, and a C handler calls the exported Nelua function '
+					<code> 'host_answer()'
+					'. The result travels back to the caller.'
+				<p>
+					'Save both files together in the compiler checkout. The compiler resolves '
+					<code> './effect.c'
+					' relative to the file containing the Bend block.'
+				snippet('callback.nelua', callbackHost)
+				<p>
+					'The C constructor registers the handler with Bend. The generated runtime supplies the effect ID and the types used by the handler.'
+				snippet('effect.c', callbackEffect)
+				snippet('Shell', './nelua --cc clang callback.nelua')
+				<p>
+					'The assertion checks that the call returned 42. A successful run is silent. The cast to '
+					<code> 'Term'
+					' works for this unsigned scalar. Strings and lists need Bend’s runtime encoding.'
+				<p>
+					<strong> 'Avoid reentry. '
+					'The block holds a lock while the callback runs. Calling another export from the same block inside the handler can deadlock.'
+				<p>
+					'The '
+					<a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/interop.nelua"> 'combined interop example'
+					' also covers local modules, buffers, vectors and IO results.'
+				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/interop.nelua')
+				<h3 className="section" id="bend-in-the-browser"> 'Bend in the browser'
 				<p>
 					'For a browser example, '
 					<a href="/nelua/examples/life/"> 'compare a Bend rule with Wasm and WebGPU'
 					' on the same board.'
+				<p>
+					'Select an empty cell with six live neighbors. Switch from Conway to HighLife. The answer changes from 0 to 1 because HighLife adds a birth at six neighbors.'
+				<p>
+					<a href="/nelua/examples/life/demo.tar.gz"> 'Download the compiled demo'
+					' or '
+					<a href="/nelua/examples/life/starter.tar.gz"> 'get the source and build instructions'
+					'. Extract the demo and run this command in the directory containing '
+					<code> 'browser-life'
+					'.'
+				snippet('Shell · compiled demo', 'python3 -m http.server 8000 --bind 127.0.0.1 --directory browser-life')
+				<p>
+					'Open '
+					<code> 'http://127.0.0.1:8000/'
+					'. The compiled demo runs without a local Bend installation.'
+				<h4 className="section" id="write-the-rules-once-in-nelua"> 'Write a rule in Nelua'
+				<p>
+					'The lab’s '
+					<a href="https://github.com/Spaceghost/nelua-site/tree/main/examples/browser-life"> 'local bendjs extension'
+					' reuses the Bend2 lowering pass. This excerpt shows two functions from the rule set. For a native build, use '
+					<code> "#syntax 'syntax.bend2'"
+					' and '
+					<code> 'bend2 nelua (survives, highlife) do'
+					'.'
+				snippet('Nelua · browser rule', browserRule)
+				<p>
+					<a href="/nelua/examples/life/native.nelua"> 'Download native.nelua'
+					' and run it from the compiler checkout to check all four rules.'
+				snippet('Shell', './nelua --cc clang native.nelua')
+				<h4 className="section" id="call-the-generated-javascript-from-imba"> 'Call Bend from Imba'
+				<p>
+					'The next three snippets belong in the '
+					<a href="https://github.com/Spaceghost/nelua-site/blob/main/examples/browser-life/board.imba"> 'Imba loader'
+					'. They use the full demo’s generated module, which exports '
+					<code> 'decide'
+					' and '
+					<code> 'seed_row'
+					'. The unsigned shifts preserve the bit patterns of the incoming 32-bit values.'
+				snippet('Imba · load rule.mjs', loadRules)
+				<h4 className="section" id="pass-the-same-function-into-nelua-wasm"> 'Pass the rule to Nelua Wasm'
+				<p>
+					'Wasm imports the same function as '
+					<code> 'env.decide'
+					'. Nelua counts each cell’s neighbors, calls the rule and returns a packed row. For the three live cells in this example, only the center bit survives.'
+				snippet('Imba · instantiate life.wasm', wasmRules)
+				<h4 className="section" id="run-a-batch-on-webgpu"> 'Send the decisions to WebGPU'
+				<p>
+					'Imba evaluates two cell states and nine neighbor counts to make an 18-entry lookup table. The '
+					<a href="/nelua/examples/life/life.wgsl"> 'shader'
+					' reads the selected decision at '
+					<code> '9 * alive + neighbors'
+					'.'
+				snippet('Imba · HighLife decisions', gpuRules)
+				<p>
+					'Two buffers alternate between generations. The lab compares every GPU generation with Wasm before drawing it. Both paths share the same rule. The '
+					<a href="/nelua/compiler/syntax-extensions/#bend-in-the-browser"> 'birth and survival table'
+					' gives independent expectations for all four rules.'
+				<p>
+					'WebGPU needs a compatible browser on HTTPS or localhost. You can still inspect rules and play the Wasm simulation without it.'
 
 export def footerLinks
 	<div className="footer-links">

@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 140 | 132 | 272 |
+| Both projects | 144 | 128 | 272 |
 | BusyBox only | 12 | 155 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 178 | 346 | 524 |
+| Union | 182 | 342 | 524 |
 
 ## Applet names
 
@@ -215,7 +215,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `inetd` | yes |  | Missing | — |
 | `init` | yes | yes | Missing | — |
 | `inotifyd` | yes | yes | Missing | — |
-| `insmod` | yes | yes | Missing | — |
+| `insmod` | yes | yes | Registered | — |
 | `install` | yes | yes | Registered | — |
 | `ionice` | yes | yes | Missing | — |
 | `iorenice` |  | yes | Missing | — |
@@ -295,8 +295,8 @@ A dash in a Nebox column means neither upstream requires that form.
 | `mkpasswd` | yes | yes | Missing | — |
 | `mkswap` | yes | yes | Missing | — |
 | `mktemp` | yes | yes | Registered | — |
-| `modinfo` | yes | yes | Missing | — |
-| `modprobe` | yes | yes | Missing | — |
+| `modinfo` | yes | yes | Registered | — |
+| `modprobe` | yes | yes | Registered | — |
 | `more` | yes | yes | Missing | — |
 | `mount` | yes | yes | Registered | — |
 | `mountpoint` | yes | yes | Registered | — |
@@ -371,7 +371,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `rfkill` | yes | yes | Missing | — |
 | `rm` | yes | yes | Registered | — |
 | `rmdir` | yes | yes | Registered | — |
-| `rmmod` | yes | yes | Missing | — |
+| `rmmod` | yes | yes | Registered | — |
 | `route` | yes | yes | Missing | — |
 | `rpm` | yes |  | Missing | — |
 | `rpm2cpio` | yes |  | Missing | — |

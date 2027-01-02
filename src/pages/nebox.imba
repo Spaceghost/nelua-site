@@ -91,15 +91,10 @@ export def body
 								<li> name
 			<div className="ng-footnotes">
 				<p>
-					<strong> 'New in the January build. '
-					'Inspect processes with ps and top, find or signal them with pgrep and pkill, send local messages with logger, and read the kernel log with dmesg.'
-				<p>
-					<strong> 'Archives. '
-					'Build a newc initramfs with cpio, extract ZIP files with unzip, and read or write gzip, bzip2, xz and LZMA streams. Use xzcat to send decompressed data to a pipe.'
-				<p>
-					<strong> 'Boot and shutdown. '
-					'Use switch_root to hand off from an initramfs to the installed system, or pivot_root to move the old root to another mount point. The reboot, poweroff and halt commands expect an init that understands BusyBox signals. '
-					<a href="https://github.com/Spaceghost/nebox/blob/bcd81891f06623fbcba5d2b5830556b234ab297e/tests/lifecycle.py"> 'See the diskless QEMU tests.'
+					<strong> 'New in January. '
+					'Explore Linux module tools, boot commands, process monitoring and more archive formats in '
+					<a href="#compatibility"> 'Using the toolbox'
+					'.'
 				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
@@ -159,7 +154,26 @@ export def body
 						<code> 'unzip -t package.zip'
 						' to check a ZIP file. Verify a downloaded file with '
 						<code> 'sha256sum'
-						'.'
+						'. Nebox also reads and writes gzip, bzip2, xz and LZMA streams.'
+				<article>
+					<h3> 'Processes and logs'
+					<p>
+						'Inspect processes with ps and top, or look up a service with '
+						<code> 'pgrep -x crond'
+						'. Send local messages with logger and read kernel messages with dmesg.'
+				<article>
+					<h3> 'Boot and shutdown'
+					<p>
+						'Build a newc initramfs with cpio and use switch_root to start init on the installed system. The reboot, poweroff and halt commands expect an init that understands BusyBox signals. '
+						<a href="https://github.com/Spaceghost/nebox/blob/19ad154319f909001923291868217d5803384239/tests/lifecycle.py"> 'See the diskless QEMU tests.'
+				<article>
+					<h3> 'Kernel modules'
+					<p>
+						'Inspect a driver with '
+						<code> 'modinfo -F description brd'
+						' or preview its dependencies with '
+						<code> 'modprobe -D brd'
+						'. Both use the kernel tree’s text indexes. Use insmod and rmmod for direct loading and removal.'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'
 				<p> 'Standalone locale data covers C, UTF-8 character handling and German collation. Some commands work byte by byte. Account enumeration reads the local databases. The grep -P option requires a build linked with static PCRE2.'

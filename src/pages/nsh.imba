@@ -10,7 +10,7 @@ export def body
 			kicker: 'Core · Nebox shell'
 			title: 'A POSIX shell'
 			accent: 'with history.'
-			summary: 'Run scripts, search command history and edit a line with vi keys. The nsh shell ships inside Nebox and runs without a system C library.'
+			summary: 'Run scripts, search command history and edit a line with vi keys. Nebox includes the shell as nsh and ash, with a separate sh entry for scripts.'
 			primary: ['#session','See a session']
 			secondary: ['#install','Install nsh','screen']
 		})
@@ -186,7 +186,14 @@ export def body
 				<code> "ulimit -a"
 				" to see all limits. Changes apply to the current shell and its children."
 			<h2 className="section" id="install"> "Install"
-			snippet('Shell', "git clone https://github.com/Spaceghost/nelibc\nmake -C nelibc lib-standalone-zig\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox NELIBC=../nelibc           # build/nebox, one static binary\nln -s \"$PWD/nebox/build/nebox\" ~/.local/bin/nsh\nnsh")
+			snippet('Shell', "git clone https://github.com/Spaceghost/nelibc\nmake -C nelibc lib-standalone-zig\ngit clone https://github.com/Spaceghost/nebox\nmake -C nebox NELIBC=../nelibc\nmkdir -p ~/.local/bin\nln -s \"$PWD/nebox/build/nebox\" ~/.local/bin/nsh\nln -s nsh ~/.local/bin/ash\n~/.local/bin/nsh")
+			<p>
+				<code> "ash"
+				" is a compatibility name for "
+				<code> "nsh"
+				". Both share their startup file and command history. The shell keeps the name you invoked in "
+				<code> "$0"
+				". Scripts that depend on BusyBox-specific syntax may need changes."
 			<p className="note">
 				"Configuration goes in "
 				<code> "~/.config/nsh/rc"

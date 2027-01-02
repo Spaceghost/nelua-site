@@ -131,10 +131,14 @@ export def body
 					<h3> 'Shell and job control'
 					<p>
 						'Start an interactive shell with '
-						<code> 'nebox sh -i'
-						'. It supports editable history, tab completion, pipelines and background jobs. '
+						<code> 'nebox nsh -i'
+						'. Use '
+						<code> 'ash'
+						' for the same prompt, history and startup file. Both names run '
 						<a href="/nelua/nebox/nsh/"> 'nsh'
-						' adds a colored prompt and XDG history and configuration files.'
+						'. Scripts that invoke '
+						<code> 'sh'
+						' keep their existing defaults.'
 				<article>
 					<h3> 'Text and files'
 					<p>
@@ -190,7 +194,7 @@ export def body
 				<article>
 					<h3> 'Console sessions'
 					<p>
-						'On a local console, getty can pass a username to login. After checking the password, login starts the user’s shell in their home directory. Use '
+						'On a local console, getty passes a username to login. New regular accounts start with /bin/nsh unless you select another shell. Use '
 						<code> 'nologin'
 						' for service accounts. The '
 						<code> 'su'

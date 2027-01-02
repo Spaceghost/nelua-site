@@ -7,9 +7,9 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
 | Both projects | 153 | 119 | 272 |
-| BusyBox only | 13 | 154 | 167 |
+| BusyBox only | 14 | 153 | 167 |
 | Toybox only | 30 | 55 | 85 |
-| Union | 196 | 328 | 524 |
+| Union | 197 | 327 | 524 |
 
 ## Applet names
 
@@ -36,7 +36,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `arp` | yes | yes | Missing | — |
 | `arping` | yes | yes | Missing | — |
 | `ascii` | yes | yes | Missing | — |
-| `ash` | yes |  | Missing | — |
+| `ash` | yes |  | Registered | — |
 | `awk` | yes | yes | Registered | — |
 | `base32` | yes | yes | Registered | — |
 | `base64` | yes | yes | Registered | — |

@@ -1,0 +1,95 @@
+#syntax 'syntax.bend2'
+bend2 nelua (survives, decide, seed_row) do
+  local function survives(alive: uint32, neighbors: uint32): uint32
+    if neighbors == 3_u32 then
+      return 1_u32
+    elseif neighbors == 2_u32 then
+      return alive
+    else
+      return 0_u32
+    end
+  end
+
+  local function highlife(alive: uint32, n: uint32): uint32
+    if n == 6_u32 then
+      return 1_u32 - alive
+    else
+      return survives(alive, n)
+    end
+  end
+
+  local function seeds(alive: uint32, n: uint32): uint32
+    if n == 2_u32 then
+      return 1_u32 - alive
+    else
+      return 0_u32
+    end
+  end
+
+  local function daynight(alive: uint32, n: uint32): uint32
+    if n >= 6_u32 then
+      return 1_u32
+    elseif n == 4_u32 then
+      return alive
+    elseif n == 3_u32 then
+      return 1_u32
+    else
+      return 0_u32
+    end
+  end
+
+  local function decide(rule: uint32, alive: uint32, n: uint32): uint32
+    if rule == 1_u32 then
+      return highlife(alive, n)
+    elseif rule == 2_u32 then
+      return seeds(alive, n)
+    elseif rule == 3_u32 then
+      return daynight(alive, n)
+    else
+      return survives(alive, n)
+    end
+  end
+
+  -- Row masks are shared by the Imba starter and the full site.
+  local function seed_row(pattern: uint32, y: uint32): uint32
+    if pattern == 1_u32 then
+      if y == 7_u32 then
+        return 448_u32
+      else
+        return 0_u32
+      end
+    elseif pattern == 2_u32 then
+      if y < 6_u32 then
+        return 0_u32
+      elseif y < 8_u32 then
+        return 96_u32
+      elseif y < 10_u32 then
+        return 384_u32
+      else
+        return 0_u32
+      end
+    elseif pattern == 3_u32 then
+      if y == 7_u32 then
+        return 384_u32
+      elseif y == 8_u32 then
+        return 384_u32
+      else
+        return 0_u32
+      end
+    elseif y == 4_u32 then
+      return 64_u32
+    elseif y == 5_u32 then
+      return 128_u32
+    elseif y == 6_u32 then
+      return 224_u32
+    else
+      return 0_u32
+    end
+  end
+end
+assert(decide(0, 0, 6) == 0)
+assert(decide(1, 0, 6) == 1)
+assert(decide(2, 0, 2) == 1)
+assert(decide(3, 1, 4) == 1)
+assert(seed_row(0, 6) == 224)
+print('Four rules passed')

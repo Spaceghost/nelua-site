@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Game of Life · Imba, Bend and Nelua</title><meta name="description" content="Play Conway’s Game of Life in a browser running a Bend-generated JavaScript rule inside a Nelua WebAssembly simulation."><link rel="canonical" href="https://nelua.tech/examples/life/"><link rel="stylesheet" href="/nelua/assets/site.css?v=a8ff4483aefc"><link rel="stylesheet" href="/nelua/assets/imba-theme.css?v=c43800e08491"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/examples/life/lab.css?v=58ec48222b24"><!-- list --><!--  --><link rel="stylesheet" href="/nelua/assets/navigation.css?v=f1938002312f"><script src="/nelua/assets/site-menu.js?v=9b417fd09f18" defer=""></script><!--  --><script src="/nelua/examples/life/board.js?v=8092541353fa" defer=""></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="site-brand"><a class="wordmark" href="/nelua/" aria-label="Nelua home"><span class="mark" aria-hidden="true"><span></span></span>Nelua</a><details class="site-menu"><summary>Explore</summary><nav aria-label="Nelua site"><div><strong>Nelua</strong><a href="/nelua/">Overview</a><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Compiler Studio</a><a href="/nelua/examples/workshop/" aria-current="location">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a><!-- list --><strong>Workshop</strong><a href="/nelua/init/">Theseus Init</a></div><div><strong>Projects</strong><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><!-- list --><a href="https://nelua.io/" rel="external">nelua.io</a></div></nav></details></div><nav class="local-nav" aria-label="Sections"><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Studio</a><a href="/nelua/examples/workshop/" aria-current="location">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></nav><a class="repo-button" href="https://github.com/Spaceghost/nelua">GitHub<span aria-hidden="true">↗</span></a></header><div class="wrap"><main id="main" tabindex="-1"><div class="grid life-lab"><section><canvas id="life-board" width="320" height="320" aria-label="Game of Life board">A 16 by 16 Game of Life board.</canvas><p class="life-readout"><span id="life-status" role="status">Loading…</span><span id="life-generation"></span></p><div class="actions"><button id="life-play" class="button" type="button" disabled="">Play</button><button id="life-step" class="button button-ghost" type="button" disabled="">Step once</button><button id="life-reset" class="button button-ghost" type="button" disabled="">Restart pattern</button></div><div class="life-settings"><div><label for="life-pattern">Seed pattern</label><select id="life-pattern" disabled=""><option value="glider">Glider (default)</option><option value="blinker">Blinker</option><option value="beacon">Beacon</option><option value="block">Block · still life</option><option value="random">Random</option></select></div><div><label for="life-speed">Playback speed</label><select id="life-speed" disabled=""><option value="240">Normal · 1× (default)</option><option value="480">Slow · 0.5×</option><option value="120">Fast · 2×</option><option value="60">Fastest · 4×</option></select></div><button id="life-reroll" class="button button-ghost" type="button" hidden="">New random seed</button></div><noscript>Enable JavaScript to play the simulation.</noscript></section><section><h2>One tick through the toolchain</h2><p>Imba controls playback and draws the grid. A Nelua WebAssembly function counts the neighbors. For each cell it calls a JavaScript function compiled by Bend to decide whether the cell lives.</p><p>The survival rule starts as typed Nelua inside a file-local bendjs block. The extension reuses the fork’s Bend2 lowering pass. Open the artifacts below to follow the same rule through the build.</p><p><a href="/nelua/performance/#life-shootout">Compare the row update across six tool configurations</a></p><details><summary>Nelua source</summary><pre><code>#syntax <span class="code-literal">'syntax.bendjs'</span>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Game of Life · Imba, Bend, Nelua and WebGPU</title><meta name="description" content="Call Bend from Imba, play a Nelua WebAssembly simulation and run four Nelua rules on WebGPU."><link rel="canonical" href="https://nelua.tech/examples/life/"><link rel="stylesheet" href="/nelua/assets/site.css?v=a8ff4483aefc"><link rel="stylesheet" href="/nelua/assets/imba-theme.css?v=c43800e08491"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><link rel="stylesheet" href="/nelua/examples/life/lab.css?v=0b26ddf09bc2"><!-- list --><!--  --><link rel="stylesheet" href="/nelua/assets/navigation.css?v=f1938002312f"><script src="/nelua/assets/site-menu.js?v=9b417fd09f18" defer=""></script><!--  --><script src="/nelua/examples/life/board.js?v=effcd9a4fa89" defer=""></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="site-brand"><a class="wordmark" href="/nelua/" aria-label="Nelua home"><span class="mark" aria-hidden="true"><span></span></span>Nelua</a><details class="site-menu"><summary>Explore</summary><nav aria-label="Nelua site"><div><strong>Nelua</strong><a href="/nelua/">Overview</a><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Compiler Studio</a><a href="/nelua/examples/workshop/" aria-current="location">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a><!-- list --><strong>Workshop</strong><a href="/nelua/init/">Theseus Init</a></div><div><strong>Projects</strong><a href="/nelua/compiler/">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><!-- list --><a href="https://nelua.io/" rel="external">nelua.io</a></div></nav></details></div><nav class="local-nav" aria-label="Sections"><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Studio</a><a href="/nelua/examples/workshop/" aria-current="location">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a></nav><a class="repo-button" href="https://github.com/Spaceghost/nelua">GitHub<span aria-hidden="true">↗</span></a></header><div class="wrap"><main id="main" tabindex="-1"><div class="grid life-lab"><section><div class="life-pick"><label for="life-rule">Rule written in Nelua</label><select id="life-rule" disabled=""><option value="0">Conway · B3/S23</option><option value="1">HighLife · B36/S23</option><option value="2">Seeds · B2/S</option><option value="3">Day & Night · B3678/S34678</option></select></div><canvas id="life-board" width="320" height="320" aria-label="Game of Life board">A 16 by 16 Game of Life board.</canvas><p class="life-readout"><span id="life-status" role="status">Loading…</span><span id="life-generation"></span></p><div class="actions"><button id="life-play" class="button" type="button" disabled="">Play · Wasm</button><button id="life-step" class="button button-ghost" type="button" disabled="">Step once</button><button id="life-reset" class="button button-ghost" type="button" disabled="">Restart pattern</button></div><div class="life-settings"><div><label for="life-pattern">Seed pattern</label><select id="life-pattern" disabled=""><option value="glider">Glider (default)</option><option value="blinker">Blinker</option><option value="beacon">Beacon</option><option value="block">Block</option><option value="random">Random</option></select></div><div><label for="life-speed">Playback speed</label><select id="life-speed" disabled=""><option value="240">Normal · 1× (default)</option><option value="480">Slow · 0.5×</option><option value="120">Fast · 2×</option><option value="60">Fastest · 4×</option></select></div><button id="life-reroll" class="button button-ghost" type="button" hidden="">New random seed</button></div><div class="life-check"><p class="eyebrow">WebGPU compute</p><h2>Jump ahead</h2><p>The GPU keeps the board in two alternating buffers. Imba checks every generation against Nelua Wasm and displays the final GPU board only if they agree.</p><div class="life-settings"><div><label for="life-batch">Generations</label><select id="life-batch" disabled=""><option value="1">1</option><option value="16" selected="">16</option><option value="64">64</option><option value="256">256</option></select></div><button id="life-compare" class="button" type="button" disabled="">Run on WebGPU</button></div><p id="life-verdict" role="status"></p></div><noscript>Enable JavaScript to play the simulation.</noscript></section><section><div class="life-rule"><p class="eyebrow">Imba → Bend JavaScript</p><h2>Will this cell survive?</h2><p>Choose a neighbor count in either row. Green means the cell will be alive. The first row shows births (B), the second shows survivors (S).</p><div id="life-table" role="group" aria-label="Rule outcomes for zero to eight neighbors"></div><div class="life-settings"><div><label for="life-alive">Cell now</label><select id="life-alive" disabled=""><option value="1">Alive</option><option value="0">Empty</option></select></div><div><label for="life-neighbors">Live neighbors</label><select id="life-neighbors" disabled=""><option value="0">0</option><option value="1">1</option><option value="2" selected="">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div></div><output id="life-answer" for="life-alive life-neighbors"></output><pre><code>const ruleURL = new URL('rule.mjs', document.baseURI).href
+const rules = await import(ruleURL)
+const alive = rules.default.decide(0, 1, 2)</code></pre><a href="/nelua/compiler/syntax-extensions/#bend-in-the-browser">Use this bridge in your project →</a></div><h2>Follow one decision</h2><p>Consider an empty cell with six neighbors. In Conway it stays empty. In HighLife it comes alive. Switch between the two rules with the empty row’s 6 selected to see the result change.</p><p>For WebGPU, Imba asks Bend for every combination of two cell states and nine neighbor counts. It sends those 18 answers and the board to a WGSL compute shader. Imba reads back 256 cells and checks each against Wasm.</p><p>The bendjs block holds all four rules and the fixed seed patterns in typed Nelua. The compiler lowers the functions to Bend and Bend emits a JavaScript module. Imba calls it for the preview and supplies its decision function to the Wasm row loop.</p><p><a href="/nelua/performance/#life-shootout">Compare the row update across six tool configurations</a></p><details><summary>1 · Nelua rules, seeds and row loop</summary><pre><code>#syntax <span class="code-literal">'syntax.bendjs'</span>
 <span class="code-keyword">##</span> pragmas.noentrypoint = true
 <span class="code-keyword">##</span> pragmas.nogc = true
 <span class="code-keyword">##</span> pragmas.nochecks = true
 <span class="code-keyword">##</span> pragmas.nocstaticassert = true
 
 -- The host supplies this rule as a Bend-generated JavaScript <span class="code-keyword">function</span>.
-bendjs (survives) <span class="code-keyword">do</span>
+bendjs (survives, decide, seed_row) <span class="code-keyword">do</span>
   <span class="code-keyword">local</span> <span class="code-keyword">function</span> survives(alive: uint32, neighbors: uint32): uint32
     <span class="code-keyword">if</span> neighbors == 3_u32 <span class="code-keyword">then</span>
       <span class="code-keyword">return</span> 1_u32
@@ -16,10 +18,87 @@ bendjs (survives) <span class="code-keyword">do</span>
       <span class="code-keyword">return</span> 0_u32
     <span class="code-keyword">end</span>
   <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> highlife(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n == 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32 - alive
+    else
+      <span class="code-keyword">return</span> survives(alive, n)
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> seeds(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32 - alive
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> daynight(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n &gt;= 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32
+    elseif n == 4_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> alive
+    elseif n == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> decide(rule: uint32, alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> rule == 1_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> highlife(alive, n)
+    elseif rule == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> seeds(alive, n)
+    elseif rule == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> daynight(alive, n)
+    else
+      <span class="code-keyword">return</span> survives(alive, n)
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  -- Row masks are shared by the Imba starter and the full site.
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> seed_row(pattern: uint32, y: uint32): uint32
+    <span class="code-keyword">if</span> pattern == 1_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y == 7_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 448_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif pattern == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y &lt; 6_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 0_u32
+      elseif y &lt; 8_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 96_u32
+      elseif y &lt; 10_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif pattern == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y == 7_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      elseif y == 8_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif y == 4_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 64_u32
+    elseif y == 5_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 128_u32
+    elseif y == 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 224_u32
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
 <span class="code-keyword">end</span>
 
 -- The guest computes one row from three <span class="code-literal">16</span>-bit rows on a wrapping board.
-<span class="code-keyword">local</span> <span class="code-keyword">function</span> next_row(above: uint32, row: uint32, below: uint32): uint32
+<span class="code-keyword">local</span> <span class="code-keyword">function</span> next_row(above: uint32, row: uint32, below: uint32, rule: uint32): uint32
     &lt;<span class="code-keyword">cexport</span>, <span class="code-keyword">codename</span> <span class="code-literal">'next_row'</span>&gt;
   -- Column totals slide across the row. Append column zero to wrap on the right.
   <span class="code-keyword">local</span> left = ((above &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>) + ((row &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>) + ((below &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>)
@@ -32,11 +111,105 @@ bendjs (survives) <span class="code-keyword">do</span>
     <span class="code-keyword">local</span> alive = row &amp; <span class="code-literal">1</span>
     above, row, below = above &gt;&gt; <span class="code-literal">1</span>, row &gt;&gt; <span class="code-literal">1</span>, below &gt;&gt; <span class="code-literal">1</span>
     <span class="code-keyword">local</span> right = (above &amp; <span class="code-literal">1</span>) + (row &amp; <span class="code-literal">1</span>) + (below &amp; <span class="code-literal">1</span>)
-    next_bits = next_bits | (survives(alive, left + middle + right - alive) &lt;&lt; x)
+    next_bits = next_bits | (decide(rule, alive, left + middle + right - alive) &lt;&lt; x)
     left, middle = middle, right
   <span class="code-keyword">end</span>
   <span class="code-keyword">return</span> next_bits
-<span class="code-keyword">end</span></code></pre></details><details><summary>Lowered Bend</summary><pre><code>import Base
+<span class="code-keyword">end</span></code></pre></details><details><summary>Native variant · the same rules through bend2 nelua</summary><pre><code>#syntax <span class="code-literal">'syntax.bend2'</span>
+bend2 nelua (survives, decide, seed_row) <span class="code-keyword">do</span>
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> survives(alive: uint32, neighbors: uint32): uint32
+    <span class="code-keyword">if</span> neighbors == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32
+    elseif neighbors == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> alive
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> highlife(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n == 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32 - alive
+    else
+      <span class="code-keyword">return</span> survives(alive, n)
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> seeds(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32 - alive
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> daynight(alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> n &gt;= 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32
+    elseif n == 4_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> alive
+    elseif n == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 1_u32
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> decide(rule: uint32, alive: uint32, n: uint32): uint32
+    <span class="code-keyword">if</span> rule == 1_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> highlife(alive, n)
+    elseif rule == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> seeds(alive, n)
+    elseif rule == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> daynight(alive, n)
+    else
+      <span class="code-keyword">return</span> survives(alive, n)
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+
+  -- Row masks are shared by the Imba starter and the full site.
+  <span class="code-keyword">local</span> <span class="code-keyword">function</span> seed_row(pattern: uint32, y: uint32): uint32
+    <span class="code-keyword">if</span> pattern == 1_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y == 7_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 448_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif pattern == 2_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y &lt; 6_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 0_u32
+      elseif y &lt; 8_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 96_u32
+      elseif y &lt; 10_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif pattern == 3_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">if</span> y == 7_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      elseif y == 8_u32 <span class="code-keyword">then</span>
+        <span class="code-keyword">return</span> 384_u32
+      else
+        <span class="code-keyword">return</span> 0_u32
+      <span class="code-keyword">end</span>
+    elseif y == 4_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 64_u32
+    elseif y == 5_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 128_u32
+    elseif y == 6_u32 <span class="code-keyword">then</span>
+      <span class="code-keyword">return</span> 224_u32
+    else
+      <span class="code-keyword">return</span> 0_u32
+    <span class="code-keyword">end</span>
+  <span class="code-keyword">end</span>
+<span class="code-keyword">end</span>
+assert(decide(<span class="code-literal">0</span>, <span class="code-literal">0</span>, <span class="code-literal">6</span>) == <span class="code-literal">0</span>)
+assert(decide(<span class="code-literal">1</span>, <span class="code-literal">0</span>, <span class="code-literal">6</span>) == <span class="code-literal">1</span>)
+assert(decide(<span class="code-literal">2</span>, <span class="code-literal">0</span>, <span class="code-literal">2</span>) == <span class="code-literal">1</span>)
+assert(decide(<span class="code-literal">3</span>, <span class="code-literal">1</span>, <span class="code-literal">4</span>) == <span class="code-literal">1</span>)
+assert(seed_row(<span class="code-literal">0</span>, <span class="code-literal">6</span>) == <span class="code-literal">224</span>)
+print(<span class="code-literal">'Four rules passed'</span>)</code></pre></details><a href="/nelua/examples/life/native.nelua" download="download">Download native.nelua</a><details><summary>2 · Bend generated from Nelua</summary><pre><code>import Base
 
 def nelua_lower_branch5(test: Bool, +nelua_lower_value2: U32, +nelua_lower_value3: U32) -&gt; U32:
   match test:
@@ -55,8 +228,169 @@ def nelua_lower_branch4(test: Bool, +nelua_lower_value2: U32, +nelua_lower_value
 def nelua_lower_function1(+nelua_lower_value2: U32, +nelua_lower_value3: U32) -&gt; U32:
   nelua_lower_branch4(U32.is_eq(nelua_lower_value3, U32.add(<span class="code-literal">0</span>, <span class="code-literal">3</span>)), nelua_lower_value2, nelua_lower_value3)
 
+def nelua_lower_branch9(test: Bool, +nelua_lower_value7: U32, +nelua_lower_value8: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.sub(U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>), nelua_lower_value7)
+    case False{}:
+      nelua_lower_function1(nelua_lower_value7, nelua_lower_value8)
+
+def nelua_lower_function6(+nelua_lower_value7: U32, +nelua_lower_value8: U32) -&gt; U32:
+  nelua_lower_branch9(U32.is_eq(nelua_lower_value8, U32.add(<span class="code-literal">0</span>, <span class="code-literal">6</span>)), nelua_lower_value7, nelua_lower_value8)
+
+def nelua_lower_branch13(test: Bool, +nelua_lower_value11: U32, +nelua_lower_value12: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.sub(U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>), nelua_lower_value11)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_function10(+nelua_lower_value11: U32, +nelua_lower_value12: U32) -&gt; U32:
+  nelua_lower_branch13(U32.is_eq(nelua_lower_value12, U32.add(<span class="code-literal">0</span>, <span class="code-literal">2</span>)), nelua_lower_value11, nelua_lower_value12)
+
+def nelua_lower_branch19(test: Bool, +nelua_lower_value15: U32, +nelua_lower_value16: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_branch18(test: Bool, +nelua_lower_value15: U32, +nelua_lower_value16: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_value15
+    case False{}:
+      nelua_lower_branch19(U32.is_eq(nelua_lower_value16, U32.add(<span class="code-literal">0</span>, <span class="code-literal">3</span>)), nelua_lower_value15, nelua_lower_value16)
+
+def nelua_lower_branch17(test: Bool, +nelua_lower_value15: U32, +nelua_lower_value16: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>)
+    case False{}:
+      nelua_lower_branch18(U32.is_eq(nelua_lower_value16, U32.add(<span class="code-literal">0</span>, <span class="code-literal">4</span>)), nelua_lower_value15, nelua_lower_value16)
+
+def nelua_lower_function14(+nelua_lower_value15: U32, +nelua_lower_value16: U32) -&gt; U32:
+  nelua_lower_branch17(U32.is_ge(nelua_lower_value16, U32.add(<span class="code-literal">0</span>, <span class="code-literal">6</span>)), nelua_lower_value15, nelua_lower_value16)
+
+def nelua_lower_branch26(test: Bool, +nelua_lower_value21: U32, +nelua_lower_value22: U32, +nelua_lower_value23: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_function14(nelua_lower_value22, nelua_lower_value23)
+    case False{}:
+      nelua_lower_function1(nelua_lower_value22, nelua_lower_value23)
+
+def nelua_lower_branch25(test: Bool, +nelua_lower_value21: U32, +nelua_lower_value22: U32, +nelua_lower_value23: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_function10(nelua_lower_value22, nelua_lower_value23)
+    case False{}:
+      nelua_lower_branch26(U32.is_eq(nelua_lower_value21, U32.add(<span class="code-literal">0</span>, <span class="code-literal">3</span>)), nelua_lower_value21, nelua_lower_value22, nelua_lower_value23)
+
+def nelua_lower_branch24(test: Bool, +nelua_lower_value21: U32, +nelua_lower_value22: U32, +nelua_lower_value23: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_function6(nelua_lower_value22, nelua_lower_value23)
+    case False{}:
+      nelua_lower_branch25(U32.is_eq(nelua_lower_value21, U32.add(<span class="code-literal">0</span>, <span class="code-literal">2</span>)), nelua_lower_value21, nelua_lower_value22, nelua_lower_value23)
+
+def nelua_lower_function20(+nelua_lower_value21: U32, +nelua_lower_value22: U32, +nelua_lower_value23: U32) -&gt; U32:
+  nelua_lower_branch24(U32.is_eq(nelua_lower_value21, U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>)), nelua_lower_value21, nelua_lower_value22, nelua_lower_value23)
+
+def nelua_lower_branch31(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">448</span>)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_branch35(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">384</span>)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_branch34(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">96</span>)
+    case False{}:
+      nelua_lower_branch35(U32.is_lt(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">10</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch33(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+    case False{}:
+      nelua_lower_branch34(U32.is_lt(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">8</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch38(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">384</span>)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_branch37(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">384</span>)
+    case False{}:
+      nelua_lower_branch38(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">8</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch41(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">224</span>)
+    case False{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">0</span>)
+
+def nelua_lower_branch40(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">128</span>)
+    case False{}:
+      nelua_lower_branch41(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">6</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch39(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      U32.add(<span class="code-literal">0</span>, <span class="code-literal">64</span>)
+    case False{}:
+      nelua_lower_branch40(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">5</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch36(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_branch37(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">7</span>)), nelua_lower_value28, nelua_lower_value29)
+    case False{}:
+      nelua_lower_branch39(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">4</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch32(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_branch33(U32.is_lt(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">6</span>)), nelua_lower_value28, nelua_lower_value29)
+    case False{}:
+      nelua_lower_branch36(U32.is_eq(nelua_lower_value28, U32.add(<span class="code-literal">0</span>, <span class="code-literal">3</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_branch30(test: Bool, +nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  match test:
+    case True{}:
+      nelua_lower_branch31(U32.is_eq(nelua_lower_value29, U32.add(<span class="code-literal">0</span>, <span class="code-literal">7</span>)), nelua_lower_value28, nelua_lower_value29)
+    case False{}:
+      nelua_lower_branch32(U32.is_eq(nelua_lower_value28, U32.add(<span class="code-literal">0</span>, <span class="code-literal">2</span>)), nelua_lower_value28, nelua_lower_value29)
+
+def nelua_lower_function27(+nelua_lower_value28: U32, +nelua_lower_value29: U32) -&gt; U32:
+  nelua_lower_branch30(U32.is_eq(nelua_lower_value28, U32.add(<span class="code-literal">0</span>, <span class="code-literal">1</span>)), nelua_lower_value28, nelua_lower_value29)
+
 def survives(x1: U32, x2: U32) -&gt; U32:
-  nelua_lower_function1(x1, x2)</code></pre></details><details><summary>JavaScript emitted by Bend</summary><pre><code><span class="code-keyword">function</span> word_to_u32(w) {
+  nelua_lower_function1(x1, x2)
+
+def decide(x1: U32, x2: U32, x3: U32) -&gt; U32:
+  nelua_lower_function20(x1, x2, x3)
+
+def seed_row(x1: U32, x2: U32) -&gt; U32:
+  nelua_lower_function27(x1, x2)</code></pre></details><details><summary>3 · JavaScript emitted by Bend</summary><pre><code><span class="code-keyword">function</span> word_to_u32(w) {
   let x = <span class="code-literal">0</span>;
   <span class="code-keyword">for</span> (let i = <span class="code-literal">0</span>; w.$ === "WCon"; i++) {
     x |= Number(w.head) &lt;&lt; i;
@@ -141,11 +475,12 @@ const f32_round = <span class="code-keyword">function</span> f32_round(s) {
 };
 
 const char_new = <span class="code-keyword">function</span> char_new(c) {
-  <span class="code-keyword">return</span> c &lt; <span class="code-literal">55296</span> || c &gt;= <span class="code-literal">57344</span> &amp;&amp; c &lt;= <span class="code-literal">1114111</span> ? String.fromCodePoint(c) : String.fromCharCode(<span class="code-literal">56320</span>, c &gt;&gt;&gt; <span class="code-literal">22</span>, c &gt;&gt;&gt; <span class="code-literal">11</span> &amp; <span class="code-literal">2047</span>, c &amp; <span class="code-literal">2047</span>);
+  <span class="code-keyword">return</span> c &lt; <span class="code-literal">55296</span> ? String.fromCharCode(c) : c &gt;= <span class="code-literal">57344</span> &amp;&amp; c &lt;= <span class="code-literal">1114111</span> ? String.fromCodePoint(c) : String.fromCharCode(<span class="code-literal">56320</span>, c &gt;&gt;&gt; <span class="code-literal">22</span>, c &gt;&gt;&gt; <span class="code-literal">11</span> &amp; <span class="code-literal">2047</span>, c &amp; <span class="code-literal">2047</span>);
 };
 
 <span class="code-keyword">function</span> char_len(s, at = <span class="code-literal">0</span>) {
-  <span class="code-keyword">return</span> s[at] === "\uDC00" ? <span class="code-literal">4</span> : s.codePointAt(at) &gt; 0xFFFF ? <span class="code-literal">2</span> : <span class="code-literal">1</span>;
+  const c = s.codePointAt(at);
+  <span class="code-keyword">return</span> c === 0xDC00 ? <span class="code-literal">4</span> : c &gt; 0xFFFF ? <span class="code-literal">2</span> : <span class="code-literal">1</span>;
 }
 
 <span class="code-keyword">function</span> char_code(s) {
@@ -188,9 +523,9 @@ const char_new = <span class="code-keyword">function</span> char_new(c) {
   <span class="code-keyword">return</span> a.concat(b);
 }
 
-<span class="code-keyword">function</span> array_rmw(a, i, f) {
-  const old = a[i %= a.length];
-  a[i] = f(old);
+<span class="code-keyword">function</span> array_swap(a, i, v) {
+  const old = a[i &amp;= a.length - <span class="code-literal">1</span>];
+  a[i] = v;
   <span class="code-keyword">return</span> tup_new(a, old);
 }
 
@@ -260,17 +595,254 @@ const io_file_append = new Set();
   <span class="code-keyword">return</span> $nelua_lower_branch4((_nelua_lower_value3_0 === _x_0), _nelua_lower_value2_0, _nelua_lower_value3_0);
 }
 
+<span class="code-keyword">function</span> $nelua_lower_branch9(_test_0, _nelua_lower_value7_0, _nelua_lower_value8_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> ((_x_0 - _nelua_lower_value7_0) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> $nelua_lower_function1(_nelua_lower_value7_0, _nelua_lower_value8_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_function6(_nelua_lower_value7_0, _nelua_lower_value8_0) {
+  const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">6</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  <span class="code-keyword">return</span> $nelua_lower_branch9((_nelua_lower_value8_0 === _x_0), _nelua_lower_value7_0, _nelua_lower_value8_0);
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch13(_test_0, _nelua_lower_value11_0, _nelua_lower_value12_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> ((_x_0 - _nelua_lower_value11_0) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_function10(_nelua_lower_value11_0, _nelua_lower_value12_0) {
+  const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">2</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  <span class="code-keyword">return</span> $nelua_lower_branch13((_nelua_lower_value12_0 === _x_0), _nelua_lower_value11_0, _nelua_lower_value12_0);
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch19(_test_0, _nelua_lower_value15_0, _nelua_lower_value16_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch18(_test_0, _nelua_lower_value15_0, _nelua_lower_value16_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> _nelua_lower_value15_0;
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">3</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch19((_nelua_lower_value16_0 === _x_0), _nelua_lower_value15_0, _nelua_lower_value16_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch17(_test_0, _nelua_lower_value15_0, _nelua_lower_value16_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">4</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch18((_nelua_lower_value16_0 === _x_0), _nelua_lower_value15_0, _nelua_lower_value16_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_function14(_nelua_lower_value15_0, _nelua_lower_value16_0) {
+  const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">6</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  <span class="code-keyword">return</span> $nelua_lower_branch17((_nelua_lower_value16_0 &gt;= _x_0), _nelua_lower_value15_0, _nelua_lower_value16_0);
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch26(_test_0, _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> $nelua_lower_function14(_nelua_lower_value22_0, _nelua_lower_value23_0);
+  } else {
+    <span class="code-keyword">return</span> $nelua_lower_function1(_nelua_lower_value22_0, _nelua_lower_value23_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch25(_test_0, _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> $nelua_lower_function10(_nelua_lower_value22_0, _nelua_lower_value23_0);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">3</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch26((_nelua_lower_value21_0 === _x_0), _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch24(_test_0, _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> $nelua_lower_function6(_nelua_lower_value22_0, _nelua_lower_value23_0);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">2</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch25((_nelua_lower_value21_0 === _x_0), _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_function20(_nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0) {
+  const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  <span class="code-keyword">return</span> $nelua_lower_branch24((_nelua_lower_value21_0 === _x_0), _nelua_lower_value21_0, _nelua_lower_value22_0, _nelua_lower_value23_0);
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch31(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">448</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch35(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">384</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch34(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">96</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">10</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch35((_nelua_lower_value29_0 &lt; _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch33(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">8</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch34((_nelua_lower_value29_0 &lt; _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch38(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">384</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch37(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">384</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">8</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch38((_nelua_lower_value29_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch41(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">224</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">0</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch40(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">128</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">6</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch41((_nelua_lower_value29_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch39(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    <span class="code-keyword">return</span> ((<span class="code-literal">0</span> + <span class="code-literal">64</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  } else {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">5</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch40((_nelua_lower_value29_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch36(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">7</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch37((_nelua_lower_value29_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  } else {
+    const _x_1 = ((<span class="code-literal">0</span> + <span class="code-literal">4</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch39((_nelua_lower_value29_0 === _x_1), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch32(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">6</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch33((_nelua_lower_value29_0 &lt; _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  } else {
+    const _x_1 = ((<span class="code-literal">0</span> + <span class="code-literal">3</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch36((_nelua_lower_value28_0 === _x_1), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_branch30(_test_0, _nelua_lower_value28_0, _nelua_lower_value29_0) {
+  <span class="code-keyword">if</span> (_test_0) {
+    const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">7</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch31((_nelua_lower_value29_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  } else {
+    const _x_1 = ((<span class="code-literal">0</span> + <span class="code-literal">2</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+    <span class="code-keyword">return</span> $nelua_lower_branch32((_nelua_lower_value28_0 === _x_1), _nelua_lower_value28_0, _nelua_lower_value29_0);
+  }
+}
+
+<span class="code-keyword">function</span> $nelua_lower_function27(_nelua_lower_value28_0, _nelua_lower_value29_0) {
+  const _x_0 = ((<span class="code-literal">0</span> + <span class="code-literal">1</span>) &gt;&gt;&gt; <span class="code-literal">0</span>);
+  <span class="code-keyword">return</span> $nelua_lower_branch30((_nelua_lower_value28_0 === _x_0), _nelua_lower_value28_0, _nelua_lower_value29_0);
+}
+
 <span class="code-keyword">function</span> $survives(_x1_0, _x2_0) {
   <span class="code-keyword">return</span> $nelua_lower_function1(_x1_0, _x2_0);
 }
+
+<span class="code-keyword">function</span> $decide(_x1_0, _x2_0, _x3_0) {
+  <span class="code-keyword">return</span> $nelua_lower_function20(_x1_0, _x2_0, _x3_0);
+}
+
+<span class="code-keyword">function</span> $seed_row(_x1_0, _x2_0) {
+  <span class="code-keyword">return</span> $nelua_lower_function27(_x1_0, _x2_0);
+}
 export default {
-  "nelua_lower_branch5": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch5(a0,a1,a2)), <span class="code-literal">3</span>),
-  "nelua_lower_branch4": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch4(a0,a1,a2)), <span class="code-literal">3</span>),
-  "nelua_lower_function1": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function1(a0,a1)), <span class="code-literal">2</span>),
-  "survives": run_lib((a0,a1) =&gt; run_loop($survives(a0,a1)), <span class="code-literal">2</span>),
+  "nelua_lower_branch5": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch5(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch4": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch4(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_function1": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function1(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "nelua_lower_branch9": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch9(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_function6": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function6(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "nelua_lower_branch13": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch13(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_function10": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function10(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "nelua_lower_branch19": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch19(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch18": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch18(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch17": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch17(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_function14": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function14(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "nelua_lower_branch26": run_lib((a0,a1,a2,a3) =&gt; run_loop($nelua_lower_branch26(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>,a3 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">4</span>),
+  "nelua_lower_branch25": run_lib((a0,a1,a2,a3) =&gt; run_loop($nelua_lower_branch25(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>,a3 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">4</span>),
+  "nelua_lower_branch24": run_lib((a0,a1,a2,a3) =&gt; run_loop($nelua_lower_branch24(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>,a3 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">4</span>),
+  "nelua_lower_function20": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_function20(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch31": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch31(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch35": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch35(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch34": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch34(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch33": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch33(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch38": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch38(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch37": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch37(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch41": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch41(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch40": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch40(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch39": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch39(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch36": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch36(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch32": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch32(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_branch30": run_lib((a0,a1,a2) =&gt; run_loop($nelua_lower_branch30(a0,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "nelua_lower_function27": run_lib((a0,a1) =&gt; run_loop($nelua_lower_function27(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "survives": run_lib((a0,a1) =&gt; run_loop($survives(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
+  "decide": run_lib((a0,a1,a2) =&gt; run_loop($decide(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>,a2 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">3</span>),
+  "seed_row": run_lib((a0,a1) =&gt; run_loop($seed_row(a0 &gt;&gt;&gt; <span class="code-literal">0</span>,a1 &gt;&gt;&gt; <span class="code-literal">0</span>)), <span class="code-literal">2</span>),
 };</code></pre></details><details><summary>C emitted by Nelua for the WebAssembly guest</summary><pre><code>/* Generated by Nelua <span class="code-literal">0</span>.<span class="code-literal">2</span>.<span class="code-literal">0</span>-dev */
 /* Compile command: zig cc -x c "life.c" -x none -Wno-unused-command-line-argument -fwrapv -fno-strict-aliasing -g -target wasm32-freestanding -o "life" */
-/* Compile hash: 3Pcf24STNvnQ9D3YUWgNpzKsabay */
+/* Compile hash: 3AsQpyAPSa1vLsicfy72A2BEDMyZ */
 /* ------------------------------ DIRECTIVES -------------------------------- */
 /* Disable some warnings that the generated code can trigger. */
 #<span class="code-keyword">if</span> defined(__clang__) &amp;&amp; __clang_major__ &gt;= <span class="code-literal">3</span>
@@ -364,8 +936,8 @@ export default {
   #define NELUA_INLINE
 #endif
 /* ------------------------------ DECLARATIONS ------------------------------ */
-NELUA_CIMPORT uint32_t survives(uint32_t x1, uint32_t x2);
-NELUA_CEXPORT uint32_t next_row(uint32_t above, uint32_t row, uint32_t below);
+NELUA_CIMPORT uint32_t decide(uint32_t x1, uint32_t x2, uint32_t x3);
+NELUA_CEXPORT uint32_t next_row(uint32_t above, uint32_t row, uint32_t below, uint32_t rule);
 static NELUA_INLINE uint32_t nelua_shl_nluint32(uint32_t a, int32_t b);
 /* ------------------------------ DEFINITIONS ------------------------------- */
 uint32_t nelua_shl_nluint32(uint32_t a, int32_t b) {
@@ -377,7 +949,7 @@ uint32_t nelua_shl_nluint32(uint32_t a, int32_t b) {
     <span class="code-keyword">return</span> <span class="code-literal">0</span>;
   }
 }
-uint32_t next_row(uint32_t above, uint32_t row, uint32_t below) {
+uint32_t next_row(uint32_t above, uint32_t row, uint32_t below, uint32_t rule) {
   uint32_t left = ((((above &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>) + ((row &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>)) + ((below &gt;&gt; <span class="code-literal">15</span>) &amp; <span class="code-literal">1</span>));
   uint32_t middle = (((above &amp; <span class="code-literal">1</span>) + (row &amp; <span class="code-literal">1</span>)) + (below &amp; <span class="code-literal">1</span>));
   above = ((above &amp; 0xffff) | ((above &amp; <span class="code-literal">1</span>) &lt;&lt; <span class="code-literal">16</span>));
@@ -393,14 +965,91 @@ uint32_t next_row(uint32_t above, uint32_t row, uint32_t below) {
     row = _asgntmp_2;
     below = _asgntmp_3;
     uint32_t right = (((above &amp; <span class="code-literal">1</span>) + (row &amp; <span class="code-literal">1</span>)) + (below &amp; <span class="code-literal">1</span>));
-    next_bits = (next_bits | nelua_shl_nluint32(survives(alive, (((left + middle) + right) - alive)), x));
+    next_bits = (next_bits | nelua_shl_nluint32(decide(rule, alive, (((left + middle) + right) - alive)), x));
     uint32_t _asgntmp_4 = middle;
     uint32_t _asgntmp_5 = right;
     left = _asgntmp_4;
     middle = _asgntmp_5;
   }
   <span class="code-keyword">return</span> next_bits;
-}</code></pre></details><details><summary>Imba interface</summary><pre><code>const board = document.querySelector(<span class="code-literal">'#life-board'</span>)
+}</code></pre></details><details><summary>WebGPU compute shader</summary><pre><code>// One invocation per cell. Bend supplies the lookup table <span class="code-keyword">for</span> the selected rule.
+@group(<span class="code-literal">0</span>) @binding(<span class="code-literal">0</span>) var&lt;storage, read&gt; inputData: array&lt;u32&gt;;
+@group(<span class="code-literal">0</span>) @binding(<span class="code-literal">1</span>) var&lt;storage, read_write&gt; outputCells: array&lt;u32&gt;;
+
+@group(<span class="code-literal">0</span>) @binding(<span class="code-literal">2</span>) var&lt;storage, read&gt; decisions: array&lt;u32&gt;;
+
+fn cell(x: u32, y: u32) -&gt; u32 {
+  <span class="code-keyword">return</span> inputData[(y &amp; 15u) * 16u + (x &amp; 15u)];
+}
+
+@compute @workgroup_size(<span class="code-literal">8</span>, <span class="code-literal">8</span>)
+fn tick(@builtin(global_invocation_id) id: vec3&lt;u32&gt;) {
+  let alive = cell(id.x, id.y);
+  var total = 0u;
+  <span class="code-keyword">for</span> (var dy = 15u; dy &lt;= 17u; dy++) {
+    <span class="code-keyword">for</span> (var dx = 15u; dx &lt;= 17u; dx++) {
+      total += cell(id.x + dx, id.y + dy);
+    }
+  }
+  let neighbors = total - alive;
+  outputCells[id.y * 16u + id.x] = decisions[9u * alive + neighbors];
+}</code></pre></details><details><summary>Imba WebGPU adapter</summary><pre><code># Reuse the device, pipeline and ping-pong buffers across runs.
+export def openGPU
+	const adapter = await navigator.gpu.requestAdapter!
+	throw new Error(<span class="code-literal">'No WebGPU adapter available'</span>) unless adapter
+	const response = await fetch(<span class="code-literal">'life.wgsl'</span>)
+	throw new Error("Shader request failed ({response.status})") unless response.ok
+	const source = await response.text!
+	const device = await adapter.requestDevice!
+	try
+		const shader = device.createShaderModule({code: source})
+		const pipeline = await device.createComputePipelineAsync({
+			layout: <span class="code-literal">'auto'</span>
+			compute: {module: shader, entryPoint: <span class="code-literal">'tick'</span>}
+		})
+		const size = <span class="code-literal">256</span> * <span class="code-literal">4</span>
+		const storage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+		const table = device.createBuffer({size: <span class="code-literal">18</span> * <span class="code-literal">4</span>, usage: storage})
+		const buffers = [<span class="code-literal">0</span>, <span class="code-literal">1</span>].map(<span class="code-keyword">do</span>(i) device.createBuffer({size: size, usage: storage | GPUBufferUsage.COPY_SRC}))
+		const groups = [<span class="code-literal">0</span>, <span class="code-literal">1</span>].map(<span class="code-keyword">do</span>(i) device.createBindGroup({
+			layout: pipeline.getBindGroupLayout(<span class="code-literal">0</span>)
+			entries: [
+				{binding: <span class="code-literal">0</span>, resource: {buffer: buffers[i]}}
+				{binding: <span class="code-literal">1</span>, resource: {buffer: buffers[<span class="code-literal">1</span> - i]}}
+				{binding: <span class="code-literal">2</span>, resource: {buffer: table}}
+			]
+		}))
+		def run rows, decisions, steps
+			const cells = new Uint32Array(<span class="code-literal">256</span>)
+			<span class="code-keyword">for</span> i <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">256</span>]
+				cells[i] = (rows[i &gt;&gt; <span class="code-literal">4</span>] &gt;&gt; (i &amp; <span class="code-literal">15</span>)) &amp; <span class="code-literal">1</span>
+			device.queue.writeBuffer(buffers[<span class="code-literal">0</span>], <span class="code-literal">0</span>, cells)
+			device.queue.writeBuffer(table, <span class="code-literal">0</span>, decisions)
+			const staging = device.createBuffer({size: steps * size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ})
+			try
+				device.pushErrorScope(<span class="code-literal">'validation'</span>)
+				const encoder = device.createCommandEncoder!
+				<span class="code-keyword">for</span> index <span class="code-keyword">in</span> [<span class="code-literal">0</span>...steps]
+					const pass = encoder.beginComputePass!
+					pass.setPipeline(pipeline)
+					pass.setBindGroup(<span class="code-literal">0</span>, groups[index % <span class="code-literal">2</span>])
+					pass.dispatchWorkgroups(<span class="code-literal">2</span>, <span class="code-literal">2</span>)
+					pass.<span class="code-keyword">end</span>!
+					encoder.copyBufferToBuffer(buffers[<span class="code-literal">1</span> - index % <span class="code-literal">2</span>], <span class="code-literal">0</span>, staging, index * size, size)
+				device.queue.submit([encoder.finish!])
+				const problem = await device.popErrorScope!
+				throw new Error(problem.message) <span class="code-keyword">if</span> problem
+				await staging.mapAsync(GPUMapMode.READ)
+				const result = new Uint32Array(staging.getMappedRange!).slice!
+				staging.unmap!
+				<span class="code-keyword">return</span> result
+			finally
+				staging.destroy!
+		<span class="code-keyword">return</span> {run, device}
+	catch error
+		device.destroy!
+		throw error</code></pre></details><details><summary>Imba interface</summary><pre><code>import { openGPU } from <span class="code-literal">'./webgpu.imba'</span>
+const board = document.querySelector(<span class="code-literal">'#life-board'</span>)
 const step = document.querySelector(<span class="code-literal">'#life-step'</span>)
 const play = document.querySelector(<span class="code-literal">'#life-play'</span>)
 const pattern = document.querySelector(<span class="code-literal">'#life-pattern'</span>)
@@ -429,32 +1078,16 @@ def pause
 	<span class="code-keyword">if</span> timer != null
 		clearInterval(timer)
 	timer = null
-	play.textContent = <span class="code-literal">'Play'</span>
+	play.textContent = <span class="code-literal">'Play · Wasm'</span>
 	status.textContent = <span class="code-literal">'Paused'</span>
 
 def restart
 	pause!
+	<span class="code-keyword">if</span> navigator.gpu
+		document.querySelector(<span class="code-literal">'#life-verdict'</span>).textContent = <span class="code-literal">'Ready to check this board.'</span>
 	rows.set(initial)
 	generation = <span class="code-literal">0</span>
 	draw!
-
-def seed
-	initial.fill(<span class="code-literal">0</span>)
-	reroll.hidden = pattern.value != <span class="code-literal">'random'</span>
-	<span class="code-keyword">if</span> pattern.value == <span class="code-literal">'random'</span>
-		crypto.getRandomValues(initial)
-	elif pattern.value == <span class="code-literal">'blinker'</span>
-		initial[<span class="code-literal">7</span>] = <span class="code-literal">7</span> &lt;&lt; <span class="code-literal">6</span>
-	elif pattern.value == <span class="code-literal">'beacon'</span>
-		initial[<span class="code-literal">6</span>] = initial[<span class="code-literal">7</span>] = <span class="code-literal">3</span> &lt;&lt; <span class="code-literal">5</span>
-		initial[<span class="code-literal">8</span>] = initial[<span class="code-literal">9</span>] = <span class="code-literal">3</span> &lt;&lt; <span class="code-literal">7</span>
-	elif pattern.value == <span class="code-literal">'block'</span>
-		initial[<span class="code-literal">7</span>] = initial[<span class="code-literal">8</span>] = <span class="code-literal">3</span> &lt;&lt; <span class="code-literal">7</span>
-	else
-		initial[<span class="code-literal">4</span>] = <span class="code-literal">1</span> &lt;&lt; <span class="code-literal">6</span>
-		initial[<span class="code-literal">5</span>] = <span class="code-literal">1</span> &lt;&lt; <span class="code-literal">7</span>
-		initial[<span class="code-literal">6</span>] = <span class="code-literal">7</span> &lt;&lt; <span class="code-literal">5</span>
-	restart!
 
 def load
 	try
@@ -462,15 +1095,114 @@ def load
 		const rules = await import(ruleURL)
 		const response = await fetch(<span class="code-literal">'life.wasm'</span>)
 		throw new Error("HTTP {response.status}") unless response.ok
-		const survives = <span class="code-keyword">do</span>(alive, neighbors) rules.default.survives(alive &gt;&gt;&gt; <span class="code-literal">0</span>, neighbors &gt;&gt;&gt; <span class="code-literal">0</span>)
-		const wasm = await WebAssembly.instantiate(await response.arrayBuffer!, {env: {survives: survives}})
-		def advance
+		const rule = document.querySelector(<span class="code-literal">'#life-rule'</span>)
+		const count = document.querySelector(<span class="code-literal">'#life-neighbors'</span>)
+		const alive = document.querySelector(<span class="code-literal">'#life-alive'</span>)
+		const answer = document.querySelector(<span class="code-literal">'#life-answer'</span>)
+		const chart = document.querySelector(<span class="code-literal">'#life-table'</span>)
+		const batch = document.querySelector(<span class="code-literal">'#life-batch'</span>)
+		const compare = document.querySelector(<span class="code-literal">'#life-compare'</span>)
+		const verdict = document.querySelector(<span class="code-literal">'#life-verdict'</span>)
+		const decide = <span class="code-keyword">do</span>(id, a, n) rules.default.decide(id &gt;&gt;&gt; <span class="code-literal">0</span>, a &gt;&gt;&gt; <span class="code-literal">0</span>, n &gt;&gt;&gt; <span class="code-literal">0</span>)
+		const wasm = await WebAssembly.instantiate(await response.arrayBuffer!, {env: {decide}})
+		const decisions = new Uint32Array(<span class="code-literal">18</span>)
+		let gpu = null
+
+		def inspect
+			const a = Number(alive.value)
+			const n = Number(count.value)
+			const value = decide(Number(rule.value), a, n)
+			answer.textContent = "decide({rule.value}, {a}, {n}) → {value} · " + (value ? <span class="code-literal">'Alive'</span> : <span class="code-literal">'Empty'</span>)
+			<span class="code-keyword">for</span> cell, index <span class="code-keyword">in</span> Array.from(chart.querySelectorAll(<span class="code-literal">'button'</span>))
+				cell.setAttribute(<span class="code-literal">'aria-pressed'</span>, String(index == <span class="code-literal">9</span> * a + n))
+
+		# Every answer, including the ones sent to the GPU, comes from Bend JS.
+		def selectRule
+			chart.replaceChildren!
+			<span class="code-keyword">for</span> a <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">2</span>]
+				const label = document.createElement(<span class="code-literal">'strong'</span>)
+				label.textContent = a ? <span class="code-literal">'Alive'</span> : <span class="code-literal">'Empty'</span>
+				chart.append(label)
+				<span class="code-keyword">for</span> n <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">9</span>]
+					const index = <span class="code-literal">9</span> * a + n
+					decisions[index] = decide(Number(rule.value), a, n)
+					const cell = document.createElement(<span class="code-literal">'button'</span>)
+					cell.type = <span class="code-literal">'button'</span>
+					cell.textContent = String(n)
+					cell.dataset.output = String(decisions[index])
+					const result = decisions[index] ? <span class="code-literal">'alive'</span> : <span class="code-literal">'empty'</span>
+					cell.setAttribute(<span class="code-literal">'aria-label'</span>, "{label.textContent}, {n} neighbors becomes {result}")
+					cell.title = result
+					cell.dataset.index = String(index)
+					chart.append(cell)
+			inspect!
+			restart!
+
+		chart.addEventListener(<span class="code-literal">'click'</span>) <span class="code-keyword">do</span>(event)
+			<span class="code-keyword">return</span> unless event.target.tagName == <span class="code-literal">'BUTTON'</span>
+			const index = Number(event.target.dataset.index)
+			count.value = String(index % <span class="code-literal">9</span>)
+			alive.value = String(Math.floor(index / <span class="code-literal">9</span>))
+			inspect!
+		<span class="code-keyword">for</span> control <span class="code-keyword">in</span> [alive, count]
+			control.disabled = false
+			control.addEventListener(<span class="code-literal">'change'</span>, inspect)
+		rule.disabled = false
+		rule.addEventListener(<span class="code-literal">'change'</span>, selectRule)
+
+		def nextRows input
 			const next = new Uint16Array(<span class="code-literal">16</span>)
 			<span class="code-keyword">for</span> y <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">16</span>]
-				next[y] = wasm.instance.exports.next_row(rows[(y + <span class="code-literal">15</span>) % <span class="code-literal">16</span>], rows[y], rows[(y + <span class="code-literal">1</span>) % <span class="code-literal">16</span>])
-			rows = next
+				next[y] = wasm.instance.exports.next_row(input[(y + <span class="code-literal">15</span>) % <span class="code-literal">16</span>], input[y], input[(y + <span class="code-literal">1</span>) % <span class="code-literal">16</span>], Number(rule.value))
+			<span class="code-keyword">return</span> next
+
+		def advance
+			rows = nextRows(rows)
 			generation += <span class="code-literal">1</span>
 			draw!
+
+		<span class="code-keyword">if</span> navigator.gpu
+			compare.disabled = false
+			batch.disabled = false
+			verdict.textContent = <span class="code-literal">'Ready to check this board.'</span>
+			compare.addEventListener(<span class="code-literal">'click'</span>) <span class="code-keyword">do</span>
+				pause!
+				const steps = Number(batch.value)
+				const controls = [batch, compare, play, step, reset, rule, pattern, reroll]
+				<span class="code-keyword">for</span> control <span class="code-keyword">in</span> controls
+					control.disabled = true
+				verdict.textContent = "Computing {steps} generations…"
+				try
+					unless gpu
+						gpu = await openGPU!
+					const history = await gpu.run(rows, decisions, steps)
+					let expected = rows
+					let errors = <span class="code-literal">0</span>
+					const finalRows = new Uint16Array(<span class="code-literal">16</span>)
+					<span class="code-keyword">for</span> tick <span class="code-keyword">in</span> [<span class="code-literal">0</span>...steps]
+						expected = nextRows(expected)
+						<span class="code-keyword">for</span> i <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">256</span>]
+							const value = history[<span class="code-literal">256</span> * tick + i]
+							const bit = (expected[i &gt;&gt; <span class="code-literal">4</span>] &gt;&gt; (i &amp; <span class="code-literal">15</span>)) &amp; <span class="code-literal">1</span>
+							errors += <span class="code-literal">1</span> <span class="code-keyword">if</span> value != bit
+							<span class="code-keyword">if</span> tick == steps - <span class="code-literal">1</span>
+								finalRows[i &gt;&gt; <span class="code-literal">4</span>] |= value &lt;&lt; (i &amp; <span class="code-literal">15</span>)
+					<span class="code-keyword">if</span> errors
+						verdict.textContent = "{errors} differences. Board unchanged."
+					else
+						rows = finalRows
+						generation += steps
+						draw!
+						verdict.textContent = "WebGPU → {steps} steps · All {history.length} cell updates matched Wasm."
+				catch error
+					gpu.device.destroy! <span class="code-keyword">if</span> gpu
+					gpu = null
+					verdict.textContent = "WebGPU unavailable. {error.message}. Wasm playback still works."
+				finally
+					<span class="code-keyword">for</span> control <span class="code-keyword">in</span> controls
+						control.disabled = false
+		else
+			verdict.textContent = <span class="code-literal">'WebGPU unavailable here. Try a supported browser on HTTPS or localhost. Wasm playback still works.'</span>
 		def start
 			clearInterval(timer)
 			timer = setInterval(advance, Number(speed.value))
@@ -489,6 +1221,14 @@ def load
 				pause!
 		document.addEventListener(<span class="code-literal">'visibilitychange'</span>) <span class="code-keyword">do</span>
 			pause! <span class="code-keyword">if</span> document.hidden
+		def seed
+			reroll.hidden = pattern.value != <span class="code-literal">'random'</span>
+			<span class="code-keyword">if</span> pattern.value == <span class="code-literal">'random'</span>
+				crypto.getRandomValues(initial)
+			else
+				<span class="code-keyword">for</span> y <span class="code-keyword">in</span> [<span class="code-literal">0</span>...<span class="code-literal">16</span>]
+					initial[y] = rules.default.seed_row(pattern.selectedIndex, y)
+			restart!
 		pattern.addEventListener(<span class="code-literal">'change'</span>, seed)
 		play.disabled = false
 		pattern.disabled = false
@@ -496,8 +1236,9 @@ def load
 		reset.addEventListener(<span class="code-literal">'click'</span>, restart)
 		reset.disabled = false
 		step.disabled = false
+		selectRule!
 		seed!
 	catch error
 		status.textContent = "Could not load the simulation: {error.message}"
 
-load!</code></pre></details><p><a href="/nelua/examples/life/starter.tar.gz">Download the project and build instructions</a></p></section></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>
+load!</code></pre></details><p><a href="/nelua/examples/life/demo.tar.gz">Download the runnable demo</a> · <a href="/nelua/examples/life/starter.tar.gz">Get the source and build instructions</a></p><p>Extract the demo, then serve it from the extraction directory with Python 3.</p><pre><code>python3 -m http.server 8000 --bind 127.0.0.1 --directory browser-life</code></pre><p>Open http://127.0.0.1:8000/ in your browser.</p></section></div></main><footer><p class="creator-credit">With love and admiration for <a href="https://github.com/edubart">Eduardo Bart</a>, the creator of Nelua. Thank you for giving us a language that makes writing systems code such a joy.</p><a class="footer-home" href="/nelua/">Nelua</a><div class="footer-links"><a href="https://github.com/Spaceghost/nelua-site">Site source</a><a href="https://johnneylee.com/">Johnneylee Rollins</a></div></footer></div></body></html>

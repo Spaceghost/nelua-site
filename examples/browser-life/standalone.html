@@ -2,7 +2,9 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browser Life</title>
 <h1>Conway’s Game of Life</h1>
-<p>Press Play to follow the glider.</p>
+<p>Play a pattern with Wasm or jump ahead with WebGPU.</p>
+<label for="life-rule">Rule</label>
+<select id="life-rule" disabled><option value="0">Conway</option><option value="1">HighLife</option><option value="2">Seeds</option><option value="3">Day &amp; Night</option></select>
 <canvas style="max-width:100%;height:auto;display:block" id="life-board" width="320" height="320" aria-label="Game of Life board">A 16 by 16 Game of Life board.</canvas>
 <p class="life-readout">
 <span id="life-status" role="status">Loading…</span>
@@ -21,7 +23,7 @@
 <option value="glider">Glider (default)</option>
 <option value="blinker">Blinker</option>
 <option value="beacon">Beacon</option>
-<option value="block">Block · still life</option>
+<option value="block">Block</option>
 <option value="random">Random</option>
 </select>
 </div>
@@ -36,6 +38,19 @@
 </div>
 <button id="life-reroll" class="button button-ghost" type="button" hidden="">New random seed</button>
 </div>
+<h2>Imba → Bend JavaScript</h2>
+<p>Pick a neighbor count in either row to see the result.</p>
+<div id="life-table"></div>
+<label for="life-alive">Cell now</label>
+<select id="life-alive" disabled><option value="1">Alive</option><option value="0">Empty</option></select>
+<label for="life-neighbors">Live neighbors</label>
+<select id="life-neighbors" disabled><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<output id="life-answer" for="life-alive life-neighbors"></output>
+<h2>Jump ahead</h2>
+<label for="life-batch">Generations</label>
+<select id="life-batch" disabled><option>1</option><option selected>16</option><option>64</option><option>256</option></select>
+<button id="life-compare" type="button" disabled>Run on WebGPU</button>
+<p id="life-verdict" role="status"></p>
 <noscript>Enable JavaScript to play the simulation.</noscript>
 <script src="board.js" defer></script>
 </html>

@@ -31,3 +31,81 @@
 .life-settings select {	max-width: 100%;
 	padding: .35rem;
 	font: inherit;}
+
+.life-rule {	padding: clamp(16px, 3vw, 28px);
+	border-radius: 20px;
+	background: #edf4ff;
+	color: #142d53;
+	margin-bottom: 2rem;}
+
+.life-rule h2 {	margin-top: .5rem;}
+
+#life-answer {	display: block;
+	margin-top: 1rem;
+	padding: .9rem 1rem;
+	background: #172339;
+	color: #a5e2cc;
+	border-radius: .6rem;
+	font: 600 1rem monospace;
+	overflow-wrap: anywhere;}
+
+.life-check {	border-top: 1px solid #ccd8eb;
+	margin-top: 2rem;}
+
+#life-verdict {	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;}
+
+.life-pick {	display: grid;
+	gap: .4rem;
+	margin-bottom: 1rem;
+	font-weight: 600;
+	max-width: 24rem;}
+
+.life-pick select {	font: inherit;
+	min-width: 0;
+	border: 1px solid #9fb5d6;
+	padding: .65rem;
+	border-radius: .6rem;
+	background: hsla(0.00,0.00%,100.00%,100%);
+	color: #17365f;}
+
+#life-table {	display: grid;
+	grid-template-columns: 3.5rem repeat(9, minmax(0, 1fr));
+	align-items: center;
+	gap: clamp(2px, .4vw, 6px);
+	margin: 1.25rem 0;
+	font-size: .9rem;}
+
+#life-table button {	background: hsla(0.00,0.00%,100.00%,100%);
+	color: #213c60;
+	border-radius: .4rem;
+	border: 1px solid #adbed9;
+	font: inherit;
+	padding: .55rem 0;
+	cursor: pointer;}
+
+#life-table button[data-output="1"] {	background: #08634f;
+	border-color: #08634f;
+	color: hsla(0.00,0.00%,100.00%,100%);
+	font-weight: bold;}
+
+#life-table button[aria-pressed="true"] {	outline: 2px solid #244bea;
+	outline-offset: 1px;}
+
+#life-table button:focus-visible {	outline: 3px solid #893f09;
+	outline-offset: 1px;}
+
+@media (max-width:30rem){
+	#life-table {
+		grid-template-columns: repeat(9, minmax(0, 1fr));
+	}
+}
+
+@media (max-width:30rem){
+	#life-table strong {
+		grid-column: 1 / -1;
+		margin-top: .4rem;
+	}
+}
+
+.life-check {	padding-top: 1rem;}

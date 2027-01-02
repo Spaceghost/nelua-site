@@ -1,7 +1,7 @@
 import { intro, results, choices, snippet } from '../project-guide.imba'
 import { readFileSync } from 'node:fs'
 export const title = "Nelua compiler fork · spacegho.st/nelua"
-export const description = "Spaceghost/nelua: upstream Nelua plus variants, optionals, an exhaustive match statement, owned records with move, closures, structured compile-time evaluation, opt-in native Lua-style table libraries, const pointers, a compiler-enforced freestanding pragma, cross-compilation with --target and nelua-bindgen."
+export const description = "Spaceghost/nelua: upstream Nelua plus variants, optionals, an exhaustive match statement, owned records with move, closures, structured compile-time evaluation, opt-in native Lua-style table libraries, const pointers, a compiler-enforced freestanding pragma, Bend2 embedding and CUDA dispatch, cross-compilation with --target and nelua-bindgen."
 
 const frontendTimings = [
 	["Check syntax · extension tour", "32.50", "32.30", "1.006×"]
@@ -32,7 +32,7 @@ export def body
 			kicker: 'Core · Nelua compiler'
 			title: 'Write Nelua.'
 			accent: 'Generate C.'
-			summary: 'Write typed code with Lua syntax and compile it to C. This fork adds optionals, pattern matching and checks for programs that run without a standard library.'
+			summary: 'Write typed code with Lua syntax and compile it to C. This fork adds optionals, pattern matching, Bend2 integration and checks for programs that run without a standard library.'
 			primary: ['#install','Install Nelua']
 			secondary: ['/nelua/studio/','Try in Studio','screen']
 		})
@@ -51,6 +51,37 @@ export def body
 			['#freestanding','Build without a runtime','Have the compiler flag heap dependencies before you boot a kernel or firmware image.']
 		])
 		<div className="page-details">
+			<h2 className="section" id="bend2"> 'Call Bend from Nelua'
+			<p className="lead">
+				'Keep your application in Nelua. Give a Bend function a typed signature, or write a sum in Nelua and let the compiler turn it into a parallel reduction.'
+			<div className="grid">
+				<article className="card card-core">
+					<h3> 'Nelua → Bend'
+					<p> 'Call a function by name. Pass a number by value or copy text, bytes or a vector across the boundary.'
+					<a href="/nelua/compiler/syntax-extensions/#call-bend-from-nelua"> 'Start with a CPU call →'
+				<article className="card card-core">
+					<h3> 'Bend → Nelua'
+					<p> 'Let Bend ask your application for a value. A short C adapter connects a Bend IO effect to an exported Nelua function.'
+					<a href="/nelua/compiler/syntax-extensions/#call-nelua-from-bend"> 'Follow the round trip →'
+				<article className="card card-core">
+					<h3> 'Bend → CUDA'
+					<p> 'Mark a call for an NVIDIA GPU, or use an input threshold to keep small jobs on the CPU.'
+					<a href="/nelua/compiler/syntax-extensions/#cuda-execution"> 'See the CUDA kernel →'
+			<p className="lead">
+				<a href="/nelua/examples/life/"> 'Try Bend in the browser →'
+				' Call a Bend rule from Imba and compare the same board in Nelua WebAssembly and WebGPU.'
+			<h3> 'One sum, two execution paths'
+			<p>
+				'This loop adds the squares of the integers from zero up to, but excluding, the input. For 10 the result is 285. The '
+				<code> 'gpu_at(1, 4096)'
+				' annotation makes CUDA eligible when the first argument reaches 4,096. The cutoff is illustrative.'
+			snippet('Nelua · automatic dispatch', "#syntax 'syntax.bend2'\n\nbend2 nelua (sum_squares gpu_at(1, 4096)) do\n  local function sum_squares(n: uint32): uint32\n    local total: uint32 = 0\n    for i: uint32 = 0, < n do\n      total = total + (i * i)\n    end\n    return total\n  end\nend\n\nassert(sum_squares(10) == 285)\nprint(sum_squares(4096))")
+			<p className="small muted">
+				'Use the fork’s C backend on Linux with the Bend version required by your checkout (2.0.40 at 3c6ac095). For GPU dispatch, build with Clang 19 or newer and CUDA 12 or 13 headers. Automatic mode falls back to CPU when CUDA is unavailable. The sum wraps at 32 bits.'
+			<p className="meta">
+				<a href="/nelua/compiler/syntax-extensions/#write-nelua-and-run-it-through-bend2"> 'Supported Nelua syntax'
+				<a href="/nelua/compiler/syntax-extensions/#automatic-cpu-and-gpu-dispatch"> 'Force CPU or GPU'
+				<a href="https://github.com/Spaceghost/nelua/tree/master/examples/bend2"> 'Example programs'
 			<h2 className="section" id="compiler-fork"> 'How the fork tracks upstream'
 			<p className="blurb">
 				<a html:href="https://github.com/Spaceghost/nelua"> "Spaceghost/nelua"

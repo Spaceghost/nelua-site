@@ -412,6 +412,45 @@ fold left at their level, including added operators at <code>concat</code>. Nati
 retains its own right-recursive operand rule. Use parentheses to make mixed
 operator intent clear; the API does not create arbitrary new precedence levels.</p>
 <h2 class="section" id="embed-bend2">Embed Bend2</h2>
+<p>Keep your application in Nelua and choose a function to run through Bend.
+Start with a CPU call. Once the result agrees with your native code, you can
+try CUDA on a parallel workload.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Use</th>
+<th>Where the work runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Call Bend from Nelua</td>
+<td><a href="#call-bend-from-nelua">Typed exports</a></td>
+<td>CPU</td>
+</tr>
+<tr>
+<td>Let Bend call my Nelua code</td>
+<td><a href="#call-nelua-from-bend">An IO effect and a C adapter</a></td>
+<td>Host CPU</td>
+</tr>
+<tr>
+<td>Write a reduction in Nelua</td>
+<td><a href="#write-nelua-and-run-it-through-bend2"><code>bend2 nelua</code></a></td>
+<td>CPU or CUDA</td>
+</tr>
+<tr>
+<td>Route handwritten Bend by input size</td>
+<td><a href="#automatic-cpu-and-gpu-dispatch"><code>bend2 auto</code></a></td>
+<td>CPU or CUDA</td>
+</tr>
+<tr>
+<td>Require CUDA for a marked call</td>
+<td><a href="#cuda-execution"><code>bend2 gpu</code></a></td>
+<td>NVIDIA GPU</td>
+</tr>
+</tbody></table>
+</div>
+<h3 class="section" id="call-bend-from-nelua">Call Bend from Nelua</h3>
 <p>Load <code>syntax.bend2</code> to write Bend2 definitions inline and call them as typed
 Nelua functions. This module is enabled separately from <code>syntax.all</code>.</p>
 <pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
@@ -426,8 +465,10 @@ def twice(x: U32) -&gt; U32:
 local value: uint32 = 21
 assert(twice(value) == 42)
 </code></pre>
-<p>On Linux, install Clang and Bend <strong>2.0.40</strong>, then run the example from the
-compiler checkout:</p>
+<p>On Linux, install Clang and the Bend version supported by your checkout.
+The native module in revision <code>3c6ac095</code> requires <strong>2.0.40</strong>. The browser
+example below uses <strong>2.0.41</strong> to emit JavaScript independently of that native
+version check. Run the example from the compiler checkout.</p>
 <pre><code class="language-sh">./nelua --cc clang --release examples/bend2/scalars.nelua
 </code></pre>
 <p>Use <code>NELUA_BEND</code> to select the Bend executable when it is outside your
@@ -500,6 +541,53 @@ that module&#39;s directory. Relative foreign effects such as
 resolve through Bend. Run the combined example on Linux:</p>
 <pre><code class="language-sh">./nelua --cc clang examples/bend2/interop.nelua
 </code></pre>
+<h3 class="section" id="call-nelua-from-bend">Call Nelua from Bend</h3>
+<p>Suppose a Bend computation needs a value owned by your application.
+Export a Nelua function with a stable C name, then register an IO effect
+that calls it. These two files show the adapter pattern used by the
+<a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/effect.c">foreign effect example</a>,
+with the example&#39;s constant replaced by a call into Nelua.</p>
+<p>Keep both files in the same directory. In <strong>main.nelua</strong>, the declaration
+inside the parentheses exposes <code>ask_host</code> to Nelua. The <code>cexport</code>
+annotation exposes <code>host_answer</code> in the opposite direction.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+local function host_answer(): uint32 &lt;cexport, codename &#39;host_answer&#39;&gt;
+  return 42
+end
+
+bend2 (ask_host(): io uint32) [=[
+import Base
+
+def ask_host() -&gt; IO(U32):
+  import &quot;./effect.c&quot;
+]=]
+
+assert(ask_host() == 42)
+</code></pre>
+<p>In <strong>effect.c</strong>, the constructor associates the Bend effect ID with a C
+handler. Bend includes this file in the generated runtime, which supplies
+<code>Term</code>, <code>Env</code>, <code>IoWork</code>, <code>CID</code> and <code>io_eff</code>.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+extern uint32_t host_answer(void);
+
+static Term call_host(Env e, Term *fields, IoWork *work) {
+  (void)e;
+  (void)fields;
+  (void)work;
+  return (Term)host_answer();
+}
+
+static void __attribute__((constructor)) register_host(void) {
+  io_eff(CID(ask_host), call_host);
+}
+</code></pre>
+<p>Run <code>nelua --cc clang main.nelua</code> with the fork on your path. The expected
+round trip is <strong>Nelua → Bend IO → C handler → Nelua → 42</strong>. The cast works
+for this unsigned scalar. Strings and lists require Bend&#39;s runtime encoding.
+Keep the callback on the host and avoid calling another export from the
+same block inside it. The embedding holds the block&#39;s lock during the call,
+so reentry can deadlock.</p>
 <h3 class="section" id="write-nelua-and-run-it-through-bend2">Write Nelua and run it through Bend2</h3>
 <p>Use <code>bend2 nelua</code> to keep the function body in Nelua. The compiler derives
 the export signature, checks the supported subset, lowers the body to Bend,
@@ -587,11 +675,150 @@ Set <code>CUDA_HOME</code> to the toolkit if needed, and make its NVRTC library 
 to the dynamic loader. Build with Clang 19 or later.</p>
 <pre><code class="language-sh">./nelua --cc clang --release examples/bend2/cuda.nelua
 </code></pre>
+<p>Here is the complete <a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/cuda.nelua">CUDA example</a>.
+Nelua calls <code>dispatch</code> normally. The <code>!</code> in <code>kernel!(x)</code> marks the computation
+that Bend sends to CUDA.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+bend2 gpu (dispatch(uint32): uint32) [=[
+import Base
+
+def kernel(x: U32) -&gt; U32:
+  (x * 2 : U32)
+
+def dispatch(x: U32) -&gt; U32:
+  kernel!(x)
+]=]
+
+assert(dispatch(21) == 42)
+assert(dispatch(42) == 84)
+print(&#39;Bend2 CUDA dispatch passed&#39;)
+</code></pre>
+<p>Doubling one integer is a dispatch check. For a workload with parallel
+branches, try <a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/auto.nelua">auto.nelua</a>.
+A correct result in automatic mode alone cannot confirm GPU use. Run the
+same executable with <code>NELUA_BEND_DEVICE=gpu</code> to require CUDA on eligible
+calls. Compare with a separate <code>cpu</code> run, warm up each process and time
+repeated calls at several input sizes before choosing a cutoff.</p>
 <p>Ordinary calls in that block can still run on the CPU. Each GPU block compiles
 its embedded kernel with NVRTC on first use and reuses the runtime and the
 kernel for later calls. It restores the calling thread&#39;s CUDA context on return.
 The GPU runtime defaults to a 1 GiB managed-memory allocation per block. Set
 <code>NELUA_BEND_GPU_MIB</code> to adjust that allocation for the application and device.</p>
+<h3 class="section" id="bend-in-the-browser">Bend in the browser</h3>
+<p><a href="https://nelua.tech/examples/life/">Open the interactive rule lab</a> or
+<a href="https://nelua.tech/examples/life/demo.tar.gz">download the runnable demo</a>.
+Extract the archive and run <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory browser-life</code>.
+Open <code>http://127.0.0.1:8000/</code>. The compiled demo needs no Bend installation.
+The <a href="https://nelua.tech/examples/life/starter.tar.gz">source archive</a> includes build instructions.</p>
+<p><strong>Try this first.</strong> Select the empty cell with six neighbors. Switch from
+Conway to HighLife. The same input turns from 0 to 1. The selected rule
+also drives the board, the Wasm imports and the table sent to WebGPU.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Birth counts</th>
+<th>Survival counts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Conway</td>
+<td>3</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>HighLife</td>
+<td>3, 6</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>Seeds</td>
+<td>2</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Day &amp; Night</td>
+<td>3, 6, 7, 8</td>
+<td>3, 4, 6, 7, 8</td>
+</tr>
+</tbody></table>
+</div>
+<h4 class="section" id="write-the-rules-once-in-nelua">Write the rules once in Nelua</h4>
+<p>The lab uses the <a href="https://github.com/Spaceghost/nelua-site/tree/main/examples/browser-life">site&#39;s local bendjs extension</a>.
+Its <code>bendjs</code> block reuses the fork’s Bend2 lowering pass. This small example
+uses an earlier helper and an unsigned comparison. HighLife adds a birth at
+six neighbors. Subtracting the current state from one gives one for an
+empty cell and zero for a live cell.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bendjs&#39;
+
+bendjs (survives, highlife) do
+  local function survives(alive: uint32, n: uint32): uint32
+    if n == 3_u32 then
+      return 1_u32
+    elseif n == 2_u32 then
+      return alive
+    else
+      return 0_u32
+    end
+  end
+
+  local function highlife(alive: uint32, n: uint32): uint32
+    if n == 6_u32 then
+      return 1_u32 - alive
+    else
+      return survives(alive, n)
+    end
+  end
+end
+</code></pre>
+<p>For a native executable, change the first line to <code>#syntax &#39;syntax.bend2&#39;</code>
+and the block header to <code>bend2 nelua (survives, highlife) do</code>. You can
+then call <code>assert(highlife(0, 6) == 1)</code> after the block.
+<a href="https://nelua.tech/examples/life/native.nelua">Download the complete native program</a>
+and run <code>nelua --cc clang native.nelua</code>. The lab build takes the exact
+function bodies from <a href="https://github.com/Spaceghost/nelua-site/blob/main/examples/browser-life/life.nelua">life.nelua</a>
+for both targets. No handwritten Bend is needed for these rules.</p>
+<h4 class="section" id="call-the-generated-javascript-from-imba">Call the generated JavaScript from Imba</h4>
+<p>The full example exports <code>decide(rule, alive, neighbors)</code> and
+<code>seed_row(pattern, y)</code>. Imba uses these to generate the initial board,
+update the inspector and prepare the rule table. Serve the page beside
+the generated module. These snippets belong inside the Imba loader.</p>
+<pre><code class="language-imba">const ruleURL = new URL(&#39;rule.mjs&#39;, document.baseURI).href
+const rules = await import(ruleURL)
+const decide = do(id, a, n) rules.default.decide(id &gt;&gt;&gt; 0, a &gt;&gt;&gt; 0, n &gt;&gt;&gt; 0)
+console.log(decide(0, 0, 6)) # Conway returns 0
+console.log(decide(1, 0, 6)) # HighLife returns 1
+</code></pre>
+<h4 class="section" id="pass-the-same-function-into-nelua-wasm">Pass the same function into Nelua Wasm</h4>
+<p>The browser supplies <code>env.decide</code>. The unsigned shifts preserve the bit
+pattern of Wasm i32 values. Outside the lowered block, ordinary Nelua
+counts neighbors with shifts and bit masks. It calls the imported rule
+once per cell and returns a packed row.</p>
+<pre><code class="language-imba">const response = await fetch(&#39;life.wasm&#39;)
+const wasm = await WebAssembly.instantiate(await response.arrayBuffer!, {env: {decide}})
+const nextRow = wasm.instance.exports.next_row
+console.log(nextRow(0, 7, 0, 0)) # Conway leaves only the center bit, 2
+</code></pre>
+<h4 class="section" id="run-a-batch-on-webgpu">Run a batch on WebGPU</h4>
+<p>A shader cannot call JavaScript directly. Imba evaluates all 18 possible
+inputs with the selected Bend function. The result is a tiny lookup table.</p>
+<pre><code class="language-imba">const decisions = new Uint32Array(18)
+for a in [0...2]
+    for n in [0...9]
+        decisions[9 * a + n] = decide(1, a, n)
+</code></pre>
+<p>The <a href="https://nelua.tech/examples/life/life.wgsl">WGSL shader</a> counts
+neighbors for 256 cells in parallel. Each invocation reads one decision
+at <code>9 * alive + neighbors</code>. Two buffers swap roles after each dispatch.
+A batch of 256 generations produces 65,536 cell updates in one queue
+submission. The Imba adapter maps the history once, checks <strong>every</strong>
+generation against Wasm, and draws the GPU result only if they agree.</p>
+<p>The GPU and Wasm paths share the rule, so agreement checks the board
+computation. A separate build test checks each rule against the birth
+and survival counts above. WebGPU requires a compatible browser and a
+secure context such as HTTPS or localhost. Without it, the Imba inspector
+and Wasm playback remain available.</p>
 <h2 class="section" id="write-an-inline-extension">Write an inline extension</h2>
 <p>The following adds a contextual <code>check condition else message</code> statement:</p>
 <pre><code class="language-nelua">#syntax [[

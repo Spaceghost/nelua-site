@@ -6,12 +6,30 @@ Random creates a new board. Restart pattern replays the same seed, and
 New random seed draws another one.
 Each generation calls the Nelua WebAssembly export
 `next_row` for each row. Each call invokes Bend’s JavaScript export
-`survives` once for each of the row’s 16 cells.
+`decide` once for each of the row’s 16 cells.
+
+## Try the two bridges
+
+Change the cell state and neighbor count to call Bend directly from Imba.
+The result updates without running Wasm or changing the board. For example,
+a live cell with two neighbors survives, while an empty one stays empty.
+
+Choose Conway, HighLife, Seeds or Day & Night. Imba evaluates the
+selected rule over 18 inputs to populate the inspector. On HTTPS or
+localhost, Run on WebGPU sends those answers to the shader. Each dispatch
+updates 256 cells in four 8 × 8 workgroups. Two buffers alternate as input
+and output. Imba reads all generations back in one map and verifies every
+cell against Wasm before advancing the board. Playback still works without
+WebGPU. The check includes setup and readback.
+
+The build also exports native.nelua from the same rule block. With a fork
+that supports your Bend version, run `nelua --cc clang native.nelua`
+to exercise the four rules through the native C backend.
 
 ## Build
 
-Use the Spaceghost Nelua fork at 874acdd1049a35bc5d8d631d9ddb573d127fc32b
-(with nelua.bend2lower), Bend 2.0.40, Zig 0.17.0, Node.js and Imba
+Use the Spaceghost Nelua fork at 3c6ac0956149655597f67ecad17348a1ae6a1618
+(with nelua.bend2lower), Bend 2.0.41, Zig 0.17.0, Node.js and Imba
 2.0.0-alpha.253. The fork requires repository access. Build on Linux with
 the tools on PATH, or set NELUA and NELUA_BEND to absolute executable paths.
 From the site root, install the locked dependencies with npm ci and run:

@@ -1,6 +1,6 @@
 import { chapter } from '../project-guide.imba'
 export const title = "Syntax extensions: the full guide · Nelua · spacegho.st"
-export const description = "Load Nelua syntax modules for control flow, lambdas, destructuring, scoped resources, comprehensions, literals, pipes and interpolation. A complete guide to file-local grammars, templates, precedence and reusable packs."
+export const description = "Load Nelua syntax modules for control flow, lambdas, destructuring, scoped resources, comprehensions, literals, pipes and interpolation. Embed Bend2, call back into Nelua and dispatch to CUDA. A complete guide to file-local grammars, templates, precedence and reusable packs."
 
 export def body guide, toc
 	<div className="page-content">
@@ -16,8 +16,11 @@ export def body guide, toc
 				<a className="button" html:href="#start-here"> "Try the complete pack"
 				" "
 				<a className="button button-ghost" html:href="#write-an-inline-extension"> "Write an extension"
+				<a className="button button-ghost" href="#embed-bend2"> 'Embed Bend2'
 			<p>
-				<a href="/nelua/examples/life/"> 'Try a project-local Bend syntax extension in the browser'
+				<a href="/nelua/compiler/#bend2"> 'See a Nelua reduction with automatic CUDA dispatch'
+				' · '
+				<a href="/nelua/examples/life/"> 'Try Bend JS, Imba, Wasm and WebGPU'
 		<div className="guide-layout">
 			<nav className="guide-toc" html:aria-label="Guide contents">
 				<p className="eyebrow"> "In this guide"

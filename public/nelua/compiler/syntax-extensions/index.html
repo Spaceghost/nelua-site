@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Syntax extensions: the full guide · Nelua · spacegho.st</title><meta name="description" content="Load Nelua syntax modules for control flow, lambdas, destructuring, scoped resources, comprehensions, literals, pipes and interpolation. A complete guide to file-local grammars, templates, precedence and reusable packs."><link rel="canonical" href="https://nelua.tech/compiler/syntax-extensions/"><link rel="stylesheet" href="/nelua/assets/site.css?v=a8ff4483aefc"><link rel="stylesheet" href="/nelua/assets/imba-theme.css?v=c43800e08491"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><!--  --><link rel="stylesheet" href="/nelua/assets/projects.css?v=5e29d267b56e"><!-- list --><!--  --><link rel="stylesheet" href="/nelua/assets/navigation.css?v=f1938002312f"><script src="/nelua/assets/site-menu.js?v=9b417fd09f18" defer=""></script><!--  --><script src="/nelua/assets/project-tools.js?v=97f41a5c17e9" defer=""></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="site-brand"><a class="wordmark" href="/nelua/compiler/" aria-label="Compiler home"><span class="mark" aria-hidden="true"><span></span></span>Compiler</a><details class="site-menu"><summary>Nelua</summary><nav aria-label="Nelua site"><div><strong>Nelua</strong><a href="/nelua/">Overview</a><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Compiler Studio</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a><!-- list --><strong>Workshop</strong><a href="/nelua/init/">Theseus Init</a></div><div><strong>Projects</strong><a href="/nelua/compiler/" aria-current="location">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><!-- list --><a href="https://nelua.io/" rel="external">nelua.io</a></div></nav></details></div><nav class="local-nav" aria-label="Compiler sections"><a href="/nelua/compiler/#features">Features</a><a href="/nelua/compiler/#install">Install</a><a href="/nelua/compiler/comptime/">Comptime</a><a href="/nelua/compiler/syntax-extensions/" aria-current="page">Syntax</a><a href="/nelua/compiler/#ftlc">FTLC</a></nav><a class="repo-button" href="https://github.com/Spaceghost/nelua">GitHub<span aria-hidden="true">↗</span></a></header><div class="wrap"><main id="main" tabindex="-1"><div class="page-content"><header class="project-chapter"><div class="project-copy"><a class="project-back" href="/nelua/compiler/">← Nelua compiler</a><h1>Add syntax <span>one file at a time.</span></h1><p class="project-summary">Try a syntax module, combine modules into a project pack or write your own grammar rules. Each extension becomes ordinary Nelua before type checking.</p></div><svg class="project-art" viewBox="0 0 620 464" width="620" height="464" fill="none" role="img" aria-label="hello.nelua · Compiler · hello.c"><defs><linearGradient id="art-ceramic" x1=".1" x2=".85" y2="1"><stop stop-color="#fff"></stop><stop offset=".48" stop-color="#f4f8ff"></stop><stop offset="1" stop-color="#d2e2ff"></stop></linearGradient><linearGradient id="art-bevel"><stop stop-color="#c0d3fe"></stop><stop offset=".48" stop-color="#f0f6ff"></stop><stop offset=".53" stop-color="#aac4ff"></stop><stop offset="1" stop-color="#d0e0ff"></stop></linearGradient><linearGradient id="art-dark" x1=".15" x2=".78" y2="1"><stop stop-color="#44567f"></stop><stop offset=".7" stop-color="#263354"></stop><stop offset="1" stop-color="#172440"></stop></linearGradient><linearGradient id="art-night"><stop stop-color="#111b32"></stop><stop offset=".47" stop-color="#243659"></stop><stop offset=".52" stop-color="#0b142e"></stop><stop offset="1" stop-color="#182544"></stop></linearGradient><linearGradient id="art-blue" x1=".14" x2=".78" y2="1"><stop stop-color="#7daaff"></stop><stop offset=".5" stop-color="#416fff"></stop><stop offset="1" stop-color="#1142ec"></stop></linearGradient><linearGradient id="art-edge"><stop stop-color="#2347d3"></stop><stop offset=".47" stop-color="#386aff"></stop><stop offset=".53" stop-color="#113ace"></stop><stop offset="1" stop-color="#082894"></stop></linearGradient><radialGradient id="art-shadow"><stop stop-color="#142e6e" stop-opacity=".36"></stop><stop offset="1" stop-color="#365ba6" stop-opacity="0"></stop></radialGradient><radialGradient id="art-fade"><stop offset=".6" stop-color="white"></stop><stop offset="1" stop-color="white" stop-opacity="0"></stop></radialGradient><mask id="art-field"><ellipse cx="266" cy="222" rx="319" ry="262" fill="url(#art-fade)"></ellipse></mask><pattern id="art-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".88" fill="#8ca7e3"></circle></pattern><pattern id="art-grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0 40 20 M0 20 40 0" stroke="#7092d3" stroke-width=".75"></path></pattern><g id="art-stud"><ellipse rx="6.5" ry="3.2" fill="#081d60" opacity=".38"></ellipse><ellipse cy="-1" rx="4.5" ry="2.1" fill="currentColor"></ellipse></g><g id="art-studs"><use href="#art-stud" x="-145"></use><use href="#art-stud" x="145"></use><use href="#art-stud" y="-72"></use><use href="#art-stud" y="72"></use></g><g id="art-traces" stroke="currentColor" stroke-width="1.25"><path d="M-135 5H-91L-68 28H-54M-126 16H-92L-67 41H-44M-104 30H-87L-63 54H-43"></path><circle cx="-54" cy="28" r="2.4"></circle><circle cx="-44" cy="41" r="2.4"></circle><circle cx="-43" cy="54" r="2.4"></circle></g></defs><g><rect width="620" height="464" fill="url(#art-dots)" mask="url(#art-field)" opacity=".42"></rect><ellipse cx="250" cy="354" rx="215" ry="113" fill="url(#art-shadow)"></ellipse><g stroke="#bccdf2" stroke-width="1" stroke-linejoin="round"><path d="M21 84H44L173 148M11 334H44L136 288M27 354H55L128 317M72 373L151 333M66 400H117L200 358M122 414H154L197 392"></path><path d="M328 382L459 447M355 365L446 410H475L506 426M369 351L463 398H486M359 272L490 206H527M400 125L488 82"></path><circle cx="26" cy="354" r="3"></circle><circle cx="65" cy="400" r="3"></circle><circle cx="486" cy="398" r="3"></circle><circle cx="44" cy="84" r="3"></circle></g><path d="M46 215h8m-4-4v8M117 38h8m-4-4v8M400 52h8m-4-4v8M546 335h8m-4-4v8M135 432h8m-4-4v8" stroke="#7694d9"></path></g><g><g transform="translate(250 330)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" fill="url(#art-night)" stroke="#142040"></path><g stroke-width="2.9" stroke-linecap="round"><path d="M-150 21v8" stroke="#7589af"></path><path d="M150 21v8" stroke="#78b8ff"></path><path d="M-143 24.5v8" stroke="#7589af"></path><path d="M143 24.5v8" stroke="#495e88"></path><path d="M-136 28v8" stroke="#7589af"></path><path d="M136 28v8" stroke="#495e88"></path><path d="M-129 31.5v8" stroke="#7589af"></path><path d="M129 31.5v8" stroke="#495e88"></path><path d="M-122 35v8" stroke="#7589af"></path><path d="M122 35v8" stroke="#495e88"></path><path d="M-115 38.5v8" stroke="#7589af"></path><path d="M115 38.5v8" stroke="#78b8ff"></path><path d="M-108 42v8" stroke="#7589af"></path><path d="M108 42v8" stroke="#495e88"></path><path d="M-101 45.5v8" stroke="#7589af"></path><path d="M101 45.5v8" stroke="#495e88"></path><path d="M-94 49v8" stroke="#7589af"></path><path d="M94 49v8" stroke="#495e88"></path><path d="M-87 52.5v8" stroke="#7589af"></path><path d="M87 52.5v8" stroke="#495e88"></path><path d="M-80 56v8" stroke="#7589af"></path><path d="M80 56v8" stroke="#78b8ff"></path><path d="M-73 59.5v8" stroke="#7589af"></path><path d="M73 59.5v8" stroke="#495e88"></path><path d="M-66 63v8" stroke="#7589af"></path><path d="M66 63v8" stroke="#495e88"></path><path d="M-59 66.5v8" stroke="#7589af"></path><path d="M59 66.5v8" stroke="#495e88"></path><path d="M-52 70v8" stroke="#7589af"></path><path d="M52 70v8" stroke="#495e88"></path><path d="M-45 73.5v8" stroke="#7589af"></path><path d="M45 73.5v8" stroke="#78b8ff"></path><path d="M-38 77v8" stroke="#7589af"></path><path d="M38 77v8" stroke="#495e88"></path><path d="M-31 80.5v8" stroke="#7589af"></path><path d="M31 80.5v8" stroke="#495e88"></path></g><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" stroke="#26345b" stroke-width="1.5" fill="url(#art-dark)"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.935)" stroke="#69789b" fill="#172442"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#a7bcf3" stroke-width="1.6"></path><use href="#art-studs" color="#90a8d9"></use><use href="#art-traces" color="#3d507b"></use><use href="#art-traces" transform="scale(-1 1)" color="#3d507b"></use></g><path d="M105 230V330M395 230V330M250 319V402" stroke="#668ce0" stroke-width="1.25" stroke-dasharray="3 5"></path><g transform="translate(250 230)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" stroke="#1b40cd" fill="url(#art-edge)"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" transform="translate(0 11)" stroke="#6792ff" stroke-width="1.5"></path><path d="M-146 22l18 9M-118 36l7 3.5M111 39.5l7-3.5M125 32.5l22-11" stroke="#c7d9ff" stroke-width="3.5" stroke-linecap="round"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" fill="url(#art-blue)" stroke="#1f55fd" stroke-width="1.6"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.935)" stroke="#a1bbff"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#cadbff" stroke-width="1.6"></path><use href="#art-traces" color="#8fb3ff"></use><use href="#art-traces" transform="scale(-1 1)" color="#8fb3ff"></use><use href="#art-studs" color="#d9e9ff"></use></g><g transform="translate(250 262) matrix(1 .22 -.6 .66 0 0)" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M19-17A26 26 0 1 0 19 17"></path></g><path d="M105 121V230M395 121V230" stroke="#648bf2" stroke-width="1.25" stroke-dasharray="3 5"></path><g transform="translate(250 119)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" transform="scale(1 .97)" fill="url(#art-bevel)" stroke="#96b6ff"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" stroke="#8aaeff" stroke-width="1.45" fill="url(#art-ceramic)"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.94)" stroke="#b7cbf2" fill="url(#art-grid)" opacity=".56"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.88)" stroke="#b3cbff" stroke-dasharray="3 5"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#fff" stroke-width="2"></path><use href="#art-studs" color="white"></use></g><g transform="translate(250 119) matrix(1 .31 -.76 .68 0 0)" stroke-linecap="round" stroke-linejoin="round"><path d="M-43-19L-64 1L-43 21M-16-24L-29 26" stroke="#a5bcfb" stroke-width="10"></path><path d="M-43-23L-64-3L-43 17M-16-28L-29 22" stroke="#2857ef" stroke-width="10"></path><path d="M12-28H40M24-14H62M12 0H33M24 14H54M12 28H39" stroke="#386af6" stroke-width="7"></path><path d="M52-28H66M45 0H71" stroke="#8dacf5" stroke-width="7"></path></g><g><path d="M395 117L449 93H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="117" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="99" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#324563">hello.nelua</text></g><g><path d="M395 228L449 204H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="228" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="210" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#1e4bdd">Compiler</text></g><g><path d="M395 328L449 304H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="328" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="310" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#324563">hello.c</text></g></g></svg></header><div class="chapter-links"><div class="actions"><a class="button" href="#start-here">Try the complete pack</a> <a class="button button-ghost" href="#write-an-inline-extension">Write an extension</a></div><p><a href="/nelua/examples/life/">Try a project-local Bend syntax extension in the browser</a></p></div><div class="guide-layout"><nav class="guide-toc" aria-label="Guide contents"><p class="eyebrow">In this guide</p><ol><li><a href="#start-here">Start here</a></li>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Syntax extensions: the full guide · Nelua · spacegho.st</title><meta name="description" content="Load Nelua syntax modules for control flow, lambdas, destructuring, scoped resources, comprehensions, literals, pipes and interpolation. Embed Bend2, call back into Nelua and dispatch to CUDA. A complete guide to file-local grammars, templates, precedence and reusable packs."><link rel="canonical" href="https://nelua.tech/compiler/syntax-extensions/"><link rel="stylesheet" href="/nelua/assets/site.css?v=a8ff4483aefc"><link rel="stylesheet" href="/nelua/assets/imba-theme.css?v=c43800e08491"><link rel="icon" href="/nelua/assets/icon.svg?v=665133d8c8a3" type="image/svg+xml"><!--  --><link rel="stylesheet" href="/nelua/assets/projects.css?v=5e29d267b56e"><!-- list --><!--  --><link rel="stylesheet" href="/nelua/assets/navigation.css?v=f1938002312f"><script src="/nelua/assets/site-menu.js?v=9b417fd09f18" defer=""></script><!--  --><script src="/nelua/assets/project-tools.js?v=97f41a5c17e9" defer=""></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="site-brand"><a class="wordmark" href="/nelua/compiler/" aria-label="Compiler home"><span class="mark" aria-hidden="true"><span></span></span>Compiler</a><details class="site-menu"><summary>Nelua</summary><nav aria-label="Nelua site"><div><strong>Nelua</strong><a href="/nelua/">Overview</a><a href="/nelua/learn/">Learn</a><a href="/nelua/studio/">Compiler Studio</a><a href="/nelua/examples/workshop/">Examples</a><a href="/nelua/performance/">Performance</a><a href="/nelua/community/">Community</a><!-- list --><strong>Workshop</strong><a href="/nelua/init/">Theseus Init</a></div><div><strong>Projects</strong><a href="/nelua/compiler/" aria-current="location">Compiler</a><a href="/nelua/nelibc/">nelibc</a><a href="/nelua/nebox/">nebox</a><a href="/nelua/neboot/">neboot</a><a href="/nelua/nebox/nsh/">nsh</a><a href="/nelua/necc/">necc</a><a href="/nelua/nelinker/">nelinker</a><a href="/nelua/nebuild/">nebuild</a><!-- list --><a href="https://nelua.io/" rel="external">nelua.io</a></div></nav></details></div><nav class="local-nav" aria-label="Compiler sections"><a href="/nelua/compiler/#features">Features</a><a href="/nelua/compiler/#install">Install</a><a href="/nelua/compiler/comptime/">Comptime</a><a href="/nelua/compiler/syntax-extensions/" aria-current="page">Syntax</a><a href="/nelua/compiler/#ftlc">FTLC</a></nav><a class="repo-button" href="https://github.com/Spaceghost/nelua">GitHub<span aria-hidden="true">↗</span></a></header><div class="wrap"><main id="main" tabindex="-1"><div class="page-content"><header class="project-chapter"><div class="project-copy"><a class="project-back" href="/nelua/compiler/">← Nelua compiler</a><h1>Add syntax <span>one file at a time.</span></h1><p class="project-summary">Try a syntax module, combine modules into a project pack or write your own grammar rules. Each extension becomes ordinary Nelua before type checking.</p></div><svg class="project-art" viewBox="0 0 620 464" width="620" height="464" fill="none" role="img" aria-label="hello.nelua · Compiler · hello.c"><defs><linearGradient id="art-ceramic" x1=".1" x2=".85" y2="1"><stop stop-color="#fff"></stop><stop offset=".48" stop-color="#f4f8ff"></stop><stop offset="1" stop-color="#d2e2ff"></stop></linearGradient><linearGradient id="art-bevel"><stop stop-color="#c0d3fe"></stop><stop offset=".48" stop-color="#f0f6ff"></stop><stop offset=".53" stop-color="#aac4ff"></stop><stop offset="1" stop-color="#d0e0ff"></stop></linearGradient><linearGradient id="art-dark" x1=".15" x2=".78" y2="1"><stop stop-color="#44567f"></stop><stop offset=".7" stop-color="#263354"></stop><stop offset="1" stop-color="#172440"></stop></linearGradient><linearGradient id="art-night"><stop stop-color="#111b32"></stop><stop offset=".47" stop-color="#243659"></stop><stop offset=".52" stop-color="#0b142e"></stop><stop offset="1" stop-color="#182544"></stop></linearGradient><linearGradient id="art-blue" x1=".14" x2=".78" y2="1"><stop stop-color="#7daaff"></stop><stop offset=".5" stop-color="#416fff"></stop><stop offset="1" stop-color="#1142ec"></stop></linearGradient><linearGradient id="art-edge"><stop stop-color="#2347d3"></stop><stop offset=".47" stop-color="#386aff"></stop><stop offset=".53" stop-color="#113ace"></stop><stop offset="1" stop-color="#082894"></stop></linearGradient><radialGradient id="art-shadow"><stop stop-color="#142e6e" stop-opacity=".36"></stop><stop offset="1" stop-color="#365ba6" stop-opacity="0"></stop></radialGradient><radialGradient id="art-fade"><stop offset=".6" stop-color="white"></stop><stop offset="1" stop-color="white" stop-opacity="0"></stop></radialGradient><mask id="art-field"><ellipse cx="266" cy="222" rx="319" ry="262" fill="url(#art-fade)"></ellipse></mask><pattern id="art-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".88" fill="#8ca7e3"></circle></pattern><pattern id="art-grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0 40 20 M0 20 40 0" stroke="#7092d3" stroke-width=".75"></path></pattern><g id="art-stud"><ellipse rx="6.5" ry="3.2" fill="#081d60" opacity=".38"></ellipse><ellipse cy="-1" rx="4.5" ry="2.1" fill="currentColor"></ellipse></g><g id="art-studs"><use href="#art-stud" x="-145"></use><use href="#art-stud" x="145"></use><use href="#art-stud" y="-72"></use><use href="#art-stud" y="72"></use></g><g id="art-traces" stroke="currentColor" stroke-width="1.25"><path d="M-135 5H-91L-68 28H-54M-126 16H-92L-67 41H-44M-104 30H-87L-63 54H-43"></path><circle cx="-54" cy="28" r="2.4"></circle><circle cx="-44" cy="41" r="2.4"></circle><circle cx="-43" cy="54" r="2.4"></circle></g></defs><g><rect width="620" height="464" fill="url(#art-dots)" mask="url(#art-field)" opacity=".42"></rect><ellipse cx="250" cy="354" rx="215" ry="113" fill="url(#art-shadow)"></ellipse><g stroke="#bccdf2" stroke-width="1" stroke-linejoin="round"><path d="M21 84H44L173 148M11 334H44L136 288M27 354H55L128 317M72 373L151 333M66 400H117L200 358M122 414H154L197 392"></path><path d="M328 382L459 447M355 365L446 410H475L506 426M369 351L463 398H486M359 272L490 206H527M400 125L488 82"></path><circle cx="26" cy="354" r="3"></circle><circle cx="65" cy="400" r="3"></circle><circle cx="486" cy="398" r="3"></circle><circle cx="44" cy="84" r="3"></circle></g><path d="M46 215h8m-4-4v8M117 38h8m-4-4v8M400 52h8m-4-4v8M546 335h8m-4-4v8M135 432h8m-4-4v8" stroke="#7694d9"></path></g><g><g transform="translate(250 330)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" fill="url(#art-night)" stroke="#142040"></path><g stroke-width="2.9" stroke-linecap="round"><path d="M-150 21v8" stroke="#7589af"></path><path d="M150 21v8" stroke="#78b8ff"></path><path d="M-143 24.5v8" stroke="#7589af"></path><path d="M143 24.5v8" stroke="#495e88"></path><path d="M-136 28v8" stroke="#7589af"></path><path d="M136 28v8" stroke="#495e88"></path><path d="M-129 31.5v8" stroke="#7589af"></path><path d="M129 31.5v8" stroke="#495e88"></path><path d="M-122 35v8" stroke="#7589af"></path><path d="M122 35v8" stroke="#495e88"></path><path d="M-115 38.5v8" stroke="#7589af"></path><path d="M115 38.5v8" stroke="#78b8ff"></path><path d="M-108 42v8" stroke="#7589af"></path><path d="M108 42v8" stroke="#495e88"></path><path d="M-101 45.5v8" stroke="#7589af"></path><path d="M101 45.5v8" stroke="#495e88"></path><path d="M-94 49v8" stroke="#7589af"></path><path d="M94 49v8" stroke="#495e88"></path><path d="M-87 52.5v8" stroke="#7589af"></path><path d="M87 52.5v8" stroke="#495e88"></path><path d="M-80 56v8" stroke="#7589af"></path><path d="M80 56v8" stroke="#78b8ff"></path><path d="M-73 59.5v8" stroke="#7589af"></path><path d="M73 59.5v8" stroke="#495e88"></path><path d="M-66 63v8" stroke="#7589af"></path><path d="M66 63v8" stroke="#495e88"></path><path d="M-59 66.5v8" stroke="#7589af"></path><path d="M59 66.5v8" stroke="#495e88"></path><path d="M-52 70v8" stroke="#7589af"></path><path d="M52 70v8" stroke="#495e88"></path><path d="M-45 73.5v8" stroke="#7589af"></path><path d="M45 73.5v8" stroke="#78b8ff"></path><path d="M-38 77v8" stroke="#7589af"></path><path d="M38 77v8" stroke="#495e88"></path><path d="M-31 80.5v8" stroke="#7589af"></path><path d="M31 80.5v8" stroke="#495e88"></path></g><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" stroke="#26345b" stroke-width="1.5" fill="url(#art-dark)"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.935)" stroke="#69789b" fill="#172442"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#a7bcf3" stroke-width="1.6"></path><use href="#art-studs" color="#90a8d9"></use><use href="#art-traces" color="#3d507b"></use><use href="#art-traces" transform="scale(-1 1)" color="#3d507b"></use></g><path d="M105 230V330M395 230V330M250 319V402" stroke="#668ce0" stroke-width="1.25" stroke-dasharray="3 5"></path><g transform="translate(250 230)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" stroke="#1b40cd" fill="url(#art-edge)"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" transform="translate(0 11)" stroke="#6792ff" stroke-width="1.5"></path><path d="M-146 22l18 9M-118 36l7 3.5M111 39.5l7-3.5M125 32.5l22-11" stroke="#c7d9ff" stroke-width="3.5" stroke-linecap="round"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" fill="url(#art-blue)" stroke="#1f55fd" stroke-width="1.6"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.935)" stroke="#a1bbff"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#cadbff" stroke-width="1.6"></path><use href="#art-traces" color="#8fb3ff"></use><use href="#art-traces" transform="scale(-1 1)" color="#8fb3ff"></use><use href="#art-studs" color="#d9e9ff"></use></g><g transform="translate(250 262) matrix(1 .22 -.6 .66 0 0)" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M19-17A26 26 0 1 0 19 17"></path></g><path d="M105 121V230M395 121V230" stroke="#648bf2" stroke-width="1.25" stroke-dasharray="3 5"></path><g transform="translate(250 119)"><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0V19 Q174 24 165 28 L18 101.5 Q0 110.5 -18 101.5 L-165 28 Q-174 24 -174 19Z" transform="scale(1 .97)" fill="url(#art-bevel)" stroke="#96b6ff"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" stroke="#8aaeff" stroke-width="1.45" fill="url(#art-ceramic)"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.94)" stroke="#b7cbf2" fill="url(#art-grid)" opacity=".56"></path><path d="M-174 0 Q-174 -5 -165 -9 L-18 -82.5 Q0 -91.5 18 -82.5 L165 -9 Q183 0 165 9 L18 82.5 Q0 91.5 -18 82.5 L-165 9 Q-174 5 -174 0Z" transform="scale(.88)" stroke="#b3cbff" stroke-dasharray="3 5"></path><path d="M-174 0 Q-174 5 -165 9 L-18 82.5 Q0 91.5 18 82.5 L165 9 Q174 5 174 0" stroke="#fff" stroke-width="2"></path><use href="#art-studs" color="white"></use></g><g transform="translate(250 119) matrix(1 .31 -.76 .68 0 0)" stroke-linecap="round" stroke-linejoin="round"><path d="M-43-19L-64 1L-43 21M-16-24L-29 26" stroke="#a5bcfb" stroke-width="10"></path><path d="M-43-23L-64-3L-43 17M-16-28L-29 22" stroke="#2857ef" stroke-width="10"></path><path d="M12-28H40M24-14H62M12 0H33M24 14H54M12 28H39" stroke="#386af6" stroke-width="7"></path><path d="M52-28H66M45 0H71" stroke="#8dacf5" stroke-width="7"></path></g><g><path d="M395 117L449 93H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="117" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="99" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#324563">hello.nelua</text></g><g><path d="M395 228L449 204H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="228" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="210" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#1e4bdd">Compiler</text></g><g><path d="M395 328L449 304H470" stroke="#708abc" stroke-width="1.3"></path><circle cx="395" cy="328" r="3.4" stroke="#667fbc" fill="white"></circle><text class="art-label" x="478" y="310" font-family="ui-monospace, &quot;Cascadia Mono&quot;, Menlo, Consolas, monospace" font-size="16.5" font-weight="600" fill="#324563">hello.c</text></g></g></svg></header><div class="chapter-links"><div class="actions"><a class="button" href="#start-here">Try the complete pack</a> <a class="button button-ghost" href="#write-an-inline-extension">Write an extension</a><a class="button button-ghost" href="#embed-bend2">Embed Bend2</a></div><p><a href="/nelua/compiler/#bend2">See a Nelua reduction with automatic CUDA dispatch</a> · <a href="/nelua/examples/life/">Try Bend JS, Imba, Wasm and WebGPU</a></p></div><div class="guide-layout"><nav class="guide-toc" aria-label="Guide contents"><p class="eyebrow">In this guide</p><ol><li><a href="#start-here">Start here</a></li>
 <li><a href="#choose-your-modules">Choose your modules</a></li>
 <li><a href="#compound-assignment">Compound assignment</a></li>
 <li><a href="#pipe-calls">Pipe calls</a></li>
@@ -431,6 +431,45 @@ fold left at their level, including added operators at <code>concat</code>. Nati
 retains its own right-recursive operand rule. Use parentheses to make mixed
 operator intent clear; the API does not create arbitrary new precedence levels.</p>
 <h2 class="section" id="embed-bend2">Embed Bend2</h2>
+<p>Keep your application in Nelua and choose a function to run through Bend.
+Start with a CPU call. Once the result agrees with your native code, you can
+try CUDA on a parallel workload.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Use</th>
+<th>Where the work runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Call Bend from Nelua</td>
+<td><a href="#call-bend-from-nelua">Typed exports</a></td>
+<td>CPU</td>
+</tr>
+<tr>
+<td>Let Bend call my Nelua code</td>
+<td><a href="#call-nelua-from-bend">An IO effect and a C adapter</a></td>
+<td>Host CPU</td>
+</tr>
+<tr>
+<td>Write a reduction in Nelua</td>
+<td><a href="#write-nelua-and-run-it-through-bend2"><code>bend2 nelua</code></a></td>
+<td>CPU or CUDA</td>
+</tr>
+<tr>
+<td>Route handwritten Bend by input size</td>
+<td><a href="#automatic-cpu-and-gpu-dispatch"><code>bend2 auto</code></a></td>
+<td>CPU or CUDA</td>
+</tr>
+<tr>
+<td>Require CUDA for a marked call</td>
+<td><a href="#cuda-execution"><code>bend2 gpu</code></a></td>
+<td>NVIDIA GPU</td>
+</tr>
+</tbody></table>
+</div>
+<h3 class="section" id="call-bend-from-nelua">Call Bend from Nelua</h3>
 <p>Load <code>syntax.bend2</code> to write Bend2 definitions inline and call them as typed
 Nelua functions. This module is enabled separately from <code>syntax.all</code>.</p>
 <pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
@@ -445,8 +484,10 @@ def twice(x: U32) -&gt; U32:
 local value: uint32 = 21
 assert(twice(value) == 42)
 </code></pre>
-<p>On Linux, install Clang and Bend <strong>2.0.40</strong>, then run the example from the
-compiler checkout:</p>
+<p>On Linux, install Clang and the Bend version supported by your checkout.
+The native module in revision <code>3c6ac095</code> requires <strong>2.0.40</strong>. The browser
+example below uses <strong>2.0.41</strong> to emit JavaScript independently of that native
+version check. Run the example from the compiler checkout.</p>
 <pre><code class="language-sh">./nelua --cc clang --release examples/bend2/scalars.nelua
 </code></pre>
 <p>Use <code>NELUA_BEND</code> to select the Bend executable when it is outside your
@@ -519,6 +560,53 @@ that module&#39;s directory. Relative foreign effects such as
 resolve through Bend. Run the combined example on Linux:</p>
 <pre><code class="language-sh">./nelua --cc clang examples/bend2/interop.nelua
 </code></pre>
+<h3 class="section" id="call-nelua-from-bend">Call Nelua from Bend</h3>
+<p>Suppose a Bend computation needs a value owned by your application.
+Export a Nelua function with a stable C name, then register an IO effect
+that calls it. These two files show the adapter pattern used by the
+<a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/effect.c">foreign effect example</a>,
+with the example&#39;s constant replaced by a call into Nelua.</p>
+<p>Keep both files in the same directory. In <strong>main.nelua</strong>, the declaration
+inside the parentheses exposes <code>ask_host</code> to Nelua. The <code>cexport</code>
+annotation exposes <code>host_answer</code> in the opposite direction.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+local function host_answer(): uint32 &lt;cexport, codename &#39;host_answer&#39;&gt;
+  return 42
+end
+
+bend2 (ask_host(): io uint32) [=[
+import Base
+
+def ask_host() -&gt; IO(U32):
+  import &quot;./effect.c&quot;
+]=]
+
+assert(ask_host() == 42)
+</code></pre>
+<p>In <strong>effect.c</strong>, the constructor associates the Bend effect ID with a C
+handler. Bend includes this file in the generated runtime, which supplies
+<code>Term</code>, <code>Env</code>, <code>IoWork</code>, <code>CID</code> and <code>io_eff</code>.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+extern uint32_t host_answer(void);
+
+static Term call_host(Env e, Term *fields, IoWork *work) {
+  (void)e;
+  (void)fields;
+  (void)work;
+  return (Term)host_answer();
+}
+
+static void __attribute__((constructor)) register_host(void) {
+  io_eff(CID(ask_host), call_host);
+}
+</code></pre>
+<p>Run <code>nelua --cc clang main.nelua</code> with the fork on your path. The expected
+round trip is <strong>Nelua → Bend IO → C handler → Nelua → 42</strong>. The cast works
+for this unsigned scalar. Strings and lists require Bend&#39;s runtime encoding.
+Keep the callback on the host and avoid calling another export from the
+same block inside it. The embedding holds the block&#39;s lock during the call,
+so reentry can deadlock.</p>
 <h3 class="section" id="write-nelua-and-run-it-through-bend2">Write Nelua and run it through Bend2</h3>
 <p>Use <code>bend2 nelua</code> to keep the function body in Nelua. The compiler derives
 the export signature, checks the supported subset, lowers the body to Bend,
@@ -606,11 +694,150 @@ Set <code>CUDA_HOME</code> to the toolkit if needed, and make its NVRTC library 
 to the dynamic loader. Build with Clang 19 or later.</p>
 <pre><code class="language-sh">./nelua --cc clang --release examples/bend2/cuda.nelua
 </code></pre>
+<p>Here is the complete <a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/cuda.nelua">CUDA example</a>.
+Nelua calls <code>dispatch</code> normally. The <code>!</code> in <code>kernel!(x)</code> marks the computation
+that Bend sends to CUDA.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+bend2 gpu (dispatch(uint32): uint32) [=[
+import Base
+
+def kernel(x: U32) -&gt; U32:
+  (x * 2 : U32)
+
+def dispatch(x: U32) -&gt; U32:
+  kernel!(x)
+]=]
+
+assert(dispatch(21) == 42)
+assert(dispatch(42) == 84)
+print(&#39;Bend2 CUDA dispatch passed&#39;)
+</code></pre>
+<p>Doubling one integer is a dispatch check. For a workload with parallel
+branches, try <a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/auto.nelua">auto.nelua</a>.
+A correct result in automatic mode alone cannot confirm GPU use. Run the
+same executable with <code>NELUA_BEND_DEVICE=gpu</code> to require CUDA on eligible
+calls. Compare with a separate <code>cpu</code> run, warm up each process and time
+repeated calls at several input sizes before choosing a cutoff.</p>
 <p>Ordinary calls in that block can still run on the CPU. Each GPU block compiles
 its embedded kernel with NVRTC on first use and reuses the runtime and the
 kernel for later calls. It restores the calling thread&#39;s CUDA context on return.
 The GPU runtime defaults to a 1 GiB managed-memory allocation per block. Set
 <code>NELUA_BEND_GPU_MIB</code> to adjust that allocation for the application and device.</p>
+<h3 class="section" id="bend-in-the-browser">Bend in the browser</h3>
+<p><a href="https://nelua.tech/examples/life/">Open the interactive rule lab</a> or
+<a href="https://nelua.tech/examples/life/demo.tar.gz">download the runnable demo</a>.
+Extract the archive and run <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory browser-life</code>.
+Open <code>http://127.0.0.1:8000/</code>. The compiled demo needs no Bend installation.
+The <a href="https://nelua.tech/examples/life/starter.tar.gz">source archive</a> includes build instructions.</p>
+<p><strong>Try this first.</strong> Select the empty cell with six neighbors. Switch from
+Conway to HighLife. The same input turns from 0 to 1. The selected rule
+also drives the board, the Wasm imports and the table sent to WebGPU.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Birth counts</th>
+<th>Survival counts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Conway</td>
+<td>3</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>HighLife</td>
+<td>3, 6</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>Seeds</td>
+<td>2</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Day &amp; Night</td>
+<td>3, 6, 7, 8</td>
+<td>3, 4, 6, 7, 8</td>
+</tr>
+</tbody></table>
+</div>
+<h4 class="section" id="write-the-rules-once-in-nelua">Write the rules once in Nelua</h4>
+<p>The lab uses the <a href="https://github.com/Spaceghost/nelua-site/tree/main/examples/browser-life">site&#39;s local bendjs extension</a>.
+Its <code>bendjs</code> block reuses the fork’s Bend2 lowering pass. This small example
+uses an earlier helper and an unsigned comparison. HighLife adds a birth at
+six neighbors. Subtracting the current state from one gives one for an
+empty cell and zero for a live cell.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bendjs&#39;
+
+bendjs (survives, highlife) do
+  local function survives(alive: uint32, n: uint32): uint32
+    if n == 3_u32 then
+      return 1_u32
+    elseif n == 2_u32 then
+      return alive
+    else
+      return 0_u32
+    end
+  end
+
+  local function highlife(alive: uint32, n: uint32): uint32
+    if n == 6_u32 then
+      return 1_u32 - alive
+    else
+      return survives(alive, n)
+    end
+  end
+end
+</code></pre>
+<p>For a native executable, change the first line to <code>#syntax &#39;syntax.bend2&#39;</code>
+and the block header to <code>bend2 nelua (survives, highlife) do</code>. You can
+then call <code>assert(highlife(0, 6) == 1)</code> after the block.
+<a href="https://nelua.tech/examples/life/native.nelua">Download the complete native program</a>
+and run <code>nelua --cc clang native.nelua</code>. The lab build takes the exact
+function bodies from <a href="https://github.com/Spaceghost/nelua-site/blob/main/examples/browser-life/life.nelua">life.nelua</a>
+for both targets. No handwritten Bend is needed for these rules.</p>
+<h4 class="section" id="call-the-generated-javascript-from-imba">Call the generated JavaScript from Imba</h4>
+<p>The full example exports <code>decide(rule, alive, neighbors)</code> and
+<code>seed_row(pattern, y)</code>. Imba uses these to generate the initial board,
+update the inspector and prepare the rule table. Serve the page beside
+the generated module. These snippets belong inside the Imba loader.</p>
+<pre><code class="language-imba">const ruleURL = new URL(&#39;rule.mjs&#39;, document.baseURI).href
+const rules = await import(ruleURL)
+const decide = do(id, a, n) rules.default.decide(id &gt;&gt;&gt; 0, a &gt;&gt;&gt; 0, n &gt;&gt;&gt; 0)
+console.log(decide(0, 0, 6)) # Conway returns 0
+console.log(decide(1, 0, 6)) # HighLife returns 1
+</code></pre>
+<h4 class="section" id="pass-the-same-function-into-nelua-wasm">Pass the same function into Nelua Wasm</h4>
+<p>The browser supplies <code>env.decide</code>. The unsigned shifts preserve the bit
+pattern of Wasm i32 values. Outside the lowered block, ordinary Nelua
+counts neighbors with shifts and bit masks. It calls the imported rule
+once per cell and returns a packed row.</p>
+<pre><code class="language-imba">const response = await fetch(&#39;life.wasm&#39;)
+const wasm = await WebAssembly.instantiate(await response.arrayBuffer!, {env: {decide}})
+const nextRow = wasm.instance.exports.next_row
+console.log(nextRow(0, 7, 0, 0)) # Conway leaves only the center bit, 2
+</code></pre>
+<h4 class="section" id="run-a-batch-on-webgpu">Run a batch on WebGPU</h4>
+<p>A shader cannot call JavaScript directly. Imba evaluates all 18 possible
+inputs with the selected Bend function. The result is a tiny lookup table.</p>
+<pre><code class="language-imba">const decisions = new Uint32Array(18)
+for a in [0...2]
+    for n in [0...9]
+        decisions[9 * a + n] = decide(1, a, n)
+</code></pre>
+<p>The <a href="https://nelua.tech/examples/life/life.wgsl">WGSL shader</a> counts
+neighbors for 256 cells in parallel. Each invocation reads one decision
+at <code>9 * alive + neighbors</code>. Two buffers swap roles after each dispatch.
+A batch of 256 generations produces 65,536 cell updates in one queue
+submission. The Imba adapter maps the history once, checks <strong>every</strong>
+generation against Wasm, and draws the GPU result only if they agree.</p>
+<p>The GPU and Wasm paths share the rule, so agreement checks the board
+computation. A separate build test checks each rule against the birth
+and survival counts above. WebGPU requires a compatible browser and a
+secure context such as HTTPS or localhost. Without it, the Imba inspector
+and Wasm playback remain available.</p>
 <h2 class="section" id="write-an-inline-extension">Write an inline extension</h2>
 <p>The following adds a contextual <code>check condition else message</code> statement:</p>
 <pre><code class="language-nelua">#syntax [[

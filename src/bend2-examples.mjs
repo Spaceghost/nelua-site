@@ -468,3 +468,115 @@ local function choice_exists(flag, x)
   return witness(x, same_choice(flag, x))
 end`,
 };
+
+export const collections = `#syntax 'syntax.bend2'
+require 'vector'
+
+bend2 nelua (count_above gpu_at(1, 4096), keep_scaled, largest) do
+  local function count_above(values: vector(uint32), threshold: uint32): uint32
+    local count: uint32 = 0
+    for i = 0, < #values do
+      if values[i] > threshold then count = count + 1_u32 end
+    end
+    return count
+  end
+
+  local function keep_scaled(values: vector(uint32), limit: uint32): vector(uint32)
+    local result: vector(uint32) = {}
+    for i = 0, < #values do
+      if values[i] < limit then result:push(values[i] * 3_u32) end
+    end
+    return result
+  end
+
+  local function largest(values: vector(uint32)): uint32
+    local best: uint32 = 0
+    for i = 0, < #values do
+      if values[i] > best then best = values[i] end
+    end
+    return best
+  end
+end
+
+local input: vector(uint32) = {}
+local sizes: [9]uint32 = {0, 1, 2, 3, 31, 257, 4095, 4096, 4097}
+for j = 0, < #sizes do
+  while #input < sizes[j] do
+    input:push(((@uint32)(#input) * 7919_u32) % 101_u32)
+  end
+  local selected = keep_scaled(input, 43)
+  local count, best, pos = 0_u32, 0_u32, 0
+  for i = 0, < #input do
+    if input[i] > 42 then count = count + 1_u32 end
+    if input[i] > best then best = input[i] end
+    if input[i] < 43 then
+      assert(selected[pos] == input[i] * 3_u32)
+      pos = pos + 1
+    end
+  end
+  assert(pos == #selected)
+  assert(largest(input) == best)
+  assert(count_above(input, 42) == count)
+  selected:destroy()
+end
+input:destroy()
+print('Vector results agree')`;
+
+export const vectorMain = `#syntax 'syntax.bend2'
+require 'vector'
+
+bend2 nelua (copy_words, choose) verify do
+  local function copy_words(xs: vector(uint32)): vector(uint32)
+    if #xs == 0 then
+      return xs
+    else
+      return cons(xs[0], copy_words(tail(xs)))
+    end
+  end
+
+  local function choose(flag: boolean, x: uint32, y: uint32): uint32
+    if flag then return x else return y end
+  end
+end
+
+local input: vector(uint32) = {1, 7, 4294967295_u32}
+local output = copy_words(input)
+assert(#output == #input)
+for i = 0, < #input do assert(input[i] == output[i]) end
+output:destroy()
+input:destroy()
+assert(choose(false, 3, 7) == 7)
+print('Vector laws passed')`;
+
+export const vectorLaws = `local function copy_preserves_values(xs: vector(uint32)): boolean
+  return copy_words(xs) == xs
+end
+
+local function choose_equal(flag: boolean, x: uint32, y: uint32): boolean
+  return implies(x == y, choose(flag, x, y) == y)
+end
+
+local function inputs_exist(x: uint32): boolean
+  return exists(function(a: uint32): boolean
+    return exists(function(b: uint32): boolean
+      return choose(true, a, b) == x
+    end)
+  end)
+end`;
+
+export const vectorProof = `local function copy_preserves_values(xs)
+  if #xs == 0 then
+    return refl()
+  else
+    rewrite(copy_preserves_values(tail(xs)), copy_words(xs) == cons(xs[0], _))
+    return refl()
+  end
+end
+
+local function choose_equal(flag, x, y)
+  if flag then return premise() else return refl() end
+end
+
+local function inputs_exist(x)
+  return witness(x, witness(x, refl()))
+end`;

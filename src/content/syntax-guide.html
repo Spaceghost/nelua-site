@@ -729,21 +729,157 @@ wraps as it would in Nelua. A <code>gpu_at</code> cutoff generates the Bend offl
 automatically. Without a cutoff, the function still runs through the Bend
 backend on the CPU. Choose the cutoff for your workload. This example uses an
 illustrative cutoff of 4096 elements.</p>
-<p>Use pure local functions with explicit parameter types and one result.
-Export <code>uint32</code>, <code>boolean</code>, <code>bytes</code> and <code>string</code>. Private helpers and laws can also use <code>nat</code>. You can
-call earlier helpers in the block and <a href="#import-bend-libraries-inside-bend2-nelua">import Bend libraries</a>.
-The compiler supports typed locals, unsigned addition, subtraction and
-multiplication, and final <code>if</code> branches that return a value on every path.
-Use decimal literals with <code>_u32</code> or <code>_nat</code> in arithmetic and comparisons.
-Combine comparisons with <code>not</code>, <code>and</code> and <code>or</code>. See <a href="/nelua/compiler/bend2/#operators">flags and bitwise operations</a> for the 32-bit shift rules.</p>
-<p>A <code>uint32</code> reduction loop starts at zero, has an exclusive upper bound and
-contains one assignment of the form <code>total = total + value</code>, where <code>value</code>
-is independent of <code>total</code>. Keep IO and general mutation outside the block.</p>
-<p>Run the comparison against a normal Nelua implementation on the same inputs:</p>
-<pre><code class="language-sh">./nelua --cc clang examples/bend2/nelua.nelua
+<p>Use pure local functions with explicit parameter and result types. Export a
+single <code>uint32</code>, <code>float32</code>, <code>boolean</code>, <code>bytes</code>, <code>string</code> or <code>vector(uint32)</code> result.
+A private helper can also use <code>nat</code>, a private record, or multiple results.
+Bind every result together, as in <code>local lo, hi = ordered(x, y)</code>.
+Define helpers before their callers. You can also
+<a href="#import-bend-libraries-inside-bend2-nelua">import Bend libraries</a>.</p>
+<p>The extension runs before ordinary Nelua analysis. Its own type checks
+cover the supported subset. Give imported results an explicit type when
+binding a local. Use fresh local names. Assignments like <code>x, y = y, x</code>
+read both old values. Two simultaneous calls to earlier pure helpers can
+run in parallel. Consecutive statements preserve their dependencies.</p>
+<ul>
+<li>Use decimal <code>_u32</code>, <code>_f32</code> and <code>_nat</code> literals. Arithmetic supports
+addition, subtraction and multiplication. Use <code>/</code> for float32 and
+<code>//</code> or <code>%</code> with a nonzero uint32 literal divisor for unsigned words.</li>
+<li>Combine comparisons with <code>not</code>, <code>and</code> and <code>or</code>. Use <code>&amp;</code>, <code>|</code>, unary or
+binary <code>~</code>, <code>&lt;&lt;</code> and <code>&gt;&gt;</code> on <code>uint32</code>. Shift counts of 32 or more give zero.
+Try <a href="/nelua/compiler/bend2/#operators">flags.nelua</a>.</li>
+<li>Use UTF-8 literals, comparisons, concatenation and byte length on strings.
+Use <code>bytes</code> at the boundary for arbitrary binary data.</li>
+<li>Declare private <code>@record</code> and <code>@enum(uint32)</code> types above the functions.
+Initialize all fields. Local fixed arrays such as
+<code>local a: [3]uint32 = {3, 5, 7}</code> support checked constant indexing.
+Read <code>values[i]</code> during a traversal from zero to <code>&lt; #values</code>.</li>
+<li>Use <code>if</code>, <code>elseif</code>, <code>else</code>, early returns or a <code>switch</code> on a Boolean,
+unsigned word, enum or natural. Use unit-step <code>for</code> loops with an exclusive
+upper bound. A <code>while n &gt; 0_u32</code> loop must end with <code>n = n - 1_u32</code> and
+leave that counter unchanged elsewhere. Nested loops and early returns
+inside loops are unsupported.</li>
+</ul>
+<h4 class="section" id="which-loops-run-in-parallel">Which loops run in parallel?</h4>
+<p>The compiler recognizes an independent contribution to an unsigned sum,
+product, bitwise reduction, minimum or maximum. It can also turn a guarded
+increment into a count, or a push into a fresh local vector into an ordered
+map or filter. A loop that reads its running total in the contribution
+stays sequential. Floating-point sums keep their evaluation order.
+Sequential numeric loops use unary natural-number fuel, so keep their
+ranges small. Vector traversal uses the list structure directly.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+require &#39;vector&#39;
+
+bend2 nelua (count_above gpu_at(1, 4096)) do
+  local function count_above(values: vector(uint32), threshold: uint32): uint32
+    local count: uint32 = 0
+    for i = 0, &lt; #values do
+      if values[i] &gt; threshold then count = count + 1_u32 end
+    end
+    return count
+  end
+end
+
+local input: vector(uint32) = {2, 5, 8}
+assert(count_above(input, 4) == 2)
+input:destroy()
 </code></pre>
-<p>Add <code>verify</code> to check <a href="/nelua/compiler/bend2/#laws">LAWS.nelua and PROOF.nelua</a> beside the implementation.
-Compare handwritten Bend with lowered Nelua for <a href="/nelua/compiler/bend2/#rewrite">rewrites</a>, <a href="/nelua/compiler/bend2/#induction">natural number induction</a> and <a href="/nelua/compiler/bend2/#witness">existential witnesses</a>.</p>
+<p>The vector bridge copies data and accepts at most 2^32 − 1 elements.
+The parallel implementation splits lists and joins results in input order.
+That work can outweigh the benefit for inexpensive operations. Measure
+your own cutoff. Compare the examples with ordinary Nelua on the same inputs.</p>
+<pre><code class="language-sh">./nelua --cc clang examples/bend2/nelua.nelua
+./nelua --cc clang examples/bend2/collections.nelua
+</code></pre>
+<p>Open the <a href="/nelua/compiler/bend2/#collections">complete vector example</a> for a count, a filter and a maximum.</p>
+<h4 class="section" id="check-laws-with-bend2">Check laws with Bend2</h4>
+<p>Add <code>verify</code> after the export list. The compiler runs Bend on the staged
+implementation before adding the C bridge. A failed check stops analysis
+and compilation. See the <a href="/nelua/compiler/bend2/#laws">side-by-side examples</a>
+or run both from the compiler checkout.</p>
+<pre><code class="language-sh">./nelua --cc clang --analyze examples/bend2/laws/main.nelua
+./nelua --cc clang examples/bend2/laws/main.nelua
+./nelua --cc clang examples/bend2/laws/handwritten.nelua
+</code></pre>
+<p>In <code>bend2 (...) verify [=[...]=]</code>, write native Bend laws and proofs
+in the block. In <code>bend2 nelua (...) verify do ... end</code>, keep these files
+beside the source file that contains the block.</p>
+<ul>
+<li><a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/laws/LAWS.nelua">LAWS.nelua</a>
+declares each law as a local function with typed parameters and a
+<code>boolean</code> result. Return one equality, optionally inside <code>exists</code>. Its left side
+must call a function in the block. The compiler uses that function’s result
+type for the equality.</li>
+<li><a href="https://github.com/Spaceghost/nelua/blob/master/examples/bend2/laws/PROOF.nelua">PROOF.nelua</a>
+defines one proof for each law. Use the same name and untyped parameter
+names in the same order. Return <code>refl()</code> when both sides reduce to the
+same term. To split on a Boolean parameter, use <code>if ... then ... else ... end</code>
+with a proof in each branch.</li>
+</ul>
+<p>Run the file containing <code>verify</code>. Both companions are declarations for the
+compiler. Each verified block reads the full pair. The names in a law refer
+to the actual translated definitions. Keep the claim independent of the
+implementation. In this example, choosing between equal values must return
+that value for every flag and every <code>uint32</code>. Changing <code>return y</code> to
+<code>return y + 1_u32</code> breaks the proof. Choosing the wrong input when the
+values differ needs a separate law or test.</p>
+<p>The default uses <code>bend --check-only</code>. For a second check with BendTT, put
+Lean 4.34.0 on the path for Bend 2.0.40 and run the command below. The
+compiler stops if the requested checker is unavailable. This check covers
+the staged Bend program and its claims. The translation from Nelua, the
+generated C, host IO and GPU execution remain outside that guarantee.</p>
+<pre><code class="language-sh">NELUA_BEND_VERDICT=1 ./nelua --cc clang --analyze examples/bend2/laws/main.nelua
+</code></pre>
+<h4 class="section" id="reuse-a-proof-induct-on-a-natural-number-or-give-a-witness">Reuse a proof, induct on a natural number or give a witness</h4>
+<p>Run each example from the compiler checkout. Each directory has its own
+implementation, laws and proofs. Compare handwritten Bend and lowered Nelua for
+<a href="/nelua/compiler/bend2/#rewrite">rewrites</a>,
+<a href="/nelua/compiler/bend2/#induction">induction</a> and
+<a href="/nelua/compiler/bend2/#witness">witnesses</a>.</p>
+<pre><code class="language-sh">./nelua --cc clang examples/bend2/flags.nelua
+./nelua --cc clang examples/bend2/rewrite/main.nelua
+./nelua --cc clang examples/bend2/induction/main.nelua
+./nelua --cc clang examples/bend2/witness/main.nelua
+</code></pre>
+<ul>
+<li><strong>Rewrite.</strong> Return an earlier law directly or use it in
+<code>rewrite(same_choice(flag, x), next_choice(flag, x) == _ + 1_u32)</code>.
+Put exactly one <code>_</code> where the equality applies. Finish with a proof such
+as <code>return refl()</code>. Declare lemmas before their uses in <code>LAWS.nelua</code>.</li>
+<li><strong>Induction.</strong> Use <code>nat</code> for the first parameter and split it with
+<code>if n == 0_nat then ... else ... end</code>. In a recursive function use this
+as the whole body with one return per branch. The successor branch can
+call the function or the current proof on <code>n - 1_nat</code>. Use <code>succ(n)</code> for
+the successor. Convert small values explicitly with <code>to_nat(x)</code> and
+<code>to_uint32(n)</code>. Bend naturals are unary and conversion back wraps at 32 bits.</li>
+<li><strong>Witness.</strong> Use <code>return exists(function(y: uint32): boolean return choose(flag, x, x) == y end)</code>
+to introduce one fresh variable. Prove it with
+<code>return witness(x, same_choice(flag, x))</code>. The second argument must prove
+the equality for that value. The variable is scoped to the predicate.</li>
+</ul>
+<h4 class="section" id="vector-laws-preconditions-and-shared-proofs">Vector laws, preconditions and shared proofs</h4>
+<pre><code class="language-sh">./nelua --cc clang examples/bend2/vector-laws/main.nelua
+./nelua --cc clang examples/bend2/shared-laws/main.nelua
+</code></pre>
+<ul>
+<li><strong>Vector induction.</strong> For the first <code>vector(uint32)</code> parameter, split on
+<code>if #xs == 0 then ... else ... end</code>. The nonempty branch may read <code>xs[0]</code>,
+recurse on <code>tail(xs)</code> and rebuild the vector with <code>cons(head, tail)</code>.
+The example proves that copying any vector preserves the entire sequence.</li>
+<li><strong>Conditional equality.</strong> State
+<code>implies(x == y, choose(flag, x, y) == y)</code>. In the proof, <code>premise()</code>
+supplies evidence for <code>x == y</code>. It does not check a runtime condition.</li>
+<li><strong>Nested witnesses.</strong> Nest <code>exists</code> predicates with distinct variable names.
+Supply a <code>witness(value, proof)</code> for each binder in the same order.</li>
+<li><strong>Shared files.</strong> Put <code>require &#39;./choice/LAWS.nelua&#39;</code> in the laws file
+and <code>require &#39;./choice/PROOF.nelua&#39;</code> in the proof file. Both files must
+include the same child directories in order. The compiler reads plain
+local declarations one level deep and rechecks them against this block.
+It never runs a module loader for these declarations.</li>
+</ul>
+<p>When Bend names a failing proof, the compiler reports its declaration and
+the corresponding law in the original files. See the <a href="/nelua/compiler/bend2/#vector-laws">three vector proof files</a>. Use handwritten Bend for
+other recursive types, proof forms, or effects outside the pure subset.</p>
 <h4 class="section" id="import-bend-libraries-inside-bend2-nelua">Import Bend libraries inside bend2 nelua</h4>
 <p>Put <code>local Alias = require &#39;path.bend&#39;</code> before the functions in the block.
 Inside <code>bend2 nelua</code>, the compiler turns that line into a Bend import.

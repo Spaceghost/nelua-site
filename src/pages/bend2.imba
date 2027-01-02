@@ -1,5 +1,6 @@
 import { chapter, snippet } from '../project-guide.imba'
 import { firstCall, sha, p256, powers, squares, handwritten, verified, laws, proof } from '../bend2-examples.mjs'
+import { collections, vectorMain, vectorLaws, vectorProof } from '../bend2-examples.mjs'
 import { flags, rewriteFiles, inductionFiles, witnessFiles } from '../bend2-examples.mjs'
 import { reportIO, callbackHost, callbackEffect, browserRule, loadRules, wasmRules, gpuRules } from '../bend2-examples.mjs'
 
@@ -51,10 +52,13 @@ export def body
 					<li><a href="#first-call"> 'Your first call'
 					<li><a href="#types"> 'Types and exports'
 					<li><a href="#operators"> 'Flags and comparisons'
+					<li><a href="#collections"> 'Parallel loops'
 					<li><a href="#laws"> 'Laws and proofs'
 					<li><a href="#rewrite"> 'Reuse an equality'
 					<li><a href="#induction"> 'Prove by induction'
 					<li><a href="#witness"> 'Give a witness'
+					<li><a href="#vector-laws"> 'Vector laws'
+					<li><a href="#shared-laws"> 'Shared proofs'
 					<li><a href="#imports"> 'Library imports'
 					<li><a href="#sha256"> 'SHA-256'
 					<li><a href="#p256"> 'ECDSA P-256'
@@ -96,7 +100,7 @@ export def body
 								<th> 'Nelua caller'
 								<th> 'Bend value'
 						<tbody>
-							for row in [['uint32','uint32','U32'],['boolean','boolean','Bool'],['string','UTF-8 string','String'],['bytes','Binary string','List<&2, U32>']]
+							for row in [['uint32','uint32','U32'],['float32','float32','F32'],['vector(uint32)','vector(uint32)','List<&2, U32>'],['boolean','boolean','Bool'],['string','UTF-8 string','String'],['bytes','Binary string','List<&2, U32>']]
 								<tr>
 									<td><code> row[0]
 									<td> row[1]
@@ -104,9 +108,21 @@ export def body
 				<p>
 					'Give every parameter and result an explicit type. Text and byte buffers are copied. Use '
 					<code> 'bytes'
-					' for a signature or any input whose exact bytes matter. Handwritten blocks also support '
-					<a href="/nelua/compiler/syntax-extensions/#values-across-the-boundary"> 'float32 and uint32 vectors'
-					'.'
+					' for a signature or any input whose exact bytes matter. The '
+					<a href="/nelua/compiler/syntax-extensions/#values-across-the-boundary"> 'handwritten export signature'
+					' uses '
+					<code> 'u32s'
+					' for a vector.'
+				<p>
+					'An exported function returns one value. Private helpers can return several values together. For example, '
+					<code> 'local lo, hi = ordered(x, y)'
+					' binds both results. Two independent calls in a simultaneous assignment can run in parallel.'
+				<p>
+					'Use inferred locals, reassignment, early returns and '
+					<code> 'switch'
+					' inside a pure function. The '
+					<a href="/nelua/compiler/syntax-extensions/#write-nelua-and-run-it-through-bend2"> 'syntax reference'
+					' covers UTF-8 text, fixed arrays, private records, enums and bounded loops.'
 				<h2 className="section" id="operators"> 'Test a flag and combine conditions'
 				<p>
 					'The low bit tells us whether a job is active. The job is ready only when it is active, unpaused and within the allowed counts. Return a comparison directly or combine Boolean expressions with '
@@ -127,6 +143,20 @@ export def body
 				<div id="flags-example">
 					snippet('flags.nelua', flags)
 				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/flags.nelua')
+				<h2 className="section" id="collections"> 'Count, filter and find a maximum'
+				<p>
+					'The three loops below read a vector in order. Each element contributes independently, so Bend can split the work. The filter keeps the original order, even when the two halves finish at different times.'
+				<p>
+					'Only '
+					<code> 'count_above'
+					' requests automatic CUDA dispatch in this example. The checks compare the results with ordinary Nelua for empty inputs and sizes on both sides of the cutoff.'
+				<div id="collections-example">
+					snippet('collections.nelua', collections)
+				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/collections.nelua')
+				<p>
+					'If each iteration needs the running result to compute its next contribution, the compiler keeps the loop sequential. Floating-point sums also keep their evaluation order. Read '
+					<a href="/nelua/compiler/syntax-extensions/#which-loops-run-in-parallel"> 'which loops run in parallel'
+					' before choosing a cutoff.'
 				<h2 className="section" id="laws"> 'Laws and proofs'
 				<p>
 					'If both choices are equal, which one you pick should never matter. We can state that rule for every Boolean flag and every 32-bit unsigned value.'
@@ -240,8 +270,38 @@ export def body
 					<code> 'x + 1_u32'
 					'. Bend rejects the proof because the evidence still establishes equality with x.'
 				proofPair('witness', witnessFiles)
+				<h2 className="section" id="vector-laws"> 'Prove that copying preserves every element'
 				<p>
-					'Use handwritten Bend for other inductive types, nested existential quantifiers or proof steps outside these forms.'
+					'The first law covers every vector of unsigned words. An empty vector copies to itself. For a nonempty vector, the proof reuses the result for '
+					<code> 'tail(xs)'
+					' and puts the first element back with '
+					<code> 'cons'
+					'. This establishes equality of the entire sequence, including its order.'
+				<div className="grid" id="vector-laws-example">
+					<div>
+						snippet('main.nelua', vectorMain)
+					<div>
+						snippet('LAWS.nelua', vectorLaws)
+						snippet('PROOF.nelua', vectorProof)
+				<p>
+					'The second law uses '
+					<code> 'implies'
+					' to assume the inputs are equal. The proof calls '
+					<code> 'premise()'
+					' when it needs that equality. The last law nests two existential claims and supplies a witness for each one.'
+				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/vector-laws/main.nelua')
+				<h2 className="section" id="shared-laws"> 'Reuse a proof in another block'
+				<p>
+					'Put shared declarations in a child directory. Include its laws and proofs in the same order in the two companion files. The compiler reads local function declarations one level deep and checks them against the current implementation.'
+				<div className="grid">
+					<div>
+						snippet('LAWS.nelua · first line', "require './choice/LAWS.nelua'")
+					<div>
+						snippet('PROOF.nelua · first line', "require './choice/PROOF.nelua'")
+				snippet('Shell · compiler checkout', './nelua --cc clang examples/bend2/shared-laws/main.nelua')
+				<p>
+					<a href="https://github.com/Spaceghost/nelua/tree/master/examples/bend2/shared-laws"> 'Open the shared proof example'
+					'. When Bend identifies a failed proof, the diagnostic points to the original law and proof declarations. Use handwritten Bend for other recursive types and proof steps outside these forms.'
 				<h2 className="section" id="imports"> 'Import a Bend library'
 				<p>
 					'Put '

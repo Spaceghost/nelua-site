@@ -6,10 +6,10 @@ The standalone Nebox binary reports executable applets through `--list`. Toybox 
 
 | Upstream catalog | Covered | Missing | Total |
 |---|---:|---:|---:|
-| Both projects | 132 | 140 | 272 |
-| BusyBox only | 5 | 162 | 167 |
+| Both projects | 134 | 138 | 272 |
+| BusyBox only | 7 | 160 | 167 |
 | Toybox only | 26 | 59 | 85 |
-| Union | 163 | 361 | 524 |
+| Union | 167 | 357 | 524 |
 
 ## Applet names
 
@@ -51,9 +51,9 @@ A dash in a Nebox column means neither upstream requires that form.
 | `bootchartd` | yes | yes | Missing | — |
 | `brctl` | yes | yes | Missing | — |
 | `break` |  | shell | — | Builtin |
-| `bunzip2` | yes | yes | Missing | — |
-| `bzcat` | yes | yes | Missing | — |
-| `bzip2` | yes |  | Missing | — |
+| `bunzip2` | yes | yes | Registered | — |
+| `bzcat` | yes | yes | Registered | — |
+| `bzip2` | yes |  | Registered | — |
 | `cal` | yes | yes | Missing | — |
 | `cat` | yes | yes | Registered | — |
 | `cd` |  | shell | — | Builtin |
@@ -509,7 +509,7 @@ A dash in a Nebox column means neither upstream requires that form.
 | `unset` |  | shell | — | Builtin |
 | `unshare` | yes | yes | Missing | — |
 | `unxz` | yes |  | Missing | — |
-| `unzip` | yes |  | Missing | — |
+| `unzip` | yes |  | Registered | — |
 | `uptime` | yes | yes | Registered | — |
 | `useradd` |  | yes | Missing | — |
 | `userdel` |  | yes | Missing | — |

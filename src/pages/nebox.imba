@@ -92,7 +92,10 @@ export def body
 			<div className="ng-footnotes">
 				<p>
 					<strong> 'New in the January build. '
-					'Inspect processes with ps and top, find or signal them with pgrep and pkill, send local messages with logger, and read the kernel log with dmesg. The new cpio applet handles newc initramfs archives.'
+					'Inspect processes with ps and top, find or signal them with pgrep and pkill, send local messages with logger, and read the kernel log with dmesg.'
+				<p>
+					<strong> 'Archives. '
+					'Build a newc initramfs with cpio, extract ZIP files with unzip, and work with bzip2 streams using bzip2, bunzip2 and bzcat.'
 				<p>
 					'The optional '
 					<a href="/nelua/init/"> 'Theseus Init'
@@ -146,9 +149,13 @@ export def body
 				<article>
 					<h3> 'Archives and checksums'
 					<p>
-						'Pack or extract tar and newc cpio archives, compress a stream with gzip, or write decompressed data to standard output with zcat. Use '
+						'Use '
+						<code> 'tar -xjf package.tar.bz2'
+						' to extract a bzip2 archive or '
+						<code> 'unzip -t package.zip'
+						' to check a ZIP file. Verify a downloaded file with '
 						<code> 'sha256sum'
-						' to verify a file.'
+						'.'
 			<details className="ng-details" id="known-limits">
 				<summary> 'Known limits'
 				<p> 'Standalone locale data covers C, UTF-8 character handling and German collation. Some commands work byte by byte. Account enumeration reads the local databases. The grep -P option requires a build linked with static PCRE2.'
@@ -161,7 +168,7 @@ export def body
 						'Nebox links against '
 						<a href="/nelua/nelibc/"> 'nelibc’s standalone archive'
 						'. The conformance suite checks command output, exit status and changes to the filesystem. The coverage check tests which commands can be invoked.'
-					<p> "On {verification.label}, the static x86-64 build passed 1,601 checks in tests/run.sh. The executable was 3,455,032 bytes."
+					<p> "On {verification.label}, the static x86-64 build passed {verification.checks} checks in tests/run.sh. The executable was {verification.bytes} bytes."
 					<div className="ng-links">
 						<a href="https://github.com/Spaceghost/nebox"> 'Nebox repository'
 						<a href="https://github.com/Spaceghost/nebox/blob/{verification.revision}/tests/run.sh"> 'Conformance suite'

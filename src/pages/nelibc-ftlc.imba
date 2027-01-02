@@ -18,16 +18,29 @@ export def profile
 		<div className="ftlc-grid">
 			<div>
 				<h2> 'FTLC on Linux x86-64'
-				<p className="lead"> 'FTLC can turn the C that Nelua generates into one static executable. Nelibc handles strings, memory, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math.'
+				<p className="lead"> 'With FTLC 0.6.2, keep the default static executable or load a shared object at runtime on Linux with glibc.'
+				<h3> 'Try runtime loading'
 				<p>
-					'FTLC 0.4.26 uses AVX2 by default. For older CPUs, '
-					<a href=(guide + '#older-cpus')> 'build for baseline x86-64'
-					'.'
+					'GCC builds Nelibc’s integer parser as '
+					<code> 'libnelibc-int.so'
+					'. FTLC compiles the example with experimental '
+					<code> '-fdlopen'
+					' support. It opens the library, parses the binary number '
+					<code> '0b101010'
+					' and prints 42.'
+				<pre><code> "ftlc upgrade\nmake smoke-ftlc-dlopen"
+				<p>
+					<a href=(guide + '#load-a-shared-object')> 'Build and load the shared parser →'
+					' FTLC itself cannot emit a shared library or link one directly.'
+				<p>
+					'For static programs, Nelibc supplies memory, strings, character checks, number parsing and IP addresses. FTLC supplies startup, allocation, streams, threads and math. '
+					<a href=(guide + '#older-cpus')> 'Build for older CPUs →'
 				<p className="upstream-links">
 					<a href="#build" data-select="build-3"> 'Try the FTLC build ↑'
 					<a href="/nelua/compiler/#ftlc"> 'Call Nelibc from Nelua'
 					<a href="#compilers"> 'Compare compilers ↓'
 			<aside className="panel ftlc-scores" aria-label="FTLC coverage and tests">
+				<p className="chapter-label"> 'Static results · FTLC 0.4.26 · 27 Dec 2026'
 				<div className="ftlc-score">
 					<h3> 'Names in the archive'
 					<strong> "{run.coverage.count} / {formatCount(run.coverage.total)}"

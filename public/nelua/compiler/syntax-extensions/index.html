@@ -448,6 +448,11 @@ try CUDA on a parallel workload.</p>
 <td>CPU</td>
 </tr>
 <tr>
+<td>Use a Bend library</td>
+<td><a href="#use-bend-libraries-from-nelua">Local modules and BendHub packages</a></td>
+<td>CPU</td>
+</tr>
+<tr>
 <td>Let Bend call my Nelua code</td>
 <td><a href="#call-nelua-from-bend">An IO effect and a C adapter</a></td>
 <td>Host CPU</td>
@@ -560,6 +565,64 @@ that module&#39;s directory. Relative foreign effects such as
 resolve through Bend. Run the combined example on Linux:</p>
 <pre><code class="language-sh">./nelua --cc clang examples/bend2/interop.nelua
 </code></pre>
+<h3 class="section" id="use-bend-libraries-from-nelua">Use Bend libraries from Nelua</h3>
+<p>Put imports at the top of the Bend block. Call the library through its alias
+inside a small wrapper, then call the wrapper from Nelua. Only the functions
+listed in the block&#39;s signature are exposed to Nelua.</p>
+<h4 class="section" id="import-a-local-module">Import a local module</h4>
+<p>Save these two files together in the compiler checkout. In <code>helper.bend</code>, define a reusable function.</p>
+<pre><code class="language-bend">import Base
+
+def shift(x: U32) -&gt; U32:
+  (x + 1 : U32)
+</code></pre>
+<p>In <code>local_library.nelua</code>, expose it under a name of your choice.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+bend2 (next_value(uint32): uint32) [=[
+import Base
+import ./helper.bend as Helper
+
+def next_value(x: U32) -&gt; U32:
+  Helper.shift(x)
+]=]
+
+local answer = next_value(41)
+assert(answer == 42)
+print(answer)
+</code></pre>
+<p>From the compiler checkout, run <code>./nelua --cc clang local_library.nelua</code>.
+The program prints <code>42</code>. If you move both files into a subdirectory, change
+the path on the command line. The import stays relative to the Nelua file.</p>
+<h4 class="section" id="import-a-package-from-bendhub">Import a package from BendHub</h4>
+<p>Save this example as <code>library.nelua</code>. It uses the SHA-256 module from
+<code>bend-collections</code> version <code>1.0.0.0</code>. The <code>bytes</code> parameter preserves the
+exact contents of the Nelua string, including zero bytes. The wrapper
+returns the digest as lowercase hexadecimal text.</p>
+<pre><code class="language-nelua">#syntax &#39;syntax.bend2&#39;
+
+bend2 (sha256_hex(bytes): string) [=[
+import Base
+import bend-collections@1.0.0.0/src/crypto/sha/sha256.bend as Sha
+
+def sha256_hex(data: List&lt;&amp;2, U32&gt;) -&gt; String:
+  Sha.hex(Sha.sha256(data))
+]=]
+
+local digest = sha256_hex(&#39;abc&#39;)
+assert(digest == &#39;ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad&#39;)
+print(digest)
+</code></pre>
+<p>Run <code>./nelua --cc clang library.nelua</code>. The printed digest should match the
+value in the assertion. Bend fetches an uncached package from
+<a href="https://hub.bend-lang.com/packages">BendHub</a> at build time. The compiled program
+can hash data offline.</p>
+<p>To pin the same package by content hash, <strong>replace</strong> the versioned import
+with this line. Keep the module path and alias unchanged.</p>
+<pre><code class="language-bend">import 0xd9a2fae439ac7ff9e21e0853948f94fe/src/crypto/sha/sha256.bend as Sha
+</code></pre>
+<p>Review the package and its imports before building. A content hash identifies
+the selected code. It does not establish that the code is safe to run.</p>
 <h3 class="section" id="call-nelua-from-bend">Call Nelua from Bend</h3>
 <p>Suppose a Bend computation needs a value owned by your application.
 Export a Nelua function with a stable C name, then register an IO effect

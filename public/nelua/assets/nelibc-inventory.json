@@ -1,0 +1,74 @@
+{
+  "before": {
+    "revision": "4cea1be5f9d1d01b82de9bf2b534563d31cf0252",
+    "date": "2027-01-02",
+    "files": {
+      "src": {
+        "nelua": 70,
+        "c": 45,
+        "S": 11,
+        "h": 5
+      },
+      "examples": {
+        "nelua": 0,
+        "c": 4,
+        "S": 0,
+        "h": 0
+      },
+      "benchmarks": {
+        "nelua": 0,
+        "c": 1,
+        "S": 1,
+        "h": 0
+      },
+      "tools": {
+        "nelua": 3,
+        "c": 170,
+        "S": 0,
+        "h": 6
+      },
+      "include": {
+        "nelua": 0,
+        "c": 0,
+        "S": 0,
+        "h": 124
+      }
+    }
+  },
+  "current": {
+    "revision": "b05af47c4cd149eca684b93abb99b969d885a91d",
+    "date": "2027-01-02",
+    "files": {
+      "src": {
+        "nelua": 138,
+        "c": 0,
+        "S": 13,
+        "h": 0
+      },
+      "examples": {
+        "nelua": 4,
+        "c": 0,
+        "S": 0,
+        "h": 0
+      },
+      "benchmarks": {
+        "nelua": 1,
+        "c": 0,
+        "S": 1,
+        "h": 0
+      },
+      "tools": {
+        "nelua": 54,
+        "c": 129,
+        "S": 0,
+        "h": 5
+      },
+      "include": {
+        "nelua": 0,
+        "c": 0,
+        "S": 0,
+        "h": 125
+      }
+    }
+  }
+}

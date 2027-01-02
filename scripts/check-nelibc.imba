@@ -50,9 +50,22 @@ for prefix in ['/','/nelua/']
 		assert.throws(do() definitionIndex(invalid, index.revision))
 	assert.equal(audit.current.totals.C.files, 0)
 	assert.equal(audit.current.totals['Private header'].files, 0)
-	for file in ['include/stdlib.h', 'src/stdlib_int.nelua', 'tools/integer_checks.h']
+	for file in ['include/stdlib.h', 'src/stdlib_int.nelua']
 		assert.ok(html.includes('/blob/' + audit.current.revision + '/' + file), "Missing {file} in {path}")
-	for anchor in ['implementation', 'source-breakdown', 'source-walk', 'memchr']
+	const inventory = JSON.parse(read(prefix + 'assets/nelibc-inventory.json'))
+	const current = inventory.current
+	assert.ok(html.includes('id="tracked-callers" data-revision="' + current.revision + '"'))
+	assert.ok(html.includes('/blob/' + current.revision + '/tools/integer_checks.nelua'))
+	assert.ok(!html.includes('/tools/integer_checks.h'))
+	assert.ok(html.includes('/assets/nelibc-inventory.json'))
+	for area in ['src','tools','examples','benchmarks']
+		assert.ok(html.includes('/tree/' + current.revision + '/' + area), area)
+	for point in [inventory.before,current]
+		let total = 0
+		for row in Object.values(point.files)
+			total += row.c
+		assert.ok(html.includes('width="' + total + '" height="1"'), point.revision)
+	for anchor in ['implementation', 'tracked-callers', 'source-breakdown', 'source-walk', 'memchr']
 		assert.ok(ids.includes(anchor), "Missing #{anchor} in {path}")
 	for data in [audit.before, audit.current]
 		assert.ok(html.includes(data.revision), "Missing source revision in {path}")

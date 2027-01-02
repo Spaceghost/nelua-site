@@ -601,6 +601,40 @@ global css .mix-figure .key
 	raw-row-gap: .45rem
 	raw-column-gap: 1rem
 
+global css .caller-counts
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr)
+	raw-gap: 1.5rem clamp(1.4rem, 4vw, 4rem)
+	raw-align-items: start
+	raw-margin: 1.5rem 0
+
+global css .caller-counts h3
+	raw-margin: 0 0 1rem
+	raw-font-size: .95rem
+	raw-font-weight: 650
+
+global css .caller-counts a
+	raw-font-size: .9rem
+
+global css .caller-bar
+	raw-display: block
+	raw-width: 100%
+	raw-height: .95rem
+	raw-background: var(--line)
+	raw-border-radius: .25rem
+	raw-margin: .4rem 0 1.05rem
+	raw-fill: #e0993a
+
+global css .caller-counts@media(max-width:46rem)
+	raw-grid-template-columns: minmax(0, 1fr)
+
+global css #implementation .caller-counts :is(th,td)@media(max-width:35rem)
+	raw-white-space: normal
+	raw-line-height: 1.35
+
+global css .caller-counts th a@media(max-width:35rem)
+	raw-font-size: .82rem
+
 global css .mix-bench
 	raw-display: grid
 	raw-grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr))

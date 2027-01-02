@@ -30,6 +30,77 @@ for snapshot in [audit.before, audit.current]
 			assert.ok(Number.isSafeInteger(n) and n >= 0)
 		assert.equal(values.lines == 0, values.files == 0)
 
+const tallyPath = '/nelua/assets/nelibc-inventory.json'
+const tally = read(tallyPath)
+const areas = ['src','examples','benchmarks','tools']
+const snapshot = tally.current
+const caller = repo + '/blob/' + snapshot.revision
+for point in [tally.before, snapshot]
+	assert.match(point.revision, /^[0-9a-f]{40}$/)
+	assert.match(point.date, /^\d{4}-\d{2}-\d{2}$/)
+	assert.deepEqual(Object.keys(point.files).sort(), areas.concat(['include']).sort())
+	for area in areas.concat(['include'])
+		for key in ['nelua','c','S','h']
+			const n = point.files[area][key]
+			assert.ok(Number.isSafeInteger(n) and n >= 0)
+	assert.equal(point.files.include.c + point.files.include.nelua, 0)
+assert.equal(tally.before.revision, audit.before.revision)
+assert.equal(snapshot.files.src.nelua, now.Nelua.files)
+assert.equal(snapshot.files.src.c, now.C.files)
+assert.equal(snapshot.files.src.S, now.Assembly.files)
+assert.equal(snapshot.files.include.h, now['Public header'].files)
+
+def cFiles point
+	let total = 0
+	for area in areas
+		total += point.files[area].c
+	total
+
+const oldC = cFiles(tally.before)
+const newC = cFiles(snapshot)
+assert.equal(newC, snapshot.files.tools.c)
+
+def callers
+	<details id="tracked-callers" data-revision=snapshot.revision>
+		<summary> "Tracked .c files · {oldC} → {newC}"
+		<p>
+			if newC
+				"All {newC} remaining .c files live in "
+				<code> 'tools/'
+				'. These include test programs, benchmarks and a sample Linux host for the library.'
+			else
+				'Tests, probes and performance tools now call the library from Nelua too.'
+		<div className="caller-counts">
+			<div>
+				<h3> 'Handwritten C across the project'
+				for point, i in [tally.before, snapshot]
+					const total = cFiles(point)
+					<div className="mix-line">
+						<a href="{repo}/tree/{point.revision}"> (i == 0 ? 'Earlier' : 'Current') + ' · ' + point.revision.slice(0,7)
+						<b> total
+					<svg html:class="caller-bar" aria-hidden="true" viewBox="0 0 {Math.max(oldC,newC)} 1" preserveAspectRatio="none">
+						<rect x="0" y="0" width=total height="1">
+				<a href=tallyPath> 'Download file counts (JSON) ↓'
+			<table>
+				<caption> 'Source files by directory'
+				<thead>
+					<tr>
+						<th scope="col"> 'Folder'
+						<th scope="col"> 'C then'
+						<th scope="col"> 'C now'
+						<th scope="col"> 'Nelua now'
+				<tbody>
+					for area in areas
+						<tr>
+							<th scope="row"><a href="{repo}/tree/{snapshot.revision}/{area}"> area + '/'
+							<td> tally.before.files[area].c
+							<td> snapshot.files[area].c
+							<td> snapshot.files[area].nelua
+		<p className="chart-note">
+			"{new Date(snapshot.date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · Counts cover .c and .nelua files in Git. Several programs can share one helper. To see which functions you can use, check "
+			<a href="#coverage"> 'API coverage'
+			'.'
+
 def lines data
 	data.Nelua.lines + data.Assembly.lines + data.C.lines
 
@@ -142,6 +213,7 @@ export def sources
 				<strong> "Handwritten C in src/ · {before.C.files} files → {now.C.files}"
 				' · '
 				'Assembly switches stacks, places system call arguments in registers and speeds up memory operations.'
+		callers()
 		<details id="source-walk">
 			<summary> 'Where does C still come in?'
 			<p>
@@ -151,9 +223,7 @@ export def sources
 			<p>
 				'The four examples and the comparison program are written in Nelua. The compiler generates C under '
 				<code> 'build/'
-				'. That lets GCC, Zig and other compilers check the same public interface your own program uses. Some test programs in '
-				<code> 'tools/'
-				' still use handwritten C.'
+				'. GCC, Zig and other compilers use that output to check the same public interface your program uses.'
 			<p>
 				'Follow '
 				<code> 'strtol("42 requests", &end, 10)'
@@ -161,7 +231,7 @@ export def sources
 			<div className="resource-links">
 				<a href=(source + '/include/stdlib.h')> '1. C declaration'
 				<a href=(source + '/' + definitions.get('strtol')[0])> '2. Nelua implementation'
-				<a href=(source + '/tools/integer_checks.h')> '3. Caller checks'
+				<a href=(caller + '/tools/integer_checks.nelua')> '3. Caller checks'
 		<details id="nelua-examples">
 			<summary> 'Try the library from Nelua'
 			<p>

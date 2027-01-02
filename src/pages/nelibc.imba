@@ -41,7 +41,7 @@ const samples = [
 	['Cosmopolitan', 'Install Nelua and the Cosmopolitan toolchain. Build a small program and see which functions come from Nelibc in the finished executable.', 'make dogfood-cosmo', tested + '/docs/cosmopolitan.md#build', 'Set up Cosmopolitan']
 	['glibc', 'Use Nelua and GCC on Linux x86-64. This example calls memory, string and math functions while glibc still handles the output.', 'make dogfood-gcc', recent.examples + '/examples/incremental.nelua', 'Read the Nelua example']
 	['Standalone', 'Use Nelua and GCC on Linux x86-64. This builds the static runtime and runs the standalone checks without a second libc.', 'make smoke-standalone-gcc', quickstart, 'Standalone build guide']
-	['FTLC', 'Use FTLC on Linux x86-64. This runs a static C program linked from source, then from a compiled object. The default FTLC build needs AVX2.', 'make dogfood-ftlc', ftlc.guide, 'Install FTLC and link your program']
+	['FTLC', 'Use FTLC on Linux x86-64. This runs the same Nelua example twice. FTLC links it first from generated C, then from a compiled object. The default FTLC build needs AVX2.', 'make dogfood-ftlc', ftlc.guide, 'Install FTLC and link your program']
 ]
 
 def quickBuild

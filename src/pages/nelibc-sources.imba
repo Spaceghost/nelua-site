@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
+import { definitionIndex } from '../nelibc-definitions.imba'
 import { count, fixed, median, read, file } from '../nelibc-data.imba'
 
 const inventory = '/nelua/assets/nelibc-sources.json'
 const audit = read(inventory)
+export const revision = audit.current.revision
+const definitions = definitionIndex(read('/nelua/assets/nelibc-definitions.json'), revision)
+export const mapped = definitions.size
 const before = audit.before.totals
 const now = audit.current.totals
 const repo = 'https://github.com/Spaceghost/nelibc'
@@ -134,14 +138,18 @@ export def sources
 		<details id="source-walk">
 			<summary> 'Where does C still come in?'
 			<p>
-				'The headers tell a C compiler how to call Nelibc. The Nelua compiler generates C as a build step. Small C programs check that a real caller gets the right result.'
+				"The {now['Public header'].files} public headers describe types, function signatures and macros. Even small operations like counting CPUs in a set now call "
+				<a href=(source + '/src/bitsets.nelua')> 'Nelua helpers'
+				'. Link the standalone archive that matches your headers.'
+			<p>
+				'The Nelua compiler generates C during a build. Small C programs check that a real caller gets the right result.'
 			<p>
 				'Follow '
 				<code> 'strtol("42 requests", &end, 10)'
 				' from a C program into Nelua. The result is 42 and the pointer stops at the space, so the caller can read what comes next.'
 			<div className="resource-links">
 				<a href=(source + '/include/stdlib.h')> '1. C declaration'
-				<a href=(source + '/src/stdlib_int.nelua')> '2. Nelua implementation'
+				<a href=(source + '/' + definitions.get('strtol')[0])> '2. Nelua implementation'
 				<a href=(source + '/tools/integer_checks.h')> '3. Caller checks'
 		<details id="source-breakdown">
 			<summary> 'File counts, headers and the source check'
@@ -170,7 +178,9 @@ export def sources
 			<p>
 				'Run '
 				<code> 'make source-check'
-				' to verify that the runtime contains only Nelua and reviewed assembly. The check also looks for embedded C, changes to inline header helpers and build artifacts in Git.'
+				' to check for embedded C, unreviewed assembly, C function bodies in headers and build artifacts in Git. Run '
+				<code> 'make standalone-headers-check'
+				' to parse each header on its own in C11 and C++17.'
 			<div className="resource-links">
 				<a href=inventory> 'Source counts (JSON)'
 				<a href=(source + '/docs/source-languages.md')> 'Counting rules'

@@ -2,6 +2,7 @@
 # The data module validates the raw samples and totals during the same run.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { definitionIndex } from '../src/nelibc-definitions.imba'
 import * as report from '../src/nelibc-data.imba'
 import * as ftlc from '../src/nelibc-ftlc.imba'
 
@@ -27,6 +28,22 @@ for prefix in ['/','/nelua/']
 	for host in report.meta.monetary.hosts
 		assert.ok(html.includes('monetary-' + host.id + '.csv'))
 	const audit = JSON.parse(read(prefix + 'assets/nelibc-sources.json'))
+	const index = JSON.parse(read(prefix + 'assets/nelibc-definitions.json'))
+	const sources = definitionIndex(index, audit.current.revision)
+	assert.ok(ids.includes('source-data') and html.includes('data-revision="' + index.revision + '"'))
+	assert.ok(html.includes(prefix + 'assets/nelibc-definitions.json?v='))
+	assert.ok(html.includes('Source index · ' + report.count(sources.size)))
+	assert.match(sources.get('strtol')[0], /^src\/stdlib_int\.nelua#L\d+$/)
+	assert.ok(html.includes('/blob/' + index.revision + '/' + sources.get('strtol')[0]))
+	assert.ok(sources.get('memcpy').some(do(path) path.includes('.S#L')))
+	assert.ok(sources.get('memcpy').some(do(path) path.includes('.nelua#L')))
+	assert.deepEqual(sources.get('cabs'), ['src/complex_abi.nelua'])
+	assert.deepEqual(sources.get('setgid'), ['src/credential_adapter.nelua'])
+	assert.ok(!sources.has('alloca'))
+	assert.throws(do() definitionIndex(index, '0'.repeat(40)))
+	for paths in [[], ['src/a.nelua','src/a.nelua'], ['src/../file.nelua'], ['src/a.c'], ['src/a.S#L0'], ['https://example.org/a.nelua']]
+		const invalid = {revision: index.revision, files: {test: paths}}
+		assert.throws(do() definitionIndex(invalid, index.revision))
 	assert.equal(audit.current.totals.C.files, 0)
 	assert.equal(audit.current.totals['Private header'].files, 0)
 	for file in ['include/stdlib.h', 'src/stdlib_int.nelua', 'tools/integer_checks.h']

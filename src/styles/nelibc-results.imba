@@ -132,17 +132,134 @@ global css .explorer caption
 	raw-padding: 0 0 8px
 	raw-color: var(--muted)
 
-global css .explorer table
-	raw-min-width: 540px
+global css .explorer .source-help
+	raw-margin: 0 0 12px
+	raw-color: var(--muted)
+	raw-font-size: .92rem
+	raw-line-height: 1.5
+
+global css #symbol-results .symbol-link, #symbol-results .variants summary
+	raw-display: inline-flex
+	raw-align-items: baseline
+	raw-gap: 6px
+	raw-flex-wrap: wrap
+	raw-color: var(--accent)
+	raw-font-weight: 500
+	raw-line-height: 1.55
+
+global css #symbol-results .symbol-link code, #symbol-results .variants summary code
+	raw-color: inherit
+	raw-text-decoration: underline
+	raw-text-underline-offset: 3px
+	raw-text-decoration-color: #a1b5ee
+	raw-overflow-wrap: anywhere
+
+global css #symbol-results .symbol-link span, #symbol-results .variants summary span
+	raw-font: 500 .8rem / 1.25 var(--body)
+
+global css #symbol-results .variants
+	raw-border: none
+	raw-padding: 0
+	raw-margin: 0
+
+global css #symbol-results .variants summary
+	raw-padding: 0
+
+global css #symbol-results .variants summary::after
+	raw-margin: 0
+	raw-font-size: 1rem
+
+global css #symbol-results .variants a
+	raw-display: block
+	raw-width: fit-content
+	raw-max-width: 100%
+	raw-padding: 6px 0
+	raw-font: 500 .81rem / 1.5 var(--mono)
+	raw-color: var(--accent)
+	raw-overflow-wrap: anywhere
+	raw-text-decoration: underline
+	raw-text-underline-offset: 3px
+
+global css #symbol-results tbody tr@hover
+	raw-background: #f0f4fb
+
+global css #symbol-results a@focus-visible
+	raw-outline: 2px solid var(--accent)
+	raw-outline-offset: 3px
+
+global css #symbol-results table
+	raw-min-width: 0
+	raw-table-layout: fixed
+
+global css #symbol-results :is(th,td,code)
+	raw-overflow-wrap: anywhere
+
+global css #symbol-results table@media(max-width:40rem)
+	raw-font-size: .82rem
+
+global css #symbol-results :is(th,td)@media(max-width:40rem)
+	raw-padding: 10px 5px
+	raw-overflow-wrap: anywhere
+
+global css #symbol-results th@first-child@media(max-width:40rem)
+	raw-width: 40%
+
+global css #symbol-results .also-runtime@media(max-width:40rem)
+	raw-display: block
+	raw-margin: 3px 0 0
+
+global css #symbol-results :is(table,tbody,caption)@media(max-width:36rem)
+	raw-display: block
+
+global css #symbol-results thead@media(max-width:36rem)
+	raw-position: absolute
+	raw-clip-path: inset(50%)
+	raw-width: 1px
+	raw-height: 1px
+	raw-overflow: hidden
+
+global css #symbol-results tbody tr@media(max-width:36rem)
+	raw-display: grid
+	raw-grid-template-columns: minmax(0, 1fr) auto
+	raw-border-top: 1px solid var(--line)
+	raw-padding: 9px 14px
+	raw-gap: 4px 8px
+
+global css #symbol-results tbody tr td@media(max-width:36rem)
+	raw-border: none
+	raw-padding: 0
+	raw-min-width: 0
+
+global css #symbol-results tbody td@first-child@media(max-width:36rem)
+	raw-grid-column: 1 / -1
+
+global css #symbol-results tbody td@nth-child(2)@media(max-width:36rem)
+	raw-color: var(--muted)
+
+global css #symbol-results tbody td@last-child@media(max-width:36rem)
+	raw-max-width: 120px
+	raw-text-align: right
+
+global css #symbol-results .variants a@media(max-width:36rem)
+	raw-padding: 9px 0
 
 global css .explorer input,.explorer select
 	raw-width: 100%
 
-global css .explorer .field@media(max-width:40rem)
-	raw-flex-basis: 100%
+global css #explorer .controls@media(max-width:40rem)
+	raw-display: grid
+	raw-grid-template-columns: repeat(2, minmax(0, 1fr))
+	raw-gap: 10px
 
-global css .explorer .search-field@media(max-width:40rem)
-	raw-flex-basis: 100%
+global css #explorer .search-field@media(max-width:40rem)
+	raw-grid-column: 1 / -1
+
+global css #explorer .field@media(max-width:40rem)
+	raw-font-size: clamp(.77rem, 3.5vw, .89rem)
+
+global css #explorer select@media(max-width:40rem)
+	raw-font-size: .82rem
+	raw-padding-inline: 6px
 
 global css .explorer .explorer-summary@media(max-width:40rem)
 	raw-grid-template-columns: 1fr

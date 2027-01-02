@@ -1,6 +1,13 @@
+import { definitionIndex, sourceLabel } from './nelibc-definitions.imba'
+
 # Use the page's versioned download link in both URL layouts. A cached older
 # page may lack the link ID while the new bundle is already available.
 const dataLink = document.getElementById('coverage-data')
+const sourceLink = document.getElementById('source-data')
+const sourceRepo = 'https://github.com/Spaceghost/nelibc'
+const sourceRevision = sourceLink and sourceLink.dataset.revision
+const sourceBase = sourceRepo + '/blob/' + sourceRevision + '/'
+const sourceTree = sourceRepo + '/tree/' + sourceRevision
 const ftlcLink = document.getElementById('ftlc-coverage')
 const coverageURL = dataLink ? dataLink.href : '../assets/nelibc-coverage-profiles.json'
 
@@ -24,6 +31,7 @@ tag coverage-explorer
 	prop inventoryId = ''
 	prop profileId = ''
 	prop members = {}
+	prop definitions = new Map
 	prop generated = ''
 	prop sourceCommit = ''
 	prop comparisonHref = ''
@@ -33,7 +41,21 @@ tag coverage-explorer
 	prop loaded = no
 	prop failed = no
 
+	# Source links enhance the results. Coverage and filters also work when
+	# an older page lacks the download link or a cached index has expired.
+	def loadDefinitions
+		return unless sourceLink
+		try
+			const res = await window.fetch(sourceLink.href)
+			return unless res.ok
+			const index = definitionIndex(await res.json!, sourceLink.dataset.revision)
+			definitions = index
+			render! if loaded
+		catch e
+			return
+
 	def mount
+		loadDefinitions!
 		for link in document.querySelectorAll('[data-inspect]')
 			link.addEventListener('click', do(e)
 				return if e.ctrlKey or e.metaKey or e.altKey or e.shiftKey
@@ -266,6 +288,12 @@ tag coverage-explorer
 					"Showing {Math.min(list.length, limit)} of {list.length} matching symbols."
 				if query or status or header
 					<button className="chip" type="button" @click=clearFilters> "Clear filters"
+			if definitions.size
+				<p className="source-help">
+					'Open a linked name to read the source at '
+					<a html:href=(sourceTree + '/src')>
+						<code> sourceRevision.slice(0, 7)
+					'. A file list shows variants across builds.'
 			<div id="symbol-results" className="table-wrap" role="region" tabindex="0" aria-label="Function search results">
 				<table>
 					<caption> "Who provides each function?"
@@ -278,8 +306,23 @@ tag coverage-explorer
 						for i in list.slice(0, limit)
 							const row = rows[i]
 							const rowStatus = category(i)
+							const paths = rowStatus == 'nelibc' and definitions.get(row[0])
 							<tr>
-								<td> <code> row[0]
+								<td>
+									if paths and paths.length == 1
+										const label = sourceLabel(paths[0])
+										<a className="symbol-link" html:href=(sourceBase + paths[0]) title=label aria-label="{row[0]} source in {label}">
+											<code> row[0]
+											<span aria-hidden="true"> '↗'
+									elif paths
+										<details className="variants">
+											<summary>
+												<code> row[0]
+												<span> "{paths.length} files"
+											for path in paths
+												<a html:href=(sourceBase + path)> sourceLabel(path)
+									else
+										<code> row[0]
 								<td> (row[1] or '').split(';').join(' ') or '—'
 								<td>
 									if archive and rowStatus == 'missing'
@@ -297,7 +340,7 @@ tag coverage-explorer
 			<div className="explorer-meta">
 				<p className="muted">
 					<time html:datetime=measured> measured
-					" · revision "
+					" · coverage revision "
 					<code title=revision> revision.slice(0, 8)
 					" · "
 					<a html:href=(archive ? ftlcLink.href : comparisonHref)> "Comparison data"

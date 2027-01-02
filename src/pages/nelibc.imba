@@ -195,6 +195,7 @@ export def body report
 				<p> 'The interactive explorer needs JavaScript. Use the profile data below for the full list of names.'
 			<div className="resource-links">
 				<a id="coverage-data" href=report.coveragePath data-added=(run.added.join(" "))> 'Profile data (JSON)'
+				<a id="source-data" href=report.definitionsPath data-revision=implementation.revision> "Source index · {run.count(implementation.mapped)} names (JSON)"
 				<a href=(tested + '/docs/api-coverage.md')> 'Coverage method'
 				<a href="/nelua/assets/nelibc-coverage.json"> 'Older inventory'
 		charts.conformance()

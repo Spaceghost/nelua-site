@@ -111,6 +111,7 @@ const pages = [
 	{ source: syntaxGuide, ...project, path: '/nelua/compiler/syntax-extensions/', active: '/nelua/compiler/', body: syntaxGuide.body(content('syntax-guide'), content('syntax-toc')) }
 	{ source: benchLab, path: '/nelua/nelibc/performance/', active: '/nelua/nelibc/', body: benchLab.body(), stylesheet: '/nelua/nelibc/results.css', extraStylesheets: ['/nelua/nelibc/lab.css'], scripts: ['/nelua/nelibc/lab.js'] }
 	{ source: nelibc, path: '/nelua/nelibc/', body: nelibc.body({
+		definitionsPath: asset('/nelua/assets/nelibc-definitions.json')
 		coveragePath: asset('/nelua/assets/nelibc-coverage-profiles.json')
 		stack: asset('/nelua/nelibc/stack.svg')
 	}), stylesheet: '/nelua/nelibc/results.css', scripts: ['/nelua/assets/explorer.js', '/nelua/nelibc/results.js'] }

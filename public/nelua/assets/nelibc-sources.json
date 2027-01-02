@@ -26,11 +26,11 @@
     }
   },
   "current": {
-    "revision": "7e42a1300a31bd589b7188eafb9d4574746a15e0",
+    "revision": "fc40fdcc267e6c5e4568eaa8cf4494a8e9b9e61b",
     "totals": {
       "Nelua": {
-        "files": 135,
-        "lines": 58426
+        "files": 138,
+        "lines": 58620
       },
       "C": {
         "files": 0,
@@ -45,8 +45,8 @@
         "lines": 0
       },
       "Public header": {
-        "files": 124,
-        "lines": 10161
+        "files": 125,
+        "lines": 10095
       }
     }
   },
